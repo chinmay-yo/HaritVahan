@@ -130,4 +130,25 @@ Scenario-level assumptions (for example the illustrative 0.2 kgCO₂e/kWh low-ca
 
 ## 9. Software and AI disclosure
 
-The workbench was implemented with AI assistance (code, documentation and research compilation). Every numeric value carries a source locator for human re-verification, and the deterministic engine, not any AI component, produces every result. The narrative summary is filled from templates with citations (no language model at run time).
+**AI tools.** The code, tests, documentation and finale deck in this repository were produced with Claude (Anthropic), an AI assistant, working from the team's Round 1 abstract, `agents.md` and `features.md`. Research compilation (locating sources and reading values from them) was AI-assisted too. Every numeric value carries a source locator so a person can re-verify it, and the deterministic engine, not any AI component, produces every result. The narrative summary is filled from templates with citations; no language model runs inside the application.
+
+**Third-party software** (exact versions are pinned in `requirements.txt`, `requirements-dev.txt` and `apps/web/package-lock.json`):
+
+| Software | Role | Licence |
+|---|---|---|
+| Starlette 1.7.0, uvicorn 0.54.0 | API framework and server | BSD-3-Clause |
+| Pydantic 2.13.5 | Request and domain models | MIT |
+| NumPy 2.5.3 | Monte Carlo sampling and statistics | BSD-3-Clause (with bundled MIT, 0BSD, Zlib parts) |
+| openpyxl 3.1.5 | Excel export | MIT |
+| ReportLab 5.0.1 | PDF report | BSD |
+| Jinja2 3.1.6 | HTML report templates | BSD-3-Clause |
+| python-multipart 0.0.32 | File uploads | Apache-2.0 |
+| React 19.2.8, react-dom 19.2.8 | Workbench UI | MIT |
+| TypeScript 6.0.3 | Type checking | Apache-2.0 |
+| esbuild 0.28.2, tsx 4.23.12 | Build and front-end tests | MIT |
+| pytest 9.1.1, jsonschema 4.26.0 | Tests and contract checks | MIT |
+| Playwright 1.63.0 | Browser tests | Apache-2.0 |
+| pptxgenjs 4.0.1 (with JSZip 3.10.1) | Building the finale deck only | MIT (JSZip used under MIT) |
+| Fira Sans, Bitter, Noto Sans Devanagari | Bundled interface fonts | SIL Open Font License 1.1 (texts in `apps/web/public/fonts/`) |
+
+**External datasets.** No licensed LCA database (such as ecoinvent) was used. Every dataset and publication the model draws on is listed, with its licence and access method, in the [source register](source-register.md). Licence-restricted documents are cited by locator and never redistributed.

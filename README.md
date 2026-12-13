@@ -96,4 +96,4 @@ Source documents are cited with attribution and are not redistributed; exports i
 
 ## Disclosure
 
-Built with AI assistance for code, documentation and research compilation. Every numeric input carries a source locator for human re-verification, and all results come from the deterministic engine.
+Built with Claude (Anthropic), an AI assistant, for code, tests, documentation, research compilation and the finale deck. Every numeric input carries a source locator for human re-verification, and all results come from the deterministic engine. Third-party software and licences are listed in [the methodology](docs/methodology.md#9-software-and-ai-disclosure); datasets are in the [source register](docs/source-register.md).

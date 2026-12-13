@@ -556,7 +556,9 @@ text(s, [
   { text: "Atharv Kshatriya (team leader), Atharva Sharma, Pritesh Beladiya, Jeet Gondaliya, Chinmay Tupkari", options: { breakLine: true } },
   { text: "Indian Institute of Information Technology Nagpur | bt25ece013@iiitn.ac.in", options: { breakLine: true } },
   { text: "github.com/chinmay-yo/HaritVahan" },
-], { x: 0.8, y: 5.15, w: 9.5, h: 1.6, color: C.background2, lineSpacingMultiple: 1.15 });
+], { x: 0.8, y: 5.1, w: 9.5, h: 1.25, color: C.background2, lineSpacingMultiple: 1.1 });
+text(s, "Disclosure: code, tests, documents and this deck were produced with Claude (Anthropic), an AI assistant. Results come only from the deterministic engine, and every input has a source locator. Software and dataset licences are listed in the repository.",
+  { x: 0.8, y: 6.45, w: 11.9, h: 0.5, fontSize: NOTE, color: C.background2 });
 battery(s, "close");
 s.addNotes("Our guiding principle, from the brief: trustworthy evidence first, analytical correctness second, visual polish third, breadth last. Thank you. We are happy to open any number on the workbench live.");
 
