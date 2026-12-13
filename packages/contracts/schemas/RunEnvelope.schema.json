@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/RunEnvelope.schema.json",
+  "title": "RunEnvelope",
+  "x-contract-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "run_id",
+    "study_id",
+    "version_id",
+    "scenario_id",
+    "kind",
+    "input_hash",
+    "engine_version",
+    "method_id",
+    "result"
+  ],
+  "properties": {
+    "result": {
+      "type": "object"
+    }
+  }
+}

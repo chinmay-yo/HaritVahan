@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/Job.schema.json",
+  "title": "Job",
+  "x-contract-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "job_id",
+    "kind",
+    "status",
+    "progress"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "QUEUED",
+        "RUNNING",
+        "SUCCEEDED",
+        "FAILED"
+      ]
+    },
+    "progress": {
+      "type": "number"
+    }
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/DeterministicResult.schema.json",
+  "title": "DeterministicResult",
+  "x-contract-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "kind",
+    "engine",
+    "method",
+    "input_hash",
+    "product_system",
+    "scenario",
+    "functional_unit",
+    "boundary",
+    "total",
+    "contributions",
+    "provenance_share_method",
+    "excluded",
+    "unresolved",
+    "reconciliation",
+    "warnings",
+    "parameters_used"
+  ],
+  "properties": {
+    "kind": {
+      "const": "DETERMINISTIC"
+    },
+    "engine": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "method": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "gwp"
+      ]
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "product_system": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name"
+      ]
+    },
+    "scenario": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "settings"
+      ]
+    },
+    "functional_unit": {
+      "type": "object",
+      "required": [
+        "description",
+        "unit",
+        "basis"
+      ]
+    },
+    "boundary": {
+      "type": "object",
+      "required": [
+        "type",
+        "included_stages",
+        "excluded_stages"
+      ]
+    },
+    "total": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit",
+        "per"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "const": "kgCO2e"
+        },
+        "per": {
+          "type": "string"
+        }
+      }
+    },
+    "cell_level_subtotal": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "contributions": {
+      "type": "object",
+      "required": [
+        "by_exchange",
+        "by_stage",
+        "by_material",
+        "by_provenance",
+        "by_gas",
+        "by_data_status"
+      ],
+      "properties": {
+        "by_exchange": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "exchange_id",
+              "flow_name",
+              "stage",
+              "provenance_class",
+              "quantity",
+              "unit",
+              "factor_id",
+              "value",
+              "components",
+              "source_ids"
+            ]
+          }
+        },
+        "by_stage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "value",
+              "share"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              },
+              "share": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "by_provenance": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "value",
+              "share"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              },
+              "share": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "reconciliation": {
+      "type": "object",
+      "required": [
+        "ok",
+        "abs_diff",
+        "tolerance"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        }
+      }
+    },
+    "eol_extension": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "excluded": {
+      "type": "array"
+    },
+    "unresolved": {
+      "type": "array"
+    },
+    "warnings": {
+      "type": "array"
+    },
+    "parameters_used": {
+      "type": "array"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/IngestionResult.schema.json",
+  "title": "IngestionResult",
+  "x-contract-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "ingestion_id",
+    "artifact_id",
+    "status",
+    "report"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "SUCCEEDED",
+        "PARTIAL",
+        "FAILED"
+      ]
+    }
+  }
+}

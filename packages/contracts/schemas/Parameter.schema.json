@@ -1,0 +1,304 @@
+{
+  "$defs": {
+    "DataStatus": {
+      "enum": [
+        "SOURCED",
+        "ASSUMPTION",
+        "SYNTHETIC",
+        "UNRESOLVED"
+      ],
+      "title": "DataStatus",
+      "type": "string"
+    },
+    "DistributionKind": {
+      "enum": [
+        "FIXED",
+        "LOGNORMAL_PEDIGREE",
+        "LOGNORMAL",
+        "NORMAL",
+        "UNIFORM",
+        "TRIANGULAR",
+        "NOT_QUANTIFIED"
+      ],
+      "title": "DistributionKind",
+      "type": "string"
+    },
+    "Pedigree": {
+      "additionalProperties": false,
+      "properties": {
+        "reliability": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Reliability",
+          "type": "integer"
+        },
+        "completeness": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Completeness",
+          "type": "integer"
+        },
+        "temporal": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Temporal",
+          "type": "integer"
+        },
+        "geographical": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Geographical",
+          "type": "integer"
+        },
+        "technological": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Technological",
+          "type": "integer"
+        },
+        "geographical_override_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geographical Override Reason"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "reliability",
+        "completeness",
+        "temporal",
+        "geographical",
+        "technological"
+      ],
+      "title": "Pedigree",
+      "type": "object"
+    },
+    "UncertaintySpec": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/DistributionKind",
+          "default": "FIXED"
+        },
+        "basic_variance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basic Variance"
+        },
+        "sigma_ln": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sigma Ln"
+        },
+        "sd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sd"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mode"
+        },
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "justification": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Justification"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "reason_not_quantified": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Not Quantified"
+        }
+      },
+      "title": "UncertaintySpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "param_id": {
+      "title": "Param Id",
+      "type": "string"
+    },
+    "label": {
+      "title": "Label",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "number"
+    },
+    "unit": {
+      "title": "Unit",
+      "type": "string"
+    },
+    "data_status": {
+      "$ref": "#/$defs/DataStatus",
+      "default": "SOURCED"
+    },
+    "source_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Ids",
+      "type": "array"
+    },
+    "uncertainty": {
+      "$ref": "#/$defs/UncertaintySpec"
+    },
+    "pedigree": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Pedigree"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "scenario_overridable": {
+      "default": true,
+      "title": "Scenario Overridable",
+      "type": "boolean"
+    },
+    "min_value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Min Value"
+    },
+    "max_value": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Value"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "param_id",
+    "label",
+    "value",
+    "unit"
+  ],
+  "title": "Parameter",
+  "type": "object",
+  "$id": "https://haritvahan.local/contracts/1.0.0/Parameter.schema.json",
+  "x-contract-version": "1.0.0"
+}

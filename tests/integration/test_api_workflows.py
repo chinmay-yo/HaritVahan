@@ -1,0 +1,134 @@
+"""Integration tests for P0 journeys through the API (Journeys A–E) and data-integrity guarantees."""
+import io
+import json
+import sqlite3
+import zipfile
+from pathlib import Path
+
+import pytest
+
+TEMPLATE = (Path(__file__).resolve().parents[2] / "data" / "schemas" / "inventory_import_template.csv").read_bytes()
+
+
+def test_journey_a_create_edit_calculate_reproduce(api):
+    st = api.post("/api/v1/studies", json={"title": "Journey A study", "template_ids": ["TPL-BASELINE", "TPL-DOMESTIC-CELLS"]})
+    assert st.status_code == 201
+    sid, v1 = st.json()["study_id"], st.json()["current_version_id"]
+    r1 = api.post(f"/api/v1/studies/{sid}/calculate", json={}).json()
+    again = api.post(f"/api/v1/studies/{sid}/calculate", json={}).json()
+    assert again["run_id"] == r1["run_id"] and again["input_hash"] == r1["input_hash"]  # same inputs → same snapshot
+    nv = api.post(f"/api/v1/studies/{sid}/versions", json={"base_version_id": v1, "note": "longer sea leg",
+                                                           "ops": [{"op": "update_parameter", "param_id": "sea_distance_km", "value": 7000}]})
+    assert nv.status_code == 201
+    r2 = api.post(f"/api/v1/studies/{sid}/calculate", json={}).json()
+    assert r2["version_id"] != r1["version_id"] and r2["run_id"] != r1["run_id"]
+    assert r2["result"]["total"]["value"] > r1["result"]["total"]["value"]
+    old = api.get(f"/api/v1/runs/{r1['run_id']}").json()
+    assert old["result"]["total"]["value"] == r1["result"]["total"]["value"]  # prior result not overwritten
+    stale = api.post(f"/api/v1/studies/{sid}/versions", json={"base_version_id": v1, "ops": [{"op": "update_parameter", "param_id": "sea_distance_km", "value": 1}]})
+    assert stale.status_code == 409
+    diff = api.get(f"/api/v1/studies/{sid}/versions/{nv.json()['version_id']}/diff", params={"against": v1}).json()
+    assert any(c["kind"] == "PARAMETER_CHANGED" and c["id"] == "sea_distance_km" for c in diff["changes"])
+
+
+def test_journey_b_scenario_delta_is_explained(api):
+    c = api.post("/api/v1/studies/ST-LFP-CASE/compare", json={"scenario_a": "SC-BASELINE", "scenario_b": "SC-DOMESTIC-CELLS"}).json()
+    assert c["comparability"]["comparable"]
+    assert c["deltas"]["reconciles"]
+    keys = {(x["kind"], x["key"]) for x in c["changed_variables"]["changes"]}
+    assert ("SETTING", "cell_origin") in keys
+    assert {r["exchange_id"] for r in c["deltas"]["by_exchange"]} >= {"X13", "X14"}
+
+
+def test_journey_c_exchange_is_not_a_black_box(api):
+    d = api.get("/api/v1/studies/ST-LFP-CASE/exchanges/X06").json()
+    e = d["exchange"]
+    assert e["quantity"]["original_value"] == 726.0 and e["quantity"]["original_unit"] == "g"
+    assert e["provenance_class"] == "GLOBAL_PROXY" and e["global_proxy"]["future_data_target"]
+    assert d["pedigree_description"]["sigma_ln"] > 0 and d["sources"] and d["factor"]["components"][0]["source_ids"]
+
+
+def test_journey_d_uncertainty_reproducible_and_separate_from_spread(api):
+    j1 = api.post("/api/v1/studies/ST-LFP-CASE/montecarlo", json={"scenario_id": "SC-DOMESTIC-CELLS", "runs": 3000, "seed": 99}).json()
+    j2 = api.post("/api/v1/studies/ST-LFP-CASE/montecarlo", json={"scenario_id": "SC-DOMESTIC-CELLS", "runs": 3000, "seed": 99}).json()
+    assert j1["run"]["result"]["statistics"] == j2["run"]["result"]["statistics"]
+    spread = api.post("/api/v1/studies/ST-LFP-CASE/spread", json={}).json()
+    assert "BETWEEN" in spread["between_scenario_spread"]["label"]
+    assert "within one scenario" in j1["run"]["result"]["label"].lower()
+
+
+def test_journey_e_validate_and_export_reconstructable(api, tmp_path):
+    v = api.get("/api/v1/studies/ST-LFP-CASE/validation").json()
+    assert any(c["check_id"] == "BENCHMARK" for c in v["checks"])
+    run = api.post("/api/v1/studies/ST-LFP-CASE/calculate", json={}).json()
+    z = api.get("/api/v1/studies/ST-LFP-CASE/export", params={"format": "zip"})
+    assert z.status_code == 200
+    zipfile.ZipFile(io.BytesIO(z.content)).extractall(tmp_path)
+    pkg = json.loads((tmp_path / "package.json").read_text())
+    assert pkg["deterministic_result"]["total"]["value"] == run["result"]["total"]["value"]
+    for fmt, ctype in (("json", "application/json"), ("csv", "application/zip"), ("html", "text/html"), ("pdf", "application/pdf"),
+                       ("xlsx", "application/vnd.openxmlformats")):
+        r = api.get("/api/v1/studies/ST-LFP-CASE/export", params={"format": fmt})
+        assert r.status_code == 200 and r.headers["content-type"].startswith(ctype)
+
+
+def test_ingestion_failure_never_overwrites_last_good(api):
+    st = api.get("/api/v1/studies/ST-NMC811-VARIANT").json()
+    before = st["current_version_id"]
+    bad = TEMPLATE.decode().splitlines()
+    data = "\n".join([bad[0], bad[1], bad[1].replace("IMP01", "IMP02").replace(",45,g,", ",-1,g,")]).encode()
+    r = api.post("/api/v1/studies/ST-NMC811-VARIANT/ingest", files={"file": ("bad.csv", data, "text/csv")})
+    assert r.status_code == 201 and r.json()["status"] == "PARTIAL" and r.json()["promoted_version_id"] is None
+    assert api.get("/api/v1/studies/ST-NMC811-VARIANT").json()["current_version_id"] == before
+    r2 = api.post("/api/v1/studies/ST-NMC811-VARIANT/ingest", files={"file": ("broken.csv", b"exchange_id\nX\n", "text/csv")})
+    assert r2.json()["status"] == "FAILED"
+    ok = api.post("/api/v1/studies/ST-NMC811-VARIANT/ingest", files={"file": ("good.csv", TEMPLATE, "text/csv")})
+    assert ok.json()["status"] == "SUCCEEDED" and ok.json()["promoted_version_id"]
+    hist = api.get("/api/v1/studies/ST-NMC811-VARIANT/ingestions").json()["ingestions"]
+    assert [h["status"] for h in hist][:3] == ["SUCCEEDED", "FAILED", "PARTIAL"]
+
+
+def test_immutability_enforced_in_database(api):
+    db = api.app.state.db
+    with pytest.raises(sqlite3.DatabaseError):
+        db.execute("UPDATE runs SET headline = 0")
+    with pytest.raises(sqlite3.DatabaseError):
+        db.execute("DELETE FROM study_versions")
+
+
+def test_annotations_and_audit(api):
+    a = api.post("/api/v1/studies/ST-LFP-CASE/annotations", json={"body": "Check CAM factor vintage", "target_type": "exchange", "target_id": "X06"})
+    assert a.status_code == 201
+    aid = a.json()["annotation_id"]
+    assert api.patch(f"/api/v1/annotations/{aid}", json={"status": "RESOLVED"}).json()["status"] == "RESOLVED"
+    ev = api.get("/api/v1/studies/ST-LFP-CASE/audit").json()["events"]
+    assert any(e["action"] == "ANNOTATE" for e in ev)
+
+
+def test_bad_requests_are_explicit(api):
+    assert api.post("/api/v1/studies/ST-LFP-CASE/calculate", json={"scenario_id": "NOPE"}).status_code == 404
+    assert api.post("/api/v1/studies/ST-LFP-CASE/montecarlo", json={"runs": 5}).status_code == 400
+    assert api.post("/api/v1/studies", json={"title": "x"}).status_code == 400
+    assert api.get("/api/v1/studies/ST-LFP-CASE/export", params={"format": "docx"}).status_code == 400
+    r = api.post("/api/v1/studies/ST-LFP-CASE/calculate", data=b"{not json", headers={"content-type": "application/json"})
+    assert r.status_code == 400
+
+
+def test_security_headers_and_read_only_and_token(api, monkeypatch):
+    r = api.get("/api/v1/meta")
+    assert r.headers["x-frame-options"] == "DENY" and "default-src 'self'" in r.headers["content-security-policy"]
+    monkeypatch.setenv("HV_READ_ONLY", "1")
+    assert api.post("/api/v1/studies", json={"title": "blocked study"}).status_code == 403
+    assert api.post("/api/v1/studies/ST-LFP-CASE/calculate", json={}).status_code == 200  # compute stays open
+    monkeypatch.delenv("HV_READ_ONLY")
+    monkeypatch.setenv("HV_AUTH_TOKEN", "s3cret")
+    assert api.post("/api/v1/studies", json={"title": "needs token"}).status_code == 401
+    assert api.post("/api/v1/studies", json={"title": "with token"}, headers={"authorization": "Bearer s3cret"}).status_code == 201
+
+
+def test_saved_template_and_search(api):
+    t = api.post("/api/v1/studies/ST-LFP-CASE/templates", json={"scenario_id": "SC-LOW-CARBON-SITE", "name": "My low-carbon preset"})
+    assert t.status_code == 201
+    assert any(x.get("template_id") == t.json()["template_id"] for x in api.get("/api/v1/reference/templates").json()["templates"])
+    res = api.get("/api/v1/search", params={"q": "CEA"}).json()["results"]
+    assert any(x["type"] == "source" for x in res)

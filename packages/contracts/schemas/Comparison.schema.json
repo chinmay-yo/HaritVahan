@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/Comparison.schema.json",
+  "title": "Comparison",
+  "x-contract-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "a",
+    "b",
+    "comparability"
+  ],
+  "properties": {
+    "comparability": {
+      "type": "object",
+      "required": [
+        "comparable",
+        "blocking",
+        "warnings"
+      ]
+    },
+    "deltas": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "changed_variables": {
+      "type": "object"
+    }
+  }
+}

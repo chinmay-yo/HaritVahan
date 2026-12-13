@@ -28,7 +28,7 @@ def comparability(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
     sa, sb = a["scenario"]["settings"], b["scenario"]["settings"]
     if sa.get("scope_level_filter") != sb.get("scope_level_filter"):
         blocking.append("One result is filtered to a sub-scope (e.g. cell level) — not comparable with a full pack result.")
-    if pa.get("chemistry") != pb.get("chemistry"):
+    if pa["type"] == pb["type"] and pa.get("chemistry") and pb.get("chemistry") and pa.get("chemistry") != pb.get("chemistry"):
         warnings.append(f"Chemistry differs ({pa.get('chemistry')} vs {pb.get('chemistry')}): inventories come from different sources "
                         "(LFP: EES 2025 cell BOM; NMC811: BatPaC/GREET shares) and aluminium resolution differs.")
     if pa.get("synthetic") or pb.get("synthetic"):

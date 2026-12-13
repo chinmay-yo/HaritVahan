@@ -1,0 +1,70 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "reliability": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Reliability",
+      "type": "integer"
+    },
+    "completeness": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Completeness",
+      "type": "integer"
+    },
+    "temporal": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Temporal",
+      "type": "integer"
+    },
+    "geographical": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Geographical",
+      "type": "integer"
+    },
+    "technological": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Technological",
+      "type": "integer"
+    },
+    "geographical_override_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Geographical Override Reason"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "reliability",
+    "completeness",
+    "temporal",
+    "geographical",
+    "technological"
+  ],
+  "title": "Pedigree",
+  "type": "object",
+  "$id": "https://haritvahan.local/contracts/1.0.0/Pedigree.schema.json",
+  "x-contract-version": "1.0.0"
+}

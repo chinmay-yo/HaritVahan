@@ -1,0 +1,59 @@
+"""Contract tests: live API responses validate against packages/contracts JSON Schemas."""
+import json
+from pathlib import Path
+
+import jsonschema
+import pytest
+
+SCHEMAS = Path(__file__).resolve().parents[2] / "packages" / "contracts" / "schemas"
+
+
+def schema(name):
+    return json.loads((SCHEMAS / f"{name}.schema.json").read_text())
+
+
+def test_calculate_matches_run_and_result_contracts(api):
+    r = api.post("/api/v1/studies/ST-LFP-CASE/calculate", json={"scenario_id": "SC-BASELINE"})
+    assert r.status_code == 200
+    body = r.json()
+    jsonschema.validate(body, schema("RunEnvelope"))
+    jsonschema.validate(body["result"], schema("DeterministicResult"))
+
+
+def test_montecarlo_job_and_result_contracts(api):
+    r = api.post("/api/v1/studies/ST-LFP-CASE/montecarlo", json={"scenario_id": "SC-BASELINE", "runs": 2000, "seed": 11})
+    assert r.status_code == 202
+    job = r.json()
+    jsonschema.validate(job, schema("Job"))
+    assert job["status"] == "SUCCEEDED"
+    jsonschema.validate(job["run"]["result"], schema("MonteCarloResult"))
+
+
+def test_validation_and_comparison_contracts(api):
+    v = api.get("/api/v1/studies/ST-LFP-CASE/validation", params={"scenario_id": "SC-BASELINE"}).json()
+    jsonschema.validate(v, schema("ValidationReport"))
+    c = api.post("/api/v1/studies/ST-LFP-CASE/compare", json={"scenario_a": "SC-BASELINE", "scenario_b": "SC-DOMESTIC-CELLS"}).json()
+    jsonschema.validate(c, schema("Comparison"))
+
+
+def test_reference_payloads_match_domain_contracts(api):
+    srcs = api.get("/api/v1/reference/sources").json()["sources"]
+    s_schema = schema("SourceRecord")
+    for s in srcs:
+        jsonschema.validate({k: v for k, v in s.items() if k != "origin"}, s_schema)
+    ex = api.get("/api/v1/studies/ST-LFP-CASE/exchanges/X06").json()["exchange"]
+    jsonschema.validate(ex, schema("Exchange"))
+
+
+def test_contract_examples_validate():
+    ex = Path(__file__).resolve().parents[2] / "packages" / "contracts" / "examples"
+    jsonschema.validate(json.loads((ex / "exchange.example.json").read_text()), schema("Exchange"))
+    jsonschema.validate(json.loads((ex / "scenario.example.json").read_text()), schema("Scenario"))
+    jsonschema.validate(json.loads((ex / "deterministic-result.example.json").read_text()), schema("DeterministicResult"))
+
+
+def test_openapi_lists_all_registered_routes(api):
+    spec = api.get("/api/v1/openapi.json").json()
+    assert spec["openapi"].startswith("3.1")
+    assert "/api/v1/studies/{study_id}/calculate" in spec["paths"]
+    assert spec["paths"]["/api/v1/studies/{study_id}/calculate"]["post"]["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].endswith("RunEnvelope")

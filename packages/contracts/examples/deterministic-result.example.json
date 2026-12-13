@@ -1,0 +1,1077 @@
+{
+  "kind": "DETERMINISTIC",
+  "engine": {
+    "name": "haritvahan-native-engine",
+    "version": "1.0.0",
+    "adapter": "native-matrix"
+  },
+  "method": {
+    "id": "IPCC-AR6-GWP100",
+    "label": "GWP100, IPCC AR6 WG1 Table 7.15 (CO2 = 1; CH4 fossil = 29.8; CH4 non-fossil = 27.0; N2O = 273)",
+    "gwp": {
+      "CO2": 1.0,
+      "CH4_FOSSIL": 29.8,
+      "CH4_NON_FOSSIL": 27.0,
+      "N2O": 273.0,
+      "CO2E": 1.0
+    }
+  },
+  "pedigree_version": "ecoinvent-v3-pedigree-2013 (Weidema et al. 2013)",
+  "factor_library_version": "1.0.0",
+  "electricity_model_version": "1.0.0",
+  "input_hash": "20cf298ebaf15e1d82454c4ab6972df2b0058bf80a83ef84781d5ddd7f389cd5",
+  "calculated_at": "2026-12-13T00:00:00+00:00",
+  "product_system": {
+    "id": "PS-LFP-E2W3W-PACK",
+    "type": "BATTERY_PACK",
+    "name": "Representative e-2W/3W LFP battery pack \u2014 assembled in India",
+    "chemistry": "LFP",
+    "synthetic": false
+  },
+  "scenario": {
+    "id": "SC-BASELINE",
+    "name": "Baseline \u2014 imported cells (China), CEA v22.0, all-India T&D",
+    "kind": "BASELINE",
+    "settings": {
+      "cell_origin": "IMPORTED_CHINA",
+      "cea_edition": "CEA_V22_FY2025_26",
+      "td_loss_option": "ALL_INDIA_TD_2022_23",
+      "include_non_co2": true,
+      "include_upstream": true,
+      "user_low_carbon_factor": null,
+      "user_low_carbon_justification": null,
+      "domestic_leg_mode": "ROAD",
+      "eol_enabled": false,
+      "eol_recovery_option": "BWMR_2026_27_90",
+      "electricity_location_override": null,
+      "scope_level_filter": null
+    },
+    "parameter_overrides": {}
+  },
+  "functional_unit": {
+    "description": "1 kWh of nominal battery-pack energy",
+    "quantity": 1.0,
+    "unit": "kWh",
+    "basis": "NOMINAL_PACK_ENERGY",
+    "per_kg_reporting": false
+  },
+  "boundary": {
+    "type": "CRADLE_TO_GATE",
+    "included_stages": [
+      "RAW_MATERIAL_EXTRACTION",
+      "MATERIAL_PROCESSING",
+      "CELL_COMPONENT_MANUFACTURE",
+      "PACK_POWERTRAIN_ASSEMBLY",
+      "INBOUND_LOGISTICS"
+    ],
+    "excluded_stages": [
+      "USE_PHASE",
+      "MAINTENANCE",
+      "END_OF_LIFE"
+    ],
+    "gate_description": "Pack-assembly plant gate, Tamil Nadu EV cluster (Hosur/Krishnagiri), India \u2014 assumption",
+    "eol_extension_available": true,
+    "cut_off_rule": "Exclude flows below ~1% of mass AND of GHG where evidence supports; every exclusion logged."
+  },
+  "total": {
+    "value": 90.11092002430902,
+    "unit": "kgCO2e",
+    "per": "1 kWh of nominal battery-pack energy",
+    "label": "Core cradle-to-gate GWP100"
+  },
+  "cell_level_subtotal": 82.82977109727537,
+  "cell_materials_subtotal": 61.026674509650505,
+  "per_kg": null,
+  "contributions": {
+    "by_exchange": [
+      {
+        "exchange_id": "X13",
+        "flow_name": "Electricity, cell manufacturing \u2014 China grid (imported cells)",
+        "process_name": "Cell manufacturing (gate-to-gate energy)",
+        "stage": "CELL_COMPONENT_MANUFACTURE",
+        "component_group": "cell_manufacturing",
+        "material_key": "electricity",
+        "scope_level": "CELL",
+        "flow_category": "ELECTRICITY",
+        "provenance_class": "GLOBAL_PROXY",
+        "data_status": "SOURCED",
+        "quantity": 37.5,
+        "unit": "kWh",
+        "factor_id": "ELECTRICITY:CN",
+        "factor_name": "China grid \u2014 MEE/NBS 2022 national average (as published)",
+        "ef_total_kgco2e_per_unit": 0.5814159090033298,
+        "value": 21.803096587624868,
+        "components": [
+          {
+            "component_id": "co2_grid",
+            "label": "CO2, China national average (MEE 2022)",
+            "gas": "CO2",
+            "unit": "kgCO2/kWh",
+            "ef_kgco2e_per_unit": 0.5366,
+            "gas_amount_kg": 20.1225,
+            "gwp": 1.0,
+            "value": 20.1225,
+            "provenance_class": "GLOBAL_PROXY",
+            "source_ids": [
+              "SRC-MEE-2022-GRID"
+            ],
+            "characterisation_basis": "CO2 (GWP 1)"
+          },
+          {
+            "component_id": "ch4_combustion",
+            "label": "CH4 from coal combustion (IPCC 2006 ratio)",
+            "gas": "CH4_FOSSIL",
+            "unit": "kgCH4/kWh",
+            "ef_kgco2e_per_unit": 0.00016639625390218522,
+            "gas_amount_kg": 0.00020939125910509886,
+            "gwp": 29.8,
+            "value": 0.006239859521331946,
+            "provenance_class": "GLOBAL_PROXY",
+            "source_ids": [
+              "SRC-IPCC-2006-V2",
+              "SRC-IPCC-AR6-WG1-CH7"
+            ],
+            "characterisation_basis": "AR6 GWP100 (CH4 fossil 29.8)"
+          },
+          {
+            "component_id": "n2o_combustion",
+            "label": "N2O from coal combustion (IPCC 2006 ratio)",
+            "gas": "N2O",
+            "unit": "kgN2O/kWh",
+            "ef_kgco2e_per_unit": 0.0022865525494276794,
+            "gas_amount_kg": 0.00031408688865764827,
+            "gwp": 273.0,
+            "value": 0.08574572060353798,
+            "provenance_class": "GLOBAL_PROXY",
+            "source_ids": [
+              "SRC-IPCC-2006-V2",
+              "SRC-IPCC-AR6-WG1-CH7"
+            ],
+            "characterisation_basis": "AR6 GWP100 (N2O 273)"
+          },
+          {
+            "component_id": "upstream_fuel_chain",
+            "label": "Coal fuel chain & infrastructure uplift (IPCC AR5 Annex III)",
+            "gas": "CO2E",
+            "unit": "kgCO2e/kWh",
+            "ef_kgco2e_per_unit": 0.0423629602,
+            "gas_amount_kg": 1.5886110075,
+            "gwp": 1.0,
+            "value": 1.5886110075,
+            "provenance_class": "GLOBAL_PROXY",
+            "source_ids": [
+              "SRC-IPCC-AR5-WG3-A3"
+            ],
+            "characterisation_basis": "AR5 life-cycle medians (flagged basis)"
+          }
+        ],
+        "source_ids": [
+          "SRC-DEGEN-2023",
+          "SRC-IPCC-2006-V2",
+          "SRC-IPCC-AR5-WG3-A3",
+          "SRC-IPCC-AR6-WG1-CH7",
+          "SRC-KALLITSIS-2024",
+          "SRC-MEE-2022-GRID"
+        ],
+        "aggregates_stages": []
+      },
+      {
+        "exchange_id": "X01",
+        "flow_name": "Graphite anode active material (75/25 synthetic/natural)",
+        "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+        "stage": "MATERIAL_PROCESSING",
+        "component_group": "cell",
+        "material_key": "graphite",
+        "scope_level": "CELL",
+        "flow_category": "MATERIAL",
+        "provenance_class": "GLOBAL_PROXY",
+        "data_status": "SOURCED",
+        "quantity": 1.0109546165884196,
+        "unit": "kg",
+        "factor_id": "EF-GRAPHITE-BLEND",
+        "factor_name": "Graphite anode active material (synthetic/natural blend)",
+        "ef_total_kgco2e_per_unit": 20.250000000000004,
+        "value": 20.4718309859155,
+        "components": [
+          {
+            "component_id": "synthetic",
+            "label": "Synthetic graphite share",
+            "gas": "CO2E",
+            "unit": "kgCO2e/kg",
+            "ef_kgco2e_per_unit": 18.825000000000003,
+            "gas_amount_kg": 19.031220657277,
+            "gwp": 1.0,
+            "value": 19.031220657277,
+            "provenance_class": "GLOBAL_PROXY",
+            "source_ids": [
+              "SRC-EES-2025-LFP",
+              "SRC-KALLITSIS-2024"
+            ],
+            "characterisation_basis": "ecoinvent 3.9.1-based model; GWP as reported in EES 2025"
+          },
+          {
+            "component_id": "natural",
+            "label": "Natural graphite share",
+            "gas": "CO2E",
+            "unit": "kgCO2e/kg",
+            "ef_kgco2e_per_unit": 1.425,
+            "gas_amount_kg": 1.440610328638498,
+            "gwp": 1.0,
+            "value": 1.440610328638498,
+            "provenance_class": "GLOBAL_PROXY",
+            "source_ids": [
+              "SRC-EES-2025-LFP",
+              "SRC-KALLITSIS-2024"
+            ],
+            "characterisation_basis": "ecoinvent 3.9.1-based model; GWP as reported in EES 2025"
+          }
+        ],
+        "source_ids": [
+          "SRC-EES-2025-LFP",
+          "SRC-KALLITSIS-2024"
+        ],
+        "aggregates_stages": [
+          "RAW_MATERIAL_EXTRACTION"
+        ]
+      }
+    ],
+    "by_stage": [
+      {
+        "key": "RAW_MATERIAL_EXTRACTION",
+        "label": "Raw-material extraction",
+        "value": 0.0,
+        "share": 0.0,
+        "exchange_ids": [],
+        "note": "Represented inside aggregated cradle-to-gate material datasets (reported with material processing)."
+      },
+      {
+        "key": "MATERIAL_PROCESSING",
+        "label": "Material processing",
+        "value": 66.29021681891506,
+        "share": 0.735651315079594,
+        "exchange_ids": [
+          "X01",
+          "X02",
+          "X03",
+          "X05",
+          "X06",
+          "X07",
+          "X09",
+          "X10",
+          "X11",
+          "X12",
+          "X15",
+          "X16"
+        ],
+        "note": null
+      },
+      {
+        "key": "CELL_COMPONENT_MANUFACTURE",
+        "label": "Cell / component manufacture",
+        "value": 23.339821475208947,
+        "share": 0.2590121315919604,
+        "exchange_ids": [
+          "X13",
+          "X17"
+        ],
+        "note": null
+      },
+      {
+        "key": "PACK_POWERTRAIN_ASSEMBLY",
+        "label": "Pack / powertrain assembly",
+        "value": 0.0,
+        "share": 0.0,
+        "exchange_ids": [],
+        "note": "Unresolved exchange(s) excluded: X20."
+      },
+      {
+        "key": "INBOUND_LOGISTICS",
+        "label": "Inbound logistics to factory gate",
+        "value": 0.4808817301850001,
+        "share": 0.005336553328445361,
+        "exchange_ids": [
+          "X21",
+          "X22",
+          "X26"
+        ],
+        "note": null
+      }
+    ],
+    "by_group": [
+      {
+        "key": "cell",
+        "label": "cell",
+        "value": 61.026674509650505,
+        "share": 0.6772395009748815
+      },
+      {
+        "key": "cell_manufacturing",
+        "label": "cell_manufacturing",
+        "value": 21.803096587624868,
+        "share": 0.24195842836520917
+      },
+      {
+        "key": "pack",
+        "label": "pack",
+        "value": 6.800267196848638,
+        "share": 0.07546551733146377
+      },
+      {
+        "key": "logistics",
+        "label": "logistics",
+        "value": 0.4808817301850001,
+        "share": 0.005336553328445361
+      }
+    ],
+    "by_material": [
+      {
+        "key": "electricity",
+        "label": "electricity",
+        "value": 21.803096587624868,
+        "share": 0.24195842836520917
+      },
+      {
+        "key": "graphite",
+        "label": "graphite",
+        "value": 20.4718309859155,
+        "share": 0.22718479603130073
+      },
+      {
+        "key": "cam_lfp",
+        "label": "cam_lfp",
+        "value": 14.391236306729263,
+        "share": 0.1597057970648504
+      },
+      {
+        "key": "aluminium",
+        "label": "aluminium",
+        "value": 11.877934272300472,
+        "share": 0.13181459327122824
+      },
+      {
+        "key": "electrolyte",
+        "label": "electrolyte",
+        "value": 5.060219092331769,
+        "share": 0.056155448096264965
+      },
+      {
+        "key": "copper_foil",
+        "label": "copper_foil",
+        "value": 3.574123630672927,
+        "share": 0.03966360158911643
+      },
+      {
+        "key": "stainless_steel",
+        "label": "stainless_steel",
+        "value": 3.032665650897469,
+        "share": 0.03365480732057062
+      },
+      {
+        "key": "pvdf",
+        "label": "pvdf",
+        "value": 2.4063901930099116,
+        "share": 0.02670475667500393
+      },
+      {
+        "key": "steel",
+        "label": "steel",
+        "value": 2.2308766583670887,
+        "share": 0.024757006784141923
+      },
+      {
+        "key": "aluminium_foil",
+        "label": "aluminium_foil",
+        "value": 1.8037558685446013,
+        "share": 0.020017061950516165
+      },
+      {
+        "key": "electronics",
+        "label": "electronics",
+        "value": 1.5367248875840798,
+        "share": 0.01705370322675122
+      },
+      {
+        "key": "separator",
+        "label": "separator",
+        "value": 1.3000000182576943,
+        "share": 0.014426664580796602
+      },
+      {
+        "key": "sea_freight",
+        "label": "sea_freight",
+        "value": 0.29997127656000006,
+        "share": 0.0033289114846355742
+      },
+      {
+        "key": "road_freight",
+        "label": "road_freight",
+        "value": 0.180910453625,
+        "share": 0.0020076418438097865
+      },
+      {
+        "key": "cmc",
+        "label": "cmc",
+        "value": 0.10140845070422534,
+        "share": 0.00112537360263183
+      },
+      {
+        "key": "sbr",
+        "label": "sbr",
+        "value": 0.039775691184141884,
+        "share": 0.0004414081131722069
+      }
+    ],
+    "by_flow_category": [
+      {
+        "key": "MATERIAL",
+        "label": "MATERIAL",
+        "value": 66.29021681891506,
+        "share": 0.735651315079594
+      },
+      {
+        "key": "ELECTRICITY",
+        "label": "ELECTRICITY",
+        "value": 21.803096587624868,
+        "share": 0.24195842836520917
+      },
+      {
+        "key": "COMPONENT",
+        "label": "COMPONENT",
+        "value": 1.5367248875840798,
+        "share": 0.01705370322675122
+      },
+      {
+        "key": "TRANSPORT",
+        "label": "TRANSPORT",
+        "value": 0.4808817301850001,
+        "share": 0.005336553328445361
+      }
+    ],
+    "by_scope_level": [
+      {
+        "key": "CELL",
+        "label": "CELL",
+        "value": 82.82977109727537,
+        "share": 0.9191979293400907
+      },
+      {
+        "key": "PACK",
+        "label": "PACK",
+        "value": 6.800267196848638,
+        "share": 0.07546551733146377
+      },
+      {
+        "key": "LOGISTICS",
+        "label": "LOGISTICS",
+        "value": 0.4808817301850001,
+        "share": 0.005336553328445361
+      }
+    ],
+    "by_data_status": [
+      {
+        "key": "SOURCED",
+        "label": "SOURCED",
+        "value": 89.63003829412402,
+        "share": 0.9946634466715546
+      },
+      {
+        "key": "ASSUMPTION",
+        "label": "ASSUMPTION",
+        "value": 0.4808817301850001,
+        "share": 0.005336553328445361
+      }
+    ],
+    "by_gas": [
+      {
+        "key": "CO2E",
+        "gas_amount_kg": 69.71552399055915,
+        "value": 69.71552399055915,
+        "share": 0.7736634358161268
+      },
+      {
+        "key": "CO2",
+        "gas_amount_kg": 20.303410453625,
+        "value": 20.303410453625,
+        "share": 0.22531576026687766
+      },
+      {
+        "key": "N2O",
+        "gas_amount_kg": 0.00031408688865764827,
+        "value": 0.08574572060353798,
+        "share": 0.000951557486932844
+      },
+      {
+        "key": "CH4_FOSSIL",
+        "gas_amount_kg": 0.00020939125910509886,
+        "value": 0.006239859521331946,
+        "share": 6.924643006251221e-05
+      }
+    ],
+    "by_characterisation_basis": [
+      {
+        "key": "ecoinvent-based, as reported",
+        "label": "ecoinvent-based, as reported",
+        "value": 49.288575899843515,
+        "share": 0.5469767247581874
+      },
+      {
+        "key": "CO2 only (GWP = 1)",
+        "label": "CO2 only (GWP = 1)",
+        "value": 20.303410453625,
+        "share": 0.22531576026687766
+      },
+      {
+        "key": "ReCiPe 2016 (H) climate change",
+        "label": "ReCiPe 2016 (H) climate change",
+        "value": 10.438098591549297,
+        "share": 0.11583611163589756
+      },
+      {
+        "key": "As reported (basis unspecified)",
+        "label": "As reported (basis unspecified)",
+        "value": 8.100267215106332,
+        "share": 0.08989218191226037
+      },
+      {
+        "key": "IPCC AR5 (life-cycle medians)",
+        "label": "IPCC AR5 (life-cycle medians)",
+        "value": 1.5886110075,
+        "share": 0.01762950602514594
+      },
+      {
+        "key": "IPCC AR6 GWP100",
+        "label": "IPCC AR6 GWP100",
+        "value": 0.39195685668487,
+        "share": 0.00434971540163093
+      }
+    ],
+    "by_provenance": [
+      {
+        "key": "INDIAN_PRIMARY",
+        "label": "Indian Primary",
+        "value": 0.0,
+        "share": 0.0
+      },
+      {
+        "key": "INDIAN_ADAPTED",
+        "label": "Indian Adapted",
+        "value": 0.180910453625,
+        "share": 0.0020076418438097865
+      },
+      {
+        "key": "GLOBAL_PROXY",
+        "label": "Global Proxy",
+        "value": 89.93000957068404,
+        "share": 0.9979923581561901
+      }
+    ]
+  },
+  "provenance_share_method": "Share(class) = \u03a3 positive characterised contributions attributed to the class \u00f7 \u03a3 all positive contributions inside the core cradle-to-gate boundary. Attribution is made at the factor-component level: the effective class of a component is the least India-specific of the exchange class and the component class (e.g. the coal fuel-chain uplift inside an Indian Adapted electricity exchange counts as Global Proxy). Negative contributions (credits) are reported separately and never enter the denominator. Row counts are never used.",
+  "positive_total": 90.11092002430904,
+  "negative_total": 0.0,
+  "synthetic_share": 0.0,
+  "assumption_share": 0.005336553328445361,
+  "excluded": [
+    {
+      "exchange_id": "X04",
+      "flow_name": "Conductive carbon black (anode)",
+      "type": "CUT_OFF",
+      "reason": "Below 1% of cell mass (0.09%) and below 1% of GHG.",
+      "evidence_source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "mass_kg": 0.005216484089723527,
+      "reference_mass_kg": 7.46962,
+      "mass_share_pct": 0.0698360035681002
+    },
+    {
+      "exchange_id": "X08",
+      "flow_name": "Conductive carbon black (cathode)",
+      "type": "CUT_OFF",
+      "reason": "Below 1% of cell mass (0.70%) and GHG \u22480.3% (EES 2025 cathode composite 17.0 kgCO2e/kWh minus CAM and PVDF terms).",
+      "evidence_source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "mass_kg": 0.03938445487741263,
+      "reference_mass_kg": 7.46962,
+      "mass_share_pct": 0.5272618269391566
+    },
+    {
+      "exchange_id": "X18",
+      "flow_name": "Thermal insulation",
+      "type": "CUT_OFF",
+      "reason": "0.3% of pack mass and <1% of GHG (Llamas-Orozco et al. 2023: insulation each <1% of total GHG).",
+      "evidence_source_ids": [
+        "SRC-LLAMAS-OROZCO-2023",
+        "SRC-SHUKLA-2026-GREET"
+      ],
+      "mass_kg": 0.022408859489390167,
+      "reference_mass_kg": 7.46962,
+      "mass_share_pct": 0.29999999316417925
+    },
+    {
+      "exchange_id": "X19",
+      "flow_name": "Coolant (ethylene glycol)",
+      "type": "DESIGN",
+      "reason": "Representative-system choice A7: e-2W/3W packs modelled as air/passively cooled; BatPaC liquid-cooling glycol (3.7 wt%) excluded. Reviewer to confirm.",
+      "evidence_source_ids": [
+        "SRC-HV-ASSUMPTIONS",
+        "SRC-LLAMAS-OROZCO-2023"
+      ],
+      "mass_kg": 0.27637593370247876,
+      "reference_mass_kg": 7.46962,
+      "mass_share_pct": 3.699999915691545
+    }
+  ],
+  "unresolved": [
+    {
+      "exchange_id": "X20",
+      "flow_name": "Electricity, pack assembly (India)",
+      "stage": "PACK_POWERTRAIN_ASSEMBLY",
+      "reason": "No traceable open value for e-2W/3W pack-assembly energy was found. Excluded from totals with an explicit warning (never treated as zero). First data target: metered assembly-line energy from an Indian pack assembler (via ICAT/industry partners)."
+    }
+  ],
+  "inactive": [
+    {
+      "exchange_id": "X14",
+      "flow_name": "Electricity, cell manufacturing \u2014 India grid (domestic cells)",
+      "reason": "Inactive in this scenario ({'cell_origin': 'DOMESTIC_INDIA'})"
+    },
+    {
+      "exchange_id": "X23",
+      "flow_name": "Sea freight \u2014 imported cell materials \u2192 Chennai",
+      "reason": "Inactive in this scenario ({'cell_origin': 'DOMESTIC_INDIA'})"
+    },
+    {
+      "exchange_id": "X24",
+      "flow_name": "Road freight \u2014 cell materials, Chennai port \u2192 Indian cell plant",
+      "reason": "Inactive in this scenario ({'cell_origin': 'DOMESTIC_INDIA'})"
+    },
+    {
+      "exchange_id": "X25",
+      "flow_name": "Road freight \u2014 cells, Indian cell plant \u2192 pack plant",
+      "reason": "Inactive in this scenario ({'cell_origin': 'DOMESTIC_INDIA'})"
+    }
+  ],
+  "electricity": {
+    "CN": {
+      "resolved_location": "CN",
+      "label": "China grid \u2014 MEE/NBS 2022 national average (as published)",
+      "factor_id": "ELECTRICITY:CN",
+      "original_value": 0.5366,
+      "original_unit": "kgCO2/kWh",
+      "basis": "as published (consumption-side accounting factor)",
+      "td_applied": false,
+      "non_co2": "included (same IPCC ratio)",
+      "upstream": "included (same AR5 uplift)",
+      "note": "No extra T&D gross-up: MEE factor is published for consumption-side accounting (flagged for verification).",
+      "source_ids": [
+        "SRC-MEE-2022-GRID"
+      ]
+    },
+    "IN": {
+      "resolved_location": "IN",
+      "label": "India grid \u2014 CEA v22.0 \u2014 FY 2025-26 (base); All-India T&D losses FY 2022-23 \u2014 17.7% (CEA via RBI)",
+      "factor_id": "ELECTRICITY:IN",
+      "edition_id": "CEA_V22_FY2025_26",
+      "edition_label": "CEA v22.0 \u2014 FY 2025-26 (base)",
+      "fy": "2025-26",
+      "original_value": 0.675,
+      "original_unit": "tCO2/MWh",
+      "converted_value": 0.675,
+      "converted_unit": "kgCO2/kWh",
+      "td_option": "ALL_INDIA_TD_2022_23",
+      "td_loss_fraction": 0.177,
+      "td_formula": "EF_delivered = EF_generation / (1 \u2212 L), with L = T&D losses as a fraction of energy available (CEA denominator convention).",
+      "non_co2": "included (IPCC 2006 ratio, AR6 GWP)",
+      "upstream": "included (AR5 Annex III uplift)",
+      "basis": "generation-side CO2 corrected to delivered electricity",
+      "flags": [],
+      "source_ids": [
+        "SRC-CEA-V22",
+        "SRC-RBI-TD-2025",
+        "SRC-MOP-TD-2024"
+      ]
+    }
+  },
+  "parameters_used": [
+    {
+      "param_id": "cell_energy_intensity",
+      "label": "Cell production energy (modelled as electricity)",
+      "value": 37.5,
+      "unit": "kWh",
+      "data_status": "SOURCED",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-DEGEN-2023",
+        "SRC-KALLITSIS-2024"
+      ],
+      "uncertainty": {
+        "kind": "TRIANGULAR",
+        "low": 30.0,
+        "mode": 37.5,
+        "high": 55.0,
+        "justification": "Mode at Degen et al. (2023) LFP factory model (37.5 kWh/kWh_cell); bounds from the literature range Degen et al. cite (30\u201355).",
+        "source_ids": [
+          "SRC-DEGEN-2023"
+        ]
+      }
+    },
+    {
+      "param_id": "cell_mass_kg_per_kwh",
+      "label": "Cell mass per kWh of cell energy",
+      "value": 5.661972,
+      "unit": "kg",
+      "data_status": "SOURCED",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [],
+      "uncertainty": {
+        "kind": "FIXED",
+        "source_ids": []
+      }
+    },
+    {
+      "param_id": "pack_component_mass_kg_per_kwh",
+      "label": "Pack-component mass shipped per kWh (included components)",
+      "value": 1.508863,
+      "unit": "kg",
+      "data_status": "SOURCED",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [],
+      "uncertainty": {
+        "kind": "FIXED",
+        "source_ids": []
+      }
+    },
+    {
+      "param_id": "graphite_synthetic_share",
+      "label": "Synthetic share of anode graphite",
+      "value": 0.75,
+      "unit": "fraction",
+      "data_status": "SOURCED",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "uncertainty": {
+        "kind": "FIXED",
+        "source_ids": []
+      }
+    },
+    {
+      "param_id": "recycled_al_share",
+      "label": "Recycled share of housing/enclosure aluminium",
+      "value": 0.0,
+      "unit": "fraction",
+      "data_status": "ASSUMPTION",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS",
+        "SRC-BWMR-2022"
+      ],
+      "uncertainty": {
+        "kind": "FIXED",
+        "source_ids": []
+      }
+    },
+    {
+      "param_id": "recycled_steel_share",
+      "label": "Recycled (scrap-EAF) share of steel",
+      "value": 0.0,
+      "unit": "fraction",
+      "data_status": "ASSUMPTION",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS",
+        "SRC-BWMR-2022"
+      ],
+      "uncertainty": {
+        "kind": "FIXED",
+        "source_ids": []
+      }
+    },
+    {
+      "param_id": "sea_distance_km",
+      "label": "Sea distance, China (Shenzhen/Ningbo) \u2192 Chennai",
+      "value": 6000.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 5500.0,
+        "high": 7100.0,
+        "justification": "Assumption A1: origin port uncertain between Shenzhen (\u22485,500 km) and Ningbo/Shanghai (\u22487,100 km).",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "param_id": "road_port_plant_km",
+      "label": "Road distance, Chennai port \u2192 Tamil Nadu EV cluster",
+      "value": 300.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 250.0,
+        "high": 400.0,
+        "justification": "Assumption A2: Hosur/Krishnagiri cluster locations.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "param_id": "road_components_km",
+      "label": "Road distance, domestic pack-component suppliers \u2192 pack plant",
+      "value": 500.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 200.0,
+        "high": 1200.0,
+        "justification": "Assumption A3: supplier locations unknown.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "param_id": "road_cell_to_pack_km",
+      "label": "Road distance, Indian cell plant \u2192 pack plant",
+      "value": 100.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 30.0,
+        "high": 300.0,
+        "justification": "Assumption A4: same-cluster vs inter-state supply.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "param_id": "road_payload_t",
+      "label": "Average heavy-duty truck payload",
+      "value": 10.0,
+      "unit": "t",
+      "data_status": "ASSUMPTION",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 7.0,
+        "high": 16.0,
+        "justification": "Assumption A5: partial vs full loads for >16\u201325 t GVW trucks.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "param_id": "container_load_t_per_teu",
+      "label": "Average cargo per TEU",
+      "value": 10.0,
+      "unit": "t",
+      "data_status": "ASSUMPTION",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 7.0,
+        "high": 14.0,
+        "justification": "Assumption A6: dense battery cargo vs volume-limited loads.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "param_id": "grid_ef_CN",
+      "label": "China national average grid CO2 factor (2022)",
+      "value": 0.5366,
+      "unit": "kgCO2/kWh",
+      "data_status": "SOURCED",
+      "origin": "ELECTRICITY_MODEL",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-MEE-2022-GRID"
+      ],
+      "uncertainty": {
+        "kind": "LOGNORMAL_PEDIGREE",
+        "basic_variance": 0.0006,
+        "source_ids": []
+      }
+    },
+    {
+      "param_id": "ch4_kg_per_tj",
+      "label": "CH4 emission factor, coal combustion (energy industries)",
+      "value": 1.0,
+      "unit": "kgCH4/TJ",
+      "data_status": "SOURCED",
+      "origin": "ELECTRICITY_MODEL",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-IPCC-2006-V2"
+      ],
+      "uncertainty": {
+        "kind": "TRIANGULAR",
+        "low": 0.3,
+        "mode": 1.0,
+        "high": 3.0,
+        "justification": "IPCC 2006 Vol. 2 Table 2.2 default with lower/upper bounds (0.3\u20133 kg/TJ).",
+        "source_ids": [
+          "SRC-IPCC-2006-V2"
+        ]
+      }
+    },
+    {
+      "param_id": "n2o_kg_per_tj",
+      "label": "N2O emission factor, coal combustion (energy industries)",
+      "value": 1.5,
+      "unit": "kgN2O/TJ",
+      "data_status": "SOURCED",
+      "origin": "ELECTRICITY_MODEL",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-IPCC-2006-V2"
+      ],
+      "uncertainty": {
+        "kind": "TRIANGULAR",
+        "low": 0.5,
+        "mode": 1.5,
+        "high": 5.0,
+        "justification": "IPCC 2006 Vol. 2 Table 2.2 default with lower/upper bounds (0.5\u20135 kg/TJ).",
+        "source_ids": [
+          "SRC-IPCC-2006-V2"
+        ]
+      }
+    },
+    {
+      "param_id": "co2_kg_per_tj_coal",
+      "label": "CO2 emission factor, sub-bituminous coal",
+      "value": 96100.0,
+      "unit": "kgCO2/TJ",
+      "data_status": "SOURCED",
+      "origin": "ELECTRICITY_MODEL",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-IPCC-2006-V2"
+      ],
+      "uncertainty": {
+        "kind": "FIXED",
+        "source_ids": []
+      }
+    },
+    {
+      "param_id": "upstream_uplift",
+      "label": "Coal fuel-chain & infrastructure uplift on direct emissions",
+      "value": 0.078947,
+      "unit": "fraction",
+      "data_status": "SOURCED",
+      "origin": "ELECTRICITY_MODEL",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-IPCC-AR5-WG3-A3"
+      ],
+      "uncertainty": {
+        "kind": "LOGNORMAL_PEDIGREE",
+        "basic_variance": 0.0006,
+        "source_ids": []
+      }
+    },
+    {
+      "param_id": "grid_ef_gen_IN",
+      "label": "India grid CO2 factor, generation side (CEA v22.0 \u2014 FY 2025-26 (base))",
+      "value": 0.675,
+      "unit": "kgCO2/kWh",
+      "data_status": "SOURCED",
+      "origin": "ELECTRICITY_MODEL",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-CEA-V22"
+      ],
+      "uncertainty": {
+        "kind": "LOGNORMAL_PEDIGREE",
+        "basic_variance": 0.0006,
+        "source_ids": []
+      }
+    },
+    {
+      "param_id": "td_loss_fraction_IN",
+      "label": "All-India T&D losses FY 2022-23 \u2014 17.7% (CEA via RBI)",
+      "value": 0.177,
+      "unit": "fraction",
+      "data_status": "SOURCED",
+      "origin": "ELECTRICITY_MODEL",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-RBI-TD-2025",
+        "SRC-MOP-TD-2024"
+      ],
+      "uncertainty": {
+        "kind": "TRIANGULAR",
+        "low": 0.1664,
+        "mode": 0.177,
+        "high": 0.193,
+        "justification": "Three documented all-India values: FY2023-24 16.64% (MoP), FY2022-23 17.7% and FY2021-22 19.3% (CEA via RBI).",
+        "source_ids": [
+          "SRC-MOP-TD-2024",
+          "SRC-RBI-TD-2025"
+        ]
+      }
+    }
+  ],
+  "reconciliation": {
+    "sum_of_contributions": 90.11092002430901,
+    "total": 90.11092002430902,
+    "abs_diff": 1.4210854715202004e-14,
+    "tolerance": 1e-09,
+    "ok": true
+  },
+  "warnings": [
+    {
+      "code": "UNRESOLVED_EXCLUDED",
+      "exchange_id": "X20",
+      "message": "Electricity, pack assembly (India): unresolved \u2014 excluded from the total (not treated as zero). No traceable open value for e-2W/3W pack-assembly energy was found. Excluded from totals with an explicit warning (never treated as zero). First data target: metered assembly-line energy from an Indian pack assembler (via ICAT/industry partners)."
+    }
+  ],
+  "blended_framework": true,
+  "eol_extension": null
+}

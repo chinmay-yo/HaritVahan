@@ -1,0 +1,52 @@
+{
+  "exchange_id": "X06",
+  "process_id": "PROC-CELL",
+  "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+  "stage": "MATERIAL_PROCESSING",
+  "flow_name": "LFP cathode active material",
+  "flow_category": "MATERIAL",
+  "scope_level": "CELL",
+  "component_group": "cell",
+  "material_key": "cam_lfp",
+  "quantity": {
+    "mode": "LITERAL",
+    "original_value": 726.0,
+    "original_unit": "g",
+    "conversion_method": "g per cell \u00f7 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+    "conversion_factor": 0.0026082420448617634,
+    "canonical_value": 1.89358372456964,
+    "canonical_unit": "kg",
+    "multiplier": 1.0,
+    "uncertainty": {
+      "kind": "LOGNORMAL_PEDIGREE",
+      "basic_variance": 0.0006,
+      "source_ids": []
+    }
+  },
+  "factor_id": "EF-LFP-CAM",
+  "geography": "GLO",
+  "data_geography": "GLO",
+  "reference_year": 2025,
+  "source_ids": [
+    "SRC-EES-2025-LFP"
+  ],
+  "retrieved_at": "2026-12-13",
+  "provenance_class": "GLOBAL_PROXY",
+  "global_proxy": {
+    "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+    "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+  },
+  "pedigree": {
+    "reliability": 2,
+    "completeness": 3,
+    "temporal": 1,
+    "geographical": 4,
+    "technological": 2,
+    "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+  },
+  "data_status": "SOURCED",
+  "excluded": false,
+  "aggregates_stages": [
+    "RAW_MATERIAL_EXTRACTION"
+  ]
+}

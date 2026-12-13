@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SC-DOMESTIC-CELLS",
+  "name": "Domestic cell manufacturing (India grid)",
+  "description": "Abstract scenario B: cells manufactured in India with imported cell materials; pack assembly in India.",
+  "kind": "ALTERNATIVE",
+  "settings": {
+    "cell_origin": "DOMESTIC_INDIA",
+    "cea_edition": "CEA_V22_FY2025_26",
+    "td_loss_option": "ALL_INDIA_TD_2022_23",
+    "include_non_co2": true,
+    "include_upstream": true,
+    "user_low_carbon_factor": null,
+    "user_low_carbon_justification": null,
+    "domestic_leg_mode": "ROAD",
+    "eol_enabled": false,
+    "eol_recovery_option": "BWMR_2026_27_90",
+    "electricity_location_override": null,
+    "scope_level_filter": null
+  },
+  "parameter_overrides": {},
+  "assumption_owner": "Team HaritVahan",
+  "confidence": "MEDIUM",
+  "source_ids": [],
+  "template_id": "TPL-DOMESTIC-CELLS",
+  "notes": null
+}

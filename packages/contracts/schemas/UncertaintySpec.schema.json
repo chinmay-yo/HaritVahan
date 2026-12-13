@@ -1,0 +1,131 @@
+{
+  "$defs": {
+    "DistributionKind": {
+      "enum": [
+        "FIXED",
+        "LOGNORMAL_PEDIGREE",
+        "LOGNORMAL",
+        "NORMAL",
+        "UNIFORM",
+        "TRIANGULAR",
+        "NOT_QUANTIFIED"
+      ],
+      "title": "DistributionKind",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "$ref": "#/$defs/DistributionKind",
+      "default": "FIXED"
+    },
+    "basic_variance": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Basic Variance"
+    },
+    "sigma_ln": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sigma Ln"
+    },
+    "sd": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Sd"
+    },
+    "low": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Low"
+    },
+    "mode": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mode"
+    },
+    "high": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "High"
+    },
+    "justification": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Justification"
+    },
+    "source_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Ids",
+      "type": "array"
+    },
+    "reason_not_quantified": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason Not Quantified"
+    }
+  },
+  "title": "UncertaintySpec",
+  "type": "object",
+  "$id": "https://haritvahan.local/contracts/1.0.0/UncertaintySpec.schema.json",
+  "x-contract-version": "1.0.0"
+}

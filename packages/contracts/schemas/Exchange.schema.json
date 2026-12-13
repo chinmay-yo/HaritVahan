@@ -1,0 +1,755 @@
+{
+  "$defs": {
+    "Adaptation": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        },
+        "equation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Equation"
+        },
+        "references": {
+          "items": {
+            "type": "string"
+          },
+          "title": "References",
+          "type": "array"
+        },
+        "original_value_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Value Note"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "title": "Adaptation",
+      "type": "object"
+    },
+    "DataStatus": {
+      "enum": [
+        "SOURCED",
+        "ASSUMPTION",
+        "SYNTHETIC",
+        "UNRESOLVED"
+      ],
+      "title": "DataStatus",
+      "type": "string"
+    },
+    "DistributionKind": {
+      "enum": [
+        "FIXED",
+        "LOGNORMAL_PEDIGREE",
+        "LOGNORMAL",
+        "NORMAL",
+        "UNIFORM",
+        "TRIANGULAR",
+        "NOT_QUANTIFIED"
+      ],
+      "title": "DistributionKind",
+      "type": "string"
+    },
+    "Exclusion": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/ExclusionType"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Source Ids",
+          "type": "array"
+        },
+        "screening_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Screening Note"
+        }
+      },
+      "required": [
+        "type",
+        "reason"
+      ],
+      "title": "Exclusion",
+      "type": "object"
+    },
+    "ExclusionType": {
+      "enum": [
+        "CUT_OFF",
+        "DESIGN",
+        "BOUNDARY"
+      ],
+      "title": "ExclusionType",
+      "type": "string"
+    },
+    "FlowCategory": {
+      "enum": [
+        "MATERIAL",
+        "COMPONENT",
+        "ELECTRICITY",
+        "HEAT",
+        "TRANSPORT",
+        "WASTE"
+      ],
+      "title": "FlowCategory",
+      "type": "string"
+    },
+    "GlobalProxyNote": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "future_data_target": {
+          "title": "Future Data Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "future_data_target"
+      ],
+      "title": "GlobalProxyNote",
+      "type": "object"
+    },
+    "Pedigree": {
+      "additionalProperties": false,
+      "properties": {
+        "reliability": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Reliability",
+          "type": "integer"
+        },
+        "completeness": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Completeness",
+          "type": "integer"
+        },
+        "temporal": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Temporal",
+          "type": "integer"
+        },
+        "geographical": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Geographical",
+          "type": "integer"
+        },
+        "technological": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Technological",
+          "type": "integer"
+        },
+        "geographical_override_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geographical Override Reason"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "reliability",
+        "completeness",
+        "temporal",
+        "geographical",
+        "technological"
+      ],
+      "title": "Pedigree",
+      "type": "object"
+    },
+    "ProvenanceClass": {
+      "description": "Origin/adaptation label for an exchange (abstract \u00a74.3). Describes origin, not correctness.",
+      "enum": [
+        "INDIAN_PRIMARY",
+        "INDIAN_ADAPTED",
+        "GLOBAL_PROXY"
+      ],
+      "title": "ProvenanceClass",
+      "type": "string"
+    },
+    "QuantitySpec": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "LITERAL",
+          "enum": [
+            "LITERAL",
+            "PARAM",
+            "TRANSPORT",
+            "UNRESOLVED"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "original_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Value"
+        },
+        "original_unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Unit"
+        },
+        "conversion_method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Conversion Method"
+        },
+        "conversion_factor": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Conversion Factor"
+        },
+        "canonical_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonical Value"
+        },
+        "canonical_unit": {
+          "title": "Canonical Unit",
+          "type": "string"
+        },
+        "param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Param"
+        },
+        "multiplier": {
+          "default": 1.0,
+          "title": "Multiplier",
+          "type": "number"
+        },
+        "mass_param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mass Param"
+        },
+        "distance_param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance Param"
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/UncertaintySpec"
+        }
+      },
+      "required": [
+        "canonical_unit"
+      ],
+      "title": "QuantitySpec",
+      "type": "object"
+    },
+    "ScopeLevel": {
+      "enum": [
+        "CELL",
+        "PACK",
+        "POWERTRAIN",
+        "LOGISTICS"
+      ],
+      "title": "ScopeLevel",
+      "type": "string"
+    },
+    "Stage": {
+      "enum": [
+        "RAW_MATERIAL_EXTRACTION",
+        "MATERIAL_PROCESSING",
+        "CELL_COMPONENT_MANUFACTURE",
+        "PACK_POWERTRAIN_ASSEMBLY",
+        "INBOUND_LOGISTICS",
+        "USE_PHASE",
+        "MAINTENANCE",
+        "END_OF_LIFE"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "UncertaintySpec": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/DistributionKind",
+          "default": "FIXED"
+        },
+        "basic_variance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basic Variance"
+        },
+        "sigma_ln": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sigma Ln"
+        },
+        "sd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sd"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mode"
+        },
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "justification": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Justification"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "reason_not_quantified": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Not Quantified"
+        }
+      },
+      "title": "UncertaintySpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "exchange_id": {
+      "title": "Exchange Id",
+      "type": "string"
+    },
+    "process_id": {
+      "title": "Process Id",
+      "type": "string"
+    },
+    "process_name": {
+      "title": "Process Name",
+      "type": "string"
+    },
+    "stage": {
+      "$ref": "#/$defs/Stage"
+    },
+    "flow_name": {
+      "title": "Flow Name",
+      "type": "string"
+    },
+    "flow_category": {
+      "$ref": "#/$defs/FlowCategory"
+    },
+    "scope_level": {
+      "$ref": "#/$defs/ScopeLevel"
+    },
+    "component_group": {
+      "title": "Component Group",
+      "type": "string"
+    },
+    "material_key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Material Key"
+    },
+    "quantity": {
+      "$ref": "#/$defs/QuantitySpec"
+    },
+    "factor_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Factor Id"
+    },
+    "geography": {
+      "title": "Geography",
+      "type": "string"
+    },
+    "data_geography": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Data Geography"
+    },
+    "reference_year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reference Year"
+    },
+    "source_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Ids",
+      "type": "array"
+    },
+    "source_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Version"
+    },
+    "retrieved_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Retrieved At"
+    },
+    "provenance_class": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProvenanceClass"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "adaptation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Adaptation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "global_proxy": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GlobalProxyNote"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "pedigree": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Pedigree"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "data_status": {
+      "$ref": "#/$defs/DataStatus",
+      "default": "SOURCED"
+    },
+    "licence_note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Licence Note"
+    },
+    "limitations": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Limitations"
+    },
+    "excluded": {
+      "default": false,
+      "title": "Excluded",
+      "type": "boolean"
+    },
+    "exclusion": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Exclusion"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "aggregates_stages": {
+      "items": {
+        "$ref": "#/$defs/Stage"
+      },
+      "title": "Aggregates Stages",
+      "type": "array"
+    },
+    "active_when": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Active When"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "exchange_id",
+    "process_id",
+    "process_name",
+    "stage",
+    "flow_name",
+    "flow_category",
+    "scope_level",
+    "component_group",
+    "quantity",
+    "geography"
+  ],
+  "title": "Exchange",
+  "type": "object",
+  "$id": "https://haritvahan.local/contracts/1.0.0/Exchange.schema.json",
+  "x-contract-version": "1.0.0"
+}

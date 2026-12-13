@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/ValidationReport.schema.json",
+  "title": "ValidationReport",
+  "x-contract-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "overall",
+    "counts",
+    "checks",
+    "input_hash"
+  ],
+  "properties": {
+    "overall": {
+      "enum": [
+        "PASS",
+        "WARN",
+        "FAIL"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "check_id",
+          "name",
+          "status",
+          "summary",
+          "details",
+          "affected"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "PASS",
+              "WARN",
+              "FAIL",
+              "INFO"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

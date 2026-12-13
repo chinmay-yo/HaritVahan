@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/MonteCarloResult.schema.json",
+  "title": "MonteCarloResult",
+  "x-contract-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "kind",
+    "label",
+    "settings",
+    "input_hash",
+    "statistics",
+    "histogram",
+    "sensitivity",
+    "not_quantified"
+  ],
+  "properties": {
+    "kind": {
+      "const": "MONTE_CARLO"
+    },
+    "settings": {
+      "type": "object",
+      "required": [
+        "runs",
+        "seed",
+        "sampler"
+      ],
+      "properties": {
+        "runs": {
+          "type": "integer"
+        },
+        "seed": {
+          "type": "integer"
+        }
+      }
+    },
+    "statistics": {
+      "type": "object",
+      "required": [
+        "median",
+        "p5",
+        "p95",
+        "mean",
+        "std"
+      ]
+    },
+    "histogram": {
+      "type": "object",
+      "required": [
+        "bin_edges",
+        "counts"
+      ]
+    },
+    "sensitivity": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "input_id",
+          "input_type",
+          "label",
+          "spearman_rho",
+          "rho_squared_share"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,511 @@
+{
+  "$defs": {
+    "DataStatus": {
+      "enum": [
+        "SOURCED",
+        "ASSUMPTION",
+        "SYNTHETIC",
+        "UNRESOLVED"
+      ],
+      "title": "DataStatus",
+      "type": "string"
+    },
+    "DistributionKind": {
+      "enum": [
+        "FIXED",
+        "LOGNORMAL_PEDIGREE",
+        "LOGNORMAL",
+        "NORMAL",
+        "UNIFORM",
+        "TRIANGULAR",
+        "NOT_QUANTIFIED"
+      ],
+      "title": "DistributionKind",
+      "type": "string"
+    },
+    "ExpressionTerm": {
+      "additionalProperties": false,
+      "description": "value = const \u00d7 \u03a0 mul / \u03a0 div / \u03a0 (1 \u2212 one_minus_div).",
+      "properties": {
+        "const": {
+          "default": 1.0,
+          "title": "Const",
+          "type": "number"
+        },
+        "mul": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Mul",
+          "type": "array"
+        },
+        "div": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Div",
+          "type": "array"
+        },
+        "one_minus_div": {
+          "items": {
+            "type": "string"
+          },
+          "title": "One Minus Div",
+          "type": "array"
+        }
+      },
+      "title": "ExpressionTerm",
+      "type": "object"
+    },
+    "FactorComponent": {
+      "additionalProperties": false,
+      "properties": {
+        "component_id": {
+          "title": "Component Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "gas": {
+          "$ref": "#/$defs/Gas"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/ExpressionTerm"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WeightExpr"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/UncertaintySpec"
+        },
+        "provenance_class": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProvenanceClass"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "characterisation_basis": {
+          "default": "as reported by source",
+          "title": "Characterisation Basis",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "component_id",
+        "label",
+        "gas",
+        "unit",
+        "value"
+      ],
+      "title": "FactorComponent",
+      "type": "object"
+    },
+    "Gas": {
+      "enum": [
+        "CO2",
+        "CH4_FOSSIL",
+        "CH4_NON_FOSSIL",
+        "N2O",
+        "CO2E"
+      ],
+      "title": "Gas",
+      "type": "string"
+    },
+    "Pedigree": {
+      "additionalProperties": false,
+      "properties": {
+        "reliability": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Reliability",
+          "type": "integer"
+        },
+        "completeness": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Completeness",
+          "type": "integer"
+        },
+        "temporal": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Temporal",
+          "type": "integer"
+        },
+        "geographical": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Geographical",
+          "type": "integer"
+        },
+        "technological": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Technological",
+          "type": "integer"
+        },
+        "geographical_override_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geographical Override Reason"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "required": [
+        "reliability",
+        "completeness",
+        "temporal",
+        "geographical",
+        "technological"
+      ],
+      "title": "Pedigree",
+      "type": "object"
+    },
+    "ProvenanceClass": {
+      "description": "Origin/adaptation label for an exchange (abstract \u00a74.3). Describes origin, not correctness.",
+      "enum": [
+        "INDIAN_PRIMARY",
+        "INDIAN_ADAPTED",
+        "GLOBAL_PROXY"
+      ],
+      "title": "ProvenanceClass",
+      "type": "string"
+    },
+    "UncertaintySpec": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/DistributionKind",
+          "default": "FIXED"
+        },
+        "basic_variance": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basic Variance"
+        },
+        "sigma_ln": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sigma Ln"
+        },
+        "sd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sd"
+        },
+        "low": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Low"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mode"
+        },
+        "high": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "High"
+        },
+        "justification": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Justification"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "reason_not_quantified": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Not Quantified"
+        }
+      },
+      "title": "UncertaintySpec",
+      "type": "object"
+    },
+    "WeightExpr": {
+      "additionalProperties": false,
+      "properties": {
+        "param": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Param"
+        },
+        "complement_of": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Complement Of"
+        }
+      },
+      "title": "WeightExpr",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "factor_id": {
+      "title": "Factor Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "unit": {
+      "title": "Unit",
+      "type": "string"
+    },
+    "geography": {
+      "title": "Geography",
+      "type": "string"
+    },
+    "reference_year": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reference Year"
+    },
+    "data_status": {
+      "$ref": "#/$defs/DataStatus",
+      "default": "SOURCED"
+    },
+    "components": {
+      "items": {
+        "$ref": "#/$defs/FactorComponent"
+      },
+      "title": "Components",
+      "type": "array"
+    },
+    "pedigree": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Pedigree"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "source_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Ids",
+      "type": "array"
+    },
+    "provenance_hint": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProvenanceClass"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "material_key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Material Key"
+    },
+    "recycled_content_capable": {
+      "default": false,
+      "title": "Recycled Content Capable",
+      "type": "boolean"
+    },
+    "limitations": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Limitations"
+    },
+    "licence_note": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Licence Note"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "factor_id",
+    "name",
+    "unit",
+    "geography",
+    "components"
+  ],
+  "title": "EmissionFactor",
+  "type": "object",
+  "$id": "https://haritvahan.local/contracts/1.0.0/EmissionFactor.schema.json",
+  "x-contract-version": "1.0.0"
+}

@@ -1,0 +1,206 @@
+{
+  "$defs": {
+    "ScenarioSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "cell_origin": {
+          "default": "IMPORTED_CHINA",
+          "enum": [
+            "IMPORTED_CHINA",
+            "DOMESTIC_INDIA"
+          ],
+          "title": "Cell Origin",
+          "type": "string"
+        },
+        "cea_edition": {
+          "default": "CEA_V22_FY2025_26",
+          "title": "Cea Edition",
+          "type": "string"
+        },
+        "td_loss_option": {
+          "default": "ALL_INDIA_TD_2022_23",
+          "title": "Td Loss Option",
+          "type": "string"
+        },
+        "include_non_co2": {
+          "default": true,
+          "title": "Include Non Co2",
+          "type": "boolean"
+        },
+        "include_upstream": {
+          "default": true,
+          "title": "Include Upstream",
+          "type": "boolean"
+        },
+        "user_low_carbon_factor": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User Low Carbon Factor"
+        },
+        "user_low_carbon_justification": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "User Low Carbon Justification"
+        },
+        "domestic_leg_mode": {
+          "default": "ROAD",
+          "enum": [
+            "ROAD",
+            "RAIL"
+          ],
+          "title": "Domestic Leg Mode",
+          "type": "string"
+        },
+        "eol_enabled": {
+          "default": false,
+          "title": "Eol Enabled",
+          "type": "boolean"
+        },
+        "eol_recovery_option": {
+          "default": "BWMR_2026_27_90",
+          "title": "Eol Recovery Option",
+          "type": "string"
+        },
+        "electricity_location_override": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Electricity Location Override"
+        },
+        "scope_level_filter": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ScopeLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "ScenarioSettings",
+      "type": "object"
+    },
+    "ScopeLevel": {
+      "enum": [
+        "CELL",
+        "PACK",
+        "POWERTRAIN",
+        "LOGISTICS"
+      ],
+      "title": "ScopeLevel",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "kind": {
+      "default": "ALTERNATIVE",
+      "enum": [
+        "BASELINE",
+        "ALTERNATIVE",
+        "SENSITIVITY"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "settings": {
+      "$ref": "#/$defs/ScenarioSettings"
+    },
+    "parameter_overrides": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Parameter Overrides",
+      "type": "object"
+    },
+    "assumption_owner": {
+      "default": "Team HaritVahan",
+      "title": "Assumption Owner",
+      "type": "string"
+    },
+    "confidence": {
+      "default": "MEDIUM",
+      "enum": [
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "source_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Ids",
+      "type": "array"
+    },
+    "template_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Template Id"
+    },
+    "notes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "name"
+  ],
+  "title": "Scenario",
+  "type": "object",
+  "$id": "https://haritvahan.local/contracts/1.0.0/Scenario.schema.json",
+  "x-contract-version": "1.0.0"
+}
