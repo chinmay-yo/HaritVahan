@@ -1,0 +1,14 @@
+/* Inventory file check summary */
+.validation { display: grid; gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--sheet); animation: valIn 260ms var(--ease-out); }
+@keyframes valIn { from { opacity: 0; transform: translateY(4px); } }
+.valHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); font-size: var(--fs-14); }
+.valBar { display: flex; gap: 2px; height: 10px; border-radius: var(--r-pill); overflow: hidden; background: var(--sheet-sunk); }
+.valOk { background: var(--st-pass); transition: width 500ms var(--ease-out); }
+.valBad { background: repeating-linear-gradient(135deg, var(--st-fail) 0 3px, var(--st-fail-tint) 3px 6px); }
+.issues { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-13); }
+.issues li { display: grid; grid-template-columns: auto 1fr; gap: var(--s-3); align-items: baseline; }
+.issues code { font-size: var(--fs-11); padding: 1px 6px; border-radius: 4px; background: var(--st-fail-tint); color: var(--st-fail); }
+.preview { display: grid; gap: 6px; }
+.previewChips { display: flex; flex-wrap: wrap; gap: 4px; }
+.previewChips span { font-size: var(--fs-11); font-family: var(--font-code); padding: 1px 6px; border-radius: 4px; background: var(--sheet-sunk); border: 1px solid var(--rule); }
+

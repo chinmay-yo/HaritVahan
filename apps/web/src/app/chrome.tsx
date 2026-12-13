@@ -1,5 +1,6 @@
-// Brand mark, persistent study-context bar and bottom status strip.
+// Brand mark, top bar (study and scenario switchers, search, theme), study-context chips and the status strip.
 import { useEffect, useState } from "react";
+import { Icon } from "../components";
 import { api } from "../services/api";
 import { useQuery } from "../services/query";
 import { fmtDate, humanise, shortHash } from "../lib/format";
@@ -9,18 +10,17 @@ import s from "./shell.module.css";
 export function BrandMark() {
   return (
     <a className={s.brand} href="#/overview" aria-label="HaritVahan, go to overview">
-      <span className={s.brandRow}>
-        <svg className={s.brandCell} width="22" height="18" viewBox="0 0 22 18" aria-hidden="true">
-          <rect x="1" y="2" width="17" height="14" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-          <rect x="18.5" y="6" width="2.5" height="6" fill="currentColor" />
-          <rect x="4" y="5" width="4" height="8" style={{ fill: "var(--dye-ip)" }} />
-          <rect x="8" y="5" width="3" height="8" style={{ fill: "var(--dye-ia)" }} />
-          <rect x="11" y="5" width="4" height="8" style={{ fill: "var(--dye-gp)" }} />
-        </svg>
+      <svg className={s.brandCell} width="30" height="24" viewBox="0 0 30 24" aria-hidden="true">
+        <rect x="1.5" y="3" width="23" height="18" rx="4" fill="none" stroke="currentColor" strokeWidth="2" />
+        <rect x="25.5" y="8.5" width="3" height="7" rx="1" fill="currentColor" />
+        <rect x="5.5" y="7" width="4.5" height="10" rx="1" style={{ fill: "var(--dye-ip)" }} />
+        <rect x="10.75" y="7" width="4.5" height="10" rx="1" style={{ fill: "var(--dye-ia)" }} />
+        <rect x="16" y="7" width="4.5" height="10" rx="1" style={{ fill: "var(--dye-gp)" }} />
+      </svg>
+      <span className={s.brandText}>
         <span className={s.brandWord}>HaritVahan</span>
+        <span className={s.brandDeva} lang="hi">हरित वाहन</span>
       </span>
-      <span className={s.brandDeva} lang="hi">हरित वाहन</span>
-      <span className={s.brandTag}>India-adjusted LCA for battery packs and electric powertrains</span>
     </a>
   );
 }
@@ -32,47 +32,59 @@ export function ContextBar({ onSearch }: { onSearch: () => void }) {
   const studies = wb.studies.data?.studies ?? [];
   const elecIN = r?.electricity?.IN;
   const ps = st?.product_system;
+  const chips: { label: string; value: string; icon: string; testId?: string; title?: string }[] = [
+    { label: "Product system", icon: ps?.type === "BATTERY_PACK" ? "material" : "component",
+      value: ps ? `${ps.chemistry ? `${ps.chemistry} ` : ""}${humanise(ps.type).toLowerCase()}${st?.synthetic ? " (synthetic)" : ""}` : "—" },
+    { label: "Functional unit", icon: "gate", value: ps?.functional_unit.description ?? "—", testId: "ctx-fu" },
+    { label: "Boundary", icon: "network", value: ps ? `Cradle-to-gate, ${ps.boundary.included_stages.length} stages` : "—" },
+    { label: "Geography", icon: "hub", value: st ? `${st.geography}, ${st.reference_year}` : "—" },
+    { label: "Grid factor", icon: "energy", value: elecIN?.edition_label?.split(" (")[0].replace(" — ", ", ") ?? (r ? "No Indian grid electricity" : "—"),
+      title: elecIN?.edition_label ?? undefined },
+    { label: "Method and version", icon: "validation",
+      value: `${r ? r.method.id.replace("IPCC-AR6-GWP100", "IPCC AR6 GWP100") : wb.meta.data?.method_id ?? "—"}${st ? `, v${st.version_no} ${humanise(st.status).toLowerCase()}` : ""}`,
+      title: r ? `Engine ${r.engine.version}` : undefined },
+  ];
   return (
     <div className={s.ctx} data-testid="context-bar">
       <div className={s.ctxRow}>
         <div className={s.ctxPick}>
-          <div className={s.ctxSelect}>
-            <label htmlFor="ctx-study">Study</label>
-            <select id="ctx-study" value={wb.studyId ?? ""} onChange={(e: { target: HTMLSelectElement }) => wb.selectStudy(e.target.value)} data-testid="ctx-study">
+          <label className={s.pick} title="Study">
+            <Icon name="studies" className={s.pickIcon} />
+            <span className={s.pickLabel}>Study</span>
+            <select id="ctx-study" aria-label="Study" value={wb.studyId ?? ""} onChange={(e: { target: HTMLSelectElement }) => wb.selectStudy(e.target.value)} data-testid="ctx-study">
               {studies.length === 0 && <option value="">Loading studies…</option>}
               {studies.map((x) => <option key={x.study_id} value={x.study_id}>{x.title}{x.synthetic ? " (synthetic)" : ""}</option>)}
             </select>
-          </div>
-          <div className={s.ctxSelect}>
-            <label htmlFor="ctx-scenario">Scenario</label>
-            <select id="ctx-scenario" value={wb.scenarioId ?? ""} onChange={(e: { target: HTMLSelectElement }) => wb.selectScenario(e.target.value)} data-testid="ctx-scenario">
+            <Icon name="chevronDown" size={14} className={s.pickChevron} />
+          </label>
+          <label className={s.pick} title="Scenario">
+            <Icon name="scenarios" className={s.pickIcon} />
+            <span className={s.pickLabel}>Scenario</span>
+            <select id="ctx-scenario" aria-label="Scenario" value={wb.scenarioId ?? ""} onChange={(e: { target: HTMLSelectElement }) => wb.selectScenario(e.target.value)} data-testid="ctx-scenario">
               {(st?.scenarios ?? []).map((x) => <option key={x.scenario_id} value={x.scenario_id}>{x.name}</option>)}
             </select>
-          </div>
+            <Icon name="chevronDown" size={14} className={s.pickChevron} />
+          </label>
         </div>
         <div className={s.ctxTools}>
           <button type="button" className={s.searchBtn} onClick={onSearch} aria-keyshortcuts="Control+K" data-testid="open-search">
-            <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" strokeWidth="1.6" /><path d="M11 11l3.5 3.5" stroke="currentColor" strokeWidth="1.6" /></svg>
-            Search the workbench <span className={s.kbd}>Ctrl K</span>
+            <Icon name="search" size={15} />
+            <span className={s.searchText}>Search</span> <span className={s.kbd}>Ctrl K</span>
           </button>
           <button type="button" className={s.iconBtn} onClick={() => wb.setTheme(wb.theme === "paper" ? "night" : "paper")}
             aria-label={wb.theme === "paper" ? "Switch to the dark Night theme" : "Switch to the light Paper theme"} title="Toggle theme" data-testid="theme-toggle">
-            {wb.theme === "paper" ? (
-              <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z" fill="currentColor" /></svg>
-            ) : (
-              <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" fill="currentColor" /><g stroke="currentColor" strokeWidth="1.4">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line key={a} x1="8" y1="1" x2="8" y2="2.8" transform={`rotate(${a} 8 8)`} />)}</g></svg>
-            )}
+            <Icon name={wb.theme === "paper" ? "moon" : "sun"} size={15} />
           </button>
         </div>
       </div>
-      <dl className={s.facts} aria-label="Study context">
-        <div className={s.fact}><dt>System</dt><dd>{ps ? `${ps.chemistry ? `${ps.chemistry} ` : ""}${humanise(ps.type).toLowerCase()}${st?.synthetic ? " (synthetic)" : ""}` : "—"}</dd></div>
-        <div className={s.fact}><dt>Functional unit</dt><dd data-testid="ctx-fu">{ps?.functional_unit.description ?? "—"}</dd></div>
-        <div className={s.fact}><dt>Boundary</dt><dd>{ps ? `Cradle-to-gate, ${ps.boundary.included_stages.length} stages` : "—"}</dd></div>
-        <div className={s.fact}><dt>Geography</dt><dd>{st ? `${st.geography} (${st.reference_year})` : "—"}</dd></div>
-        <div className={s.fact}><dt>Grid factor</dt><dd>{elecIN?.edition_label?.split(" (")[0].replace(" — ", ", ") ?? (r ? "No Indian grid electricity" : "—")}</dd></div>
-        <div className={s.fact}><dt>Method</dt><dd title={r ? `Engine ${r.engine.version}` : undefined}>{r ? r.method.id.replace("IPCC-AR6-GWP100", "IPCC AR6 GWP100") : wb.meta.data?.method_id ?? "—"}</dd></div>
-        <div className={s.fact}><dt>Version</dt><dd>{st ? `v${st.version_no}, ${humanise(st.status).toLowerCase()}` : "—"}</dd></div>
+      <dl className={s.chips} aria-label="Study context">
+        {chips.map((c) => (
+          <div key={c.label} className={s.chip} title={c.title ? `${c.label}: ${c.title}` : c.label}>
+            <dt className="sr-only">{c.label}</dt>
+            <Icon name={c.icon} size={13} className={s.chipIcon} />
+            <dd data-testid={c.testId}>{c.value}</dd>
+          </div>
+        ))}
       </dl>
     </div>
   );
@@ -80,7 +92,7 @@ export function ContextBar({ onSearch }: { onSearch: () => void }) {
 
 export function StatusStrip() {
   const wb = useWorkbench();
-  const health = useQuery("health", (s) => api.health(s));
+  const health = useQuery("health", (sig) => api.health(sig));
   const [, tick] = useState(0);
   useEffect(() => {
     const t = window.setInterval(() => tick((n) => n + 1), 30000);

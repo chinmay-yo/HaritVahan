@@ -1,12 +1,12 @@
 .empty, .error {
   display: grid; justify-items: start; gap: var(--s-2);
-  padding: var(--s-5); border: 1px dashed var(--rule-strong); border-radius: var(--r-sheet); background: var(--sheet-sunk);
+  padding: var(--s-6); border: 1px dashed var(--rule-strong); border-radius: var(--r-card); background: var(--sheet-sunk);
 }
-.empty h3, .error h3 { font-size: var(--fs-14); }
-.empty p, .error p { margin: 0; color: var(--ink-2); font-size: var(--fs-13); max-width: 64ch; }
-.error { border: 1px solid var(--st-fail); border-left-width: 4px; background: var(--st-fail-tint); }
+.empty h3, .error h3 { font-size: var(--fs-15); }
+.empty p, .error p { margin: 0; color: var(--ink-2); font-size: var(--fs-14); max-width: 64ch; }
+.error { border: 1px solid var(--st-fail); background: var(--st-fail-tint); }
 .errorCode { font-family: var(--font-code); font-size: var(--fs-11); color: var(--st-fail); }
-.compact { padding: var(--s-3); }
+.compact { padding: var(--s-4); }
 
 .skeleton { display: grid; gap: 8px; }
 .bar {
@@ -18,8 +18,8 @@
 
 .notice {
   display: grid; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-3); align-items: start;
-  padding: var(--s-2) var(--s-3); border-radius: var(--r-control); border: 1px solid var(--rule); background: var(--sheet-sunk);
-  font-size: var(--fs-13);
+  padding: var(--s-3) var(--s-4); border-radius: 10px; border: 1px solid var(--rule); background: var(--sheet-sunk);
+  font-size: var(--fs-14);
 }
 .notice p { margin: 0; }
 .noticeIcon { font-weight: 700; width: 18px; height: 18px; display: inline-grid; place-items: center; border-radius: 50%; font-size: 11px; color: var(--sheet); margin-top: 1px; }

@@ -1,6 +1,6 @@
 // Scenario builder: grouped controls, visible change list before saving, copy-on-write versions (features.md §7.4, P0.7–P0.8).
 import { useEffect, useMemo, useState } from "react";
-import { Button, ChartFrame, ConfirmDialog, ErrorState, Field, KeyValue, Notice, PageHeader, Panel, Select, Skeleton, StatusLabel, TextArea, TextInput, Toggle, TrendLine, useToast } from "../../components";
+import { Button, ChartFrame, ConfirmDialog, Dumbbell, ErrorState, Field, KeyValue, Notice, PageHeader, Panel, Select, Skeleton, StatusLabel, TextArea, TextInput, Toggle, TrendLine, useToast } from "../../components";
 import { useWorkbench } from "../../app/workbench";
 import { navigate } from "../../app/router";
 import { api } from "../../services/api";
@@ -240,6 +240,12 @@ export function ScenariosPage() {
             <Notice tone="info" testId="scenario-saved-delta">
               <b>Saved and calculated.</b> {lastCompare.b.scenario.name}: {fmtNum(lastCompare.deltas.total_b, 2)} kg CO₂e per FU, {fmtSigned(lastCompare.deltas.absolute, 2)} ({lastCompare.deltas.relative === null ? "—" : `${lastCompare.deltas.relative >= 0 ? "+" : "−"}${fmtPct(Math.abs(lastCompare.deltas.relative))}`}) against {lastCompare.a.scenario.name}.{" "}
               <button type="button" className="hv-link" onClick={() => navigate("results", { tab: "compare" })}>Open the comparison</button>
+              <div className={s.savedChart}>
+                <Dumbbell testId="scenario-saved-dumbbell" fromName={lastCompare.a.scenario.name} toName={lastCompare.b.scenario.name}
+                  axisTitle="kg CO₂e per FU" format={(v) => fmtNum(v, 1)}
+                  rows={[{ key: "total", label: "Core total", from: lastCompare.deltas.total_a, to: lastCompare.deltas.total_b, valueLabel: fmtSigned(lastCompare.deltas.absolute, 2),
+                    ariaLabel: `Core total from ${fmtNum(lastCompare.deltas.total_a, 2)} to ${fmtNum(lastCompare.deltas.total_b, 2)} kg CO2e per FU` }]} />
+              </div>
             </Notice>
           )}
 

@@ -1,16 +1,19 @@
-// Overview: result first, then boundary/scenario, uncertainty, provenance mix, contributions, validation (agents.md §7.4).
+// Overview (agents.md §7.4): result and functional unit, scope and scenario, uncertainty, provenance mix, where emissions
+// enter the supply chain, contributions, validation and source freshness. One focal block per row (ADR-0013).
 import { useState } from "react";
-import { BarList, Button, EmptyState, ErrorState, KeyValue, Notice, PageHeader, Panel, Segmented, ShareBar, Skeleton, StatusLabel } from "../../components";
+import { BarList, Button, Dumbbell, EmptyState, ErrorState, Icon, KeyValue, Notice, PageHeader, Panel, Segmented, ShareBar, Skeleton, StatusLabel } from "../../components";
 import type { BarItem } from "../../components";
 import { useWorkbench } from "../../app/workbench";
 import { hrefFor, navigate } from "../../app/router";
-import { fmtNum, fmtPct, stageLabel, humanise, plural } from "../../lib/format";
+import { api } from "../../services/api";
+import { useQuery } from "../../services/query";
+import { fmtNum, fmtPct, humanise, plural, stageLabel } from "../../lib/format";
 import { PROVENANCE } from "../../lib/provenance";
 import type { CheckResult, DeterministicResult } from "../../services/types";
-import { BoundaryRibbon } from "../common/Boundary";
-import { IntervalStrip } from "../common/Interval";
+import { DistributionStrip } from "../common/Distribution";
 import { Co2e, provTone, settingValue, stageZeroLabel } from "../common/domain";
 import { useMonteCarloRunner } from "../common/useMonteCarlo";
+import { SupplyChainWeb } from "../network/SupplyChainWeb";
 import s from "./overview.module.css";
 
 function provenanceSentence(r: DeterministicResult): string {
@@ -24,6 +27,23 @@ function provenanceSentence(r: DeterministicResult): string {
   return `Of this result, ${parts.join(", ")}.${tail}`;
 }
 
+const GLYPH: Record<string, string> = { PASS: "✓", WARN: "!", FAIL: "×", INFO: "i" };
+
+function CheckGrid({ checks, onOpen }: { checks: CheckResult[]; onOpen: (id: string) => void }) {
+  return (
+    <ul className={s.checkGrid} aria-label="Validation checks">
+      {checks.map((c, i) => (
+        <li key={c.check_id} style={{ animationDelay: `${i * 25}ms` }}>
+          <button type="button" className={`${s.checkTile} ${s[`ct${c.status}`] ?? ""}`} onClick={() => onOpen(c.check_id)}
+            aria-label={`${c.name}: ${c.status.toLowerCase()}. ${c.summary}`} title={`${c.name}: ${c.summary}`}>
+            <span aria-hidden="true">{GLYPH[c.status] ?? "?"}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function OverviewPage() {
   const wb = useWorkbench();
   const [view, setView] = useState("process");
@@ -31,6 +51,7 @@ export function OverviewPage() {
   const st = wb.study.data;
   const env = wb.calc.data;
   const r = env?.result;
+  const spread = useQuery(wb.studyId && wb.versionId ? `spread:${wb.studyId}:${wb.versionId}:${wb.runs.data?.runs.length ?? 0}` : null, () => api.spread(wb.studyId!, wb.versionId!));
 
   if (wb.studies.error) return <ErrorState error={wb.studies.error} title="Studies could not load" onRetry={wb.studies.refetch} />;
   if (wb.studies.data && wb.studies.data.studies.length === 0) {
@@ -61,7 +82,7 @@ export function OverviewPage() {
       }));
     }
     if (view === "material") {
-      return r.contributions.by_material.slice(0, 8).map((b) => ({
+      return r.contributions.by_material.slice(0, 7).map((b) => ({
         key: b.key, label: humanise(b.label), value: b.value, valueLabel: fmtNum(b.value, 2), valueSub: fmtPct(b.share), tone: "neutral" as const,
         ariaLabel: `${humanise(b.label)}: ${fmtNum(b.value, 2)} kg CO2e, ${fmtPct(b.share)}`,
       }));
@@ -77,6 +98,8 @@ export function OverviewPage() {
   const sourcesCheck = v?.checks.find((c) => c.check_id === "SOURCES");
   const srcRows = Array.isArray(sourcesCheck?.details) ? (sourcesCheck!.details as { age_days: number; source_id: string }[]) : [];
   const oldest = srcRows.reduce<{ age_days: number; source_id: string } | null>((a, b) => (!a || b.age_days > a.age_days ? b : a), null);
+  const baseline = spread.data?.scenarios.find((x) => x.kind === "BASELINE") ?? spread.data?.scenarios[0];
+  const outlook = (spread.data?.scenarios ?? []).filter((x) => x.scenario_id !== baseline?.scenario_id);
 
   return (
     <>
@@ -84,81 +107,85 @@ export function OverviewPage() {
         title={r.product_system.name}
         description={<>{st.title}. Scenario: {r.scenario.name}.</>}
         actions={<>
-          <Button variant="secondary" href={hrefFor("results")}>Open results</Button>
-          <Button variant="secondary" href={hrefFor("methodology")}>Export report</Button>
+          <Button variant="secondary" href={hrefFor("results")}><Icon name="results" size={15} />Open results</Button>
+          <Button variant="secondary" href={hrefFor("methodology")}><Icon name="download" size={15} />Export report</Button>
         </>}
       />
       {synthetic && (
-        <div style={{ marginBottom: 16 }}>
+        <div className={s.notice}>
           <Notice tone="syn" testId="synthetic-notice"><strong>Synthetic schema demonstration.</strong> Every quantity in this study is a placeholder for testing the powertrain schema and interface. These numbers are not results and must not be cited.</Notice>
         </div>
       )}
-      <div className={s.grid}>
-        <div className={s.col}>
-        <Panel className={s.plate} testId="overview-result" title="Headline result">
-          <div className={s.plateInner}>
-            <div className={s.reading}>
-              <span className={s.label}>{r.total.label} (IPCC AR6), {r.scenario.kind === "BASELINE" ? "baseline scenario" : "alternative scenario"}</span>
-              <span className={s.number} data-testid="headline-total">{fmtNum(r.total.value, 1)}</span>
-              <span className={s.unit}><b><Co2e /></b><span>per {unitPer}</span></span>
-              <span className={s.sub}>
-                {r.cell_level_subtotal !== null && <>Cell-level subtotal {fmtNum(r.cell_level_subtotal, 1)} (compared with cell-level literature corridors). </>}
-                {r.per_kg && <>Also {fmtNum(r.per_kg.value, 2)} kg CO₂e per kg over {fmtNum(r.per_kg.mass_kg, 1)} kg. </>}
-                Contributions reconcile to the total {r.reconciliation.ok ? "within 1e-9" : "outside tolerance"}.
-              </span>
-            </div>
 
-            <div className={s.band} data-testid="overview-uncertainty">
-              <div className={s.bandHead}>
-                <span className={s.bandTitle}>Uncertainty within this scenario</span>
-                {mc && <span className={s.bandMeta}>{mc.settings.runs.toLocaleString("en-IN")} Monte Carlo runs, seed {mc.settings.seed}</span>}
-              </div>
-              {mc ? (
-                <>
-                  <div className={s.stats}>
-                    <div className={s.stat}><span>Median</span><b>{fmtNum(mc.statistics.median, 1)}</b></div>
-                    <div className={s.stat}><span>5th–95th percentile</span><b>{fmtNum(mc.statistics.p5, 1)} – {fmtNum(mc.statistics.p95, 1)}</b></div>
-                    <div className={s.stat}><span>Coefficient of variation</span><b>{fmtPct(mc.statistics.cv)}</b></div>
-                    {wb.mc.stale && <StatusLabel status="STALE" label="Stale: inputs changed since this run" />}
-                  </div>
-                  <IntervalStrip p5={mc.statistics.p5} median={mc.statistics.median} p95={mc.statistics.p95} deterministic={r.total.value} />
-                </>
-              ) : wb.mc.loading ? <Skeleton lines={2} /> : (
-                <EmptyState compact title="No uncertainty run for this scenario yet" testId="overview-mc-empty"
-                  action={<Button size="sm" pending={mcRunner.running} disabled={wb.readOnly && false}
-                    onClick={() => mcRunner.start({ scenario_id: wb.scenarioId!, version_id: wb.versionId ?? undefined, runs: wb.meta.data?.defaults.monte_carlo_runs ?? 10000, seed: wb.meta.data?.defaults.monte_carlo_seed ?? 20261216 })}>
-                    {mcRunner.running ? `Running ${Math.round((mcRunner.job?.progress ?? 0) * 100)}%` : "Run 10,000 Monte Carlo runs"}
-                  </Button>}>
-                  The interval comes from pedigree-based input distributions with a fixed seed, so a rerun reproduces it exactly.
-                  {mcRunner.error && <> {mcRunner.error.message}</>}
-                </EmptyState>
-              )}
-            </div>
-
-            <div className={s.band}>
-              <div className={s.bandHead}>
-                <span className={s.bandTitle}>Where the data comes from</span>
-                <span className={s.bandMeta}>Share of the result, weighted by contribution (not by row count)</span>
-              </div>
-              <ShareBar tall animate testId="provenance-strip"
-                onSelect={(k) => wb.openDrill({ kind: "prov", id: k })}
-                segments={r.contributions.by_provenance.map((b) => ({
-                  key: b.key, label: PROVENANCE[b.key as "GLOBAL_PROXY"]?.label ?? b.label, code: PROVENANCE[b.key as "GLOBAL_PROXY"]?.code,
-                  share: b.share, tone: provTone(b.key), valueLabel: `${fmtNum(b.value, 1)}`,
-                  ariaLabel: `${b.label}: ${fmtPct(b.share)} of the result, ${fmtNum(b.value, 2)} kg CO2e`,
-                }))} />
-              <p className={s.sentence} data-testid="provenance-sentence">{provenanceSentence(r)}</p>
-              {r.synthetic_share > 0 && <Notice tone="syn">{fmtPct(r.synthetic_share)} of the result comes from synthetic placeholder values.</Notice>}
-            </div>
-
-            <div className={s.plateActions}>
-              <Button variant="secondary" size="sm" onClick={() => wb.openDrill({ kind: "total", id: env.run_id })} testId="open-calculation">Show how this total is built</Button>
-              <Button variant="quiet" size="sm" href={hrefFor("provenance")}>Review provenance</Button>
-            </div>
+      <section className={s.hero} data-testid="overview-result" aria-label="Headline result">
+        <div className={s.result}>
+          <span className={s.eyebrow}>{r.total.label}, IPCC AR6</span>
+          <div className={s.reading}>
+            <span className={s.number} data-testid="headline-total">{fmtNum(r.total.value, 1)}</span>
+            <span className={s.unit}><b><Co2e /></b><span>per {unitPer}</span></span>
           </div>
-        </Panel>
+          <div className={s.tags}>
+            <span className={s.tag}><Icon name="scenarios" size={13} />{r.scenario.kind === "BASELINE" ? "Baseline scenario" : "Alternative scenario"}</span>
+            <span className={s.tag}><Icon name="network" size={13} />Cradle-to-gate, {r.boundary.included_stages.length} stages</span>
+            {r.per_kg && <span className={s.tag}>{fmtNum(r.per_kg.value, 2)} kg CO₂e per kg</span>}
+          </div>
+          <p className={s.small}>
+            {r.cell_level_subtotal !== null && <>Cell-level subtotal {fmtNum(r.cell_level_subtotal, 1)}. </>}
+            Contributions reconcile to the total {r.reconciliation.ok ? "within 1e-9" : "outside tolerance"}.
+          </p>
+          <Button variant="secondary" size="sm" onClick={() => wb.openDrill({ kind: "total", id: env.run_id })} testId="open-calculation">Show how this total is built</Button>
+        </div>
 
-        <Panel className={s.contrib} title="Largest contributions" subtitle={`kg CO₂e per ${unitPer}`} testId="overview-contributions"
+        <div className={s.zone} data-testid="overview-uncertainty">
+          <div className={s.zoneHead}>
+            <h2 className={s.zoneTitle}>Uncertainty within this scenario</h2>
+            {mc && <span className={s.zoneMeta}>{mc.settings.runs.toLocaleString("en-IN")} Monte Carlo runs, seed {mc.settings.seed}</span>}
+          </div>
+          {mc ? (
+            <>
+              <DistributionStrip counts={mc.histogram.counts} edges={mc.histogram.bin_edges} p5={mc.statistics.p5} median={mc.statistics.median} p95={mc.statistics.p95} deterministic={r.total.value} testId="overview-distribution" />
+              <div className={s.stats}>
+                <div className={s.stat}><span>Median</span><b>{fmtNum(mc.statistics.median, 1)}</b></div>
+                <div className={s.stat}><span>5th–95th percentile</span><b>{fmtNum(mc.statistics.p5, 1)} – {fmtNum(mc.statistics.p95, 1)}</b></div>
+                <div className={s.stat}><span>Coefficient of variation</span><b>{fmtPct(mc.statistics.cv)}</b></div>
+              </div>
+              {wb.mc.stale && <StatusLabel status="STALE" label="Stale: inputs changed since this run" />}
+            </>
+          ) : wb.mc.loading ? <Skeleton lines={3} /> : (
+            <EmptyState compact title="No uncertainty run yet" testId="overview-mc-empty"
+              action={<Button size="sm" pending={mcRunner.running}
+                onClick={() => mcRunner.start({ scenario_id: wb.scenarioId!, version_id: wb.versionId ?? undefined, runs: wb.meta.data?.defaults.monte_carlo_runs ?? 10000, seed: wb.meta.data?.defaults.monte_carlo_seed ?? 20261216 })}>
+                {mcRunner.running ? `Running ${Math.round((mcRunner.job?.progress ?? 0) * 100)}%` : "Run 10,000 Monte Carlo runs"}
+              </Button>}>
+              Pedigree-based input distributions with a fixed seed, so a rerun reproduces the interval exactly.
+              {mcRunner.error && <> {mcRunner.error.message}</>}
+            </EmptyState>
+          )}
+        </div>
+
+        <div className={s.zone}>
+          <div className={s.zoneHead}>
+            <h2 className={s.zoneTitle}>Where the data comes from</h2>
+            <span className={s.zoneMeta}>Weighted by contribution</span>
+          </div>
+          <ShareBar tall animate testId="provenance-strip" onSelect={(k) => wb.openDrill({ kind: "prov", id: k })}
+            segments={r.contributions.by_provenance.map((b) => ({
+              key: b.key, label: PROVENANCE[b.key as "GLOBAL_PROXY"]?.label ?? b.label, code: PROVENANCE[b.key as "GLOBAL_PROXY"]?.code,
+              share: b.share, tone: provTone(b.key), valueLabel: `${fmtNum(b.value, 1)}`,
+              ariaLabel: `${b.label}: ${fmtPct(b.share)} of the result, ${fmtNum(b.value, 2)} kg CO2e`,
+            }))} />
+          <p className={s.sentence} data-testid="provenance-sentence">{provenanceSentence(r)}</p>
+          {r.synthetic_share > 0 && <Notice tone="syn">{fmtPct(r.synthetic_share)} of the result comes from synthetic placeholder values.</Notice>}
+          <a className="hv-link" href={hrefFor("provenance")}>Review provenance</a>
+        </div>
+      </section>
+
+      <Panel className={s.network} testId="overview-network">
+        <SupplyChainWeb compact testId="overview-supply-chain" />
+      </Panel>
+
+      <div className={s.row}>
+        <Panel title="Largest contributions" subtitle={`kg CO₂e per ${unitPer}`} testId="overview-contributions"
           actions={<Segmented label="Group contributions by" value={view} onChange={setView}
             options={[{ value: "process", label: "Exchanges" }, { value: "stage", label: "Stages" }, { value: "material", label: "Materials" }]} />}
           footer={<>Bars carry the provenance texture of the underlying exchange. <a href={hrefFor("results")}>See all contributions</a></>}>
@@ -166,58 +193,71 @@ export function OverviewPage() {
             onSelect={(k) => wb.openDrill({ kind: view === "stage" ? "stage" : view === "material" ? "material" : "exchange", id: k })} testId="top-contributors" />
         </Panel>
 
-        </div>
-        <div className={s.col}>
-        <Panel className={s.scope} title="Boundary and scenario" subtitle={r.boundary.gate_description} testId="overview-scope">
-          <div className={s.scopeGrid}>
-            <BoundaryRibbon boundary={r.boundary} stageValues={r.contributions.by_stage} onStage={(k) => wb.openDrill({ kind: "stage", id: k })} />
-            <KeyValue items={[
-              ["Scenario", <span key="sc">{r.scenario.name} <StatusLabel status={r.scenario.kind === "BASELINE" ? "INFO" : "OPEN"} label={humanise(r.scenario.kind)} /></span>],
-              ["Grid electricity", elec ? (
-                <button key="el" type="button" className="hv-link" onClick={() => wb.openDrill({ kind: "electricity", id: "IN" })}>
-                  {elec.edition_label ?? elec.label}: {elec.original_value} {elec.original_unit} generation-side
-                  {typeof elec.td_loss_fraction === "number" ? `, T&D ${fmtPct(elec.td_loss_fraction)} applied` : ", no T&D gross-up"}
-                </button>) : "No Indian grid electricity in this scenario"],
-              ["Cell origin", settingValue(r.scenario.settings.cell_origin)],
-              ["Domestic freight", `${settingValue(r.scenario.settings.domestic_leg_mode)} (assumed distances)`],
-              ["End of life", r.scenario.settings.eol_enabled ? "Separate extension shown in Results; never added to the total" : "Not modelled in this scenario"],
-              ["Data gaps", r.unresolved.length ? (
-                <span key="gap">{plural(r.unresolved.length, "unresolved exchange")} excluded, not counted as zero: {r.unresolved.map((u) => u.exchange_id).join(", ")}</span>
-              ) : "None"],
-            ]} />
-          </div>
-        </Panel>
-
-        <Panel className={s.checks} title="Validation and data warnings" testId="overview-validation"
+        <Panel title="Validation" subtitle="Automated checks on this version and scenario" testId="overview-validation"
           actions={v && <StatusLabel status={v.overall} size="lg" label={`Overall ${v.overall === "WARN" ? "warning" : v.overall.toLowerCase()}`} />}>
           {wb.validation.error ? <ErrorState error={wb.validation.error} compact onRetry={wb.validation.refetch} /> : !v ? <Skeleton lines={5} /> : (
-            <div style={{ display: "grid", gap: 14 }}>
+            <div className={s.valid}>
               <div className={s.counts}>
-                <StatusLabel status="PASS" label={`${v.counts.PASS ?? 0} pass`} />
-                <StatusLabel status="WARN" label={`${v.counts.WARN ?? 0} warn`} />
-                <StatusLabel status="FAIL" label={`${v.counts.FAIL ?? 0} fail`} />
-                {(v.counts.INFO ?? 0) > 0 && <StatusLabel status="INFO" label={`${v.counts.INFO} info`} />}
+                <span className={s.countPass}><b>{v.counts.PASS ?? 0}</b> pass</span>
+                <span className={s.countWarn}><b>{v.counts.WARN ?? 0}</b> warn</span>
+                <span className={s.countFail}><b>{v.counts.FAIL ?? 0}</b> fail</span>
+                {(v.counts.INFO ?? 0) > 0 && <span><b>{v.counts.INFO}</b> info</span>}
               </div>
+              <CheckGrid checks={v.checks} onOpen={(id) => wb.openDrill({ kind: "check", id })} />
               <ul className={s.warnList}>
-                {warnChecks.map((c) => (
+                {warnChecks.slice(0, 4).map((c) => (
                   <li key={c.check_id} className={s.warnItem}>
                     <StatusLabel status={c.status} label={c.status === "WARN" ? "Warn" : "Fail"} />
                     <button type="button" onClick={() => wb.openDrill({ kind: "check", id: c.check_id })}>
                       <span className={s.warnName}>{c.name.split(" (")[0]}</span>
-                      <span className={s.warnSummary}>{c.summary}</span>
                     </button>
                   </li>
                 ))}
+                {warnChecks.length > 4 && <li className="muted small">and {warnChecks.length - 4} more in <a href={hrefFor("validation")}>Validation</a></li>}
                 {warnChecks.length === 0 && <li className="muted">All checks pass.</li>}
               </ul>
-              <div className={s.fresh}>
-                <span><b>Source freshness.</b> {srcRows.length} sources in use{oldest ? `; oldest retrieval ${oldest.age_days} days ago (${oldest.source_id})` : ""}.</span>
-                <span>Excluded flows: {r.excluded.length} documented ({r.excluded.filter((e) => e.type === "CUT_OFF").length} cut-off). <a href={hrefFor("validation")}>Open validation</a></span>
-              </div>
+              <p className={s.fresh}>
+                <b>Source freshness.</b> {srcRows.length} sources in use{oldest ? `; oldest retrieval ${oldest.age_days} days ago (${oldest.source_id})` : ""}.
+                {" "}Excluded flows: {r.excluded.length} documented ({r.excluded.filter((e) => e.type === "CUT_OFF").length} cut-off).
+              </p>
             </div>
           )}
         </Panel>
-        </div>
+      </div>
+
+      <div className={s.row}>
+        <Panel title="Scenario outlook" subtitle="How each named alternative moves the total from the baseline" testId="overview-outlook"
+          footer={<>Assumption choices, not input uncertainty. <a href={hrefFor("results", { tab: "spread" })}>Compare in Results</a></>}>
+          {spread.error ? <ErrorState error={spread.error} compact onRetry={spread.refetch} /> : !spread.data || !baseline ? <Skeleton lines={6} /> : outlook.length === 0 ? (
+            <EmptyState compact title="Only the baseline in this study">Add alternative scenarios in Scenarios to see how they move the result.</EmptyState>
+          ) : (
+            <Dumbbell testId="outlook-dumbbell" fromName="Baseline" toName="Scenario" reference={{ value: baseline.total, label: `Baseline ${fmtNum(baseline.total, 1)}` }}
+              selectedKey={wb.scenarioId} onSelect={(k) => wb.selectScenario(k)} format={(x) => fmtNum(x, 0)} axisTitle="kg CO₂e"
+              rows={[...outlook].sort((a, b) => a.total - b.total).map((x) => {
+                const d = baseline.total ? x.total / baseline.total - 1 : 0;
+                return { key: x.scenario_id, label: x.name.split(" (")[0].split(" — ")[0], from: baseline.total, to: x.total,
+                  valueLabel: <>{fmtNum(x.total, 1)}<small>{d >= 0 ? "+" : "−"}{fmtPct(Math.abs(d))}</small></>,
+                  ariaLabel: `${x.name}: ${fmtNum(x.total, 1)} kg CO2e, ${d >= 0 ? "up" : "down"} ${fmtPct(Math.abs(d))} from the baseline` };
+              })} />
+          )}
+        </Panel>
+
+        <Panel title="Boundary and assumptions" subtitle={r.boundary.gate_description} testId="overview-scope">
+          <KeyValue items={[
+            ["Scenario", <span key="sc">{r.scenario.name} <StatusLabel status={r.scenario.kind === "BASELINE" ? "INFO" : "OPEN"} label={humanise(r.scenario.kind)} /></span>],
+            ["Grid electricity", elec ? (
+              <button key="el" type="button" className="hv-link" onClick={() => wb.openDrill({ kind: "electricity", id: "IN" })}>
+                {elec.edition_label ?? elec.label}: {elec.original_value} {elec.original_unit} generation-side
+                {typeof elec.td_loss_fraction === "number" ? `, T&D ${fmtPct(elec.td_loss_fraction)} applied` : ", no T&D gross-up"}
+              </button>) : "No Indian grid electricity in this scenario"],
+            ["Cell origin", settingValue(r.scenario.settings.cell_origin)],
+            ["Domestic freight", `${settingValue(r.scenario.settings.domestic_leg_mode)} (assumed distances)`],
+            ["End of life", r.scenario.settings.eol_enabled ? "Separate extension in Results; never added to the total" : "Not modelled in this scenario"],
+            ["Data gaps", r.unresolved.length ? (
+              <span key="gap">{plural(r.unresolved.length, "unresolved exchange")} excluded, not counted as zero: {r.unresolved.map((u) => u.exchange_id).join(", ")}</span>
+            ) : "None"],
+          ]} />
+        </Panel>
       </div>
     </>
   );

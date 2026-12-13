@@ -1,6 +1,6 @@
 // Application root: providers, shell, page routing, drill-down host and global keyboard shortcuts.
 import { useCallback, useEffect, useState } from "react";
-import { AppShell, DetailDrawer, ToastProvider } from "../components";
+import { AppShell, Button, DetailDrawer, Icon, ToastProvider } from "../components";
 import { ComponentGallery } from "../modules/gallery/ComponentGallery";
 import { ExchangeDrawer } from "../modules/inventory/ExchangeDrawer";
 import { InventoryPage } from "../modules/inventory/InventoryPage";
@@ -12,12 +12,13 @@ import { ResultDrawerBody, resultDrawerTitle } from "../modules/results/ResultDr
 import { ResultsPage } from "../modules/results/ResultsPage";
 import { ScenariosPage } from "../modules/scenarios/ScenariosPage";
 import { StudiesPage } from "../modules/study/StudiesPage";
+import { NewStudyWizard } from "../modules/study/NewStudyWizard";
 import { CheckDrawer } from "../modules/validation/CheckDetails";
 import { ValidationPage } from "../modules/validation/ValidationPage";
 import { BrandMark, ContextBar, StatusStrip } from "./chrome";
 import { CommandPalette } from "./CommandPalette";
-import { NAV } from "./nav";
-import { hrefFor, navigate } from "./router";
+import { NAV, NAV_GROUPS } from "./nav";
+import { hrefFor, navigate, setQuery } from "./router";
 import { useWorkbench, WorkbenchProvider } from "./workbench";
 
 function DrillHost() {
@@ -79,11 +80,15 @@ function Shell() {
   return (
     <AppShell
       brand={<BrandMark />}
-      nav={NAV.map((n) => ({ key: n.key, label: n.label, href: hrefFor(n.key, { drill: null, tab: null, panel: null }), active: wb.route.page === n.key, shortcut: n.shortcut }))}
+      nav={NAV_GROUPS.map((g) => ({ label: g, items: NAV.filter((n) => n.group === g).map((n) => ({ key: n.key, label: n.label, icon: n.icon,
+        href: hrefFor(n.key, { drill: null, tab: null, panel: null }), active: wb.route.page === n.key, shortcut: n.shortcut })) }))}
+      sideAction={<Button onClick={() => setQuery({ new: "1" }, { replace: false })} disabled={wb.readOnly} testId="toggle-new-study"
+        title={wb.readOnly ? "Read-only demo: creating studies is disabled" : "Start a new study"}><Icon name="plus" size={15} />New study</Button>}
       top={<ContextBar onSearch={openPalette} />}
       status={<StatusStrip />}
-      footnote={<>Team HaritVahan, IIIT Nagpur. Green Auto India challenge, Techfest 2026-27. Press 1–8 to switch sections.</>}
-      overlay={<><DrillHost /><CommandPalette open={palette} onClose={() => setPalette(false)} /></>}>
+      footnote={<>Team HaritVahan, IIIT Nagpur. Green Auto India, Techfest 2026-27.</>}
+      overlay={<><DrillHost /><CommandPalette open={palette} onClose={() => setPalette(false)} />
+        {wb.route.query.new === "1" && <NewStudyWizard onClose={() => setQuery({ new: null })} />}</>}>
       <Page />
     </AppShell>
   );

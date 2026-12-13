@@ -729,3 +729,58 @@ export interface ReproduceResult {
   source_ids: string[];
   result_input_hash: string;
 }
+
+// ---------- Supply-chain network (ADR-0013) ----------
+export interface SupplyChainNode {
+  id: string;
+  kind: "material" | "component" | "energy" | "freight" | "hub" | "gate";
+  label: string;
+  exchange_id: string | null;
+  stage: string | null;
+  status: "INCLUDED" | "EXCLUDED" | "UNRESOLVED" | "HUB";
+  /** Own contribution; null for ghost (excluded or unresolved) nodes, never zero. */
+  value: number | null;
+  /** Own contribution plus everything flowing in. */
+  throughput: number;
+  share: number | null;
+  provenance_class: string | null;
+  data_status: string | null;
+  region: string | null;
+  region_label: string;
+  mode: "sea" | "rail" | "road" | "air" | null;
+  route: string | null;
+  reason: string | null;
+  source_ids: string[];
+  target: string | null;
+  n_inputs: number;
+}
+
+export interface SupplyChainEdge { source: string; target: string; value: number; kind: "material" | "energy" | "freight" | "product"; ghost: boolean }
+
+export interface SupplyChainResponse {
+  study_id: string;
+  version_id: string;
+  scenario_id: string;
+  scenario_name: string;
+  unit: string;
+  functional_unit: { description: string; [k: string]: unknown };
+  synthetic: boolean;
+  product_system_type: "BATTERY_PACK" | "ELECTRIC_POWERTRAIN";
+  cell_origin: string | null;
+  total: number;
+  gate_throughput: number;
+  reconciles: boolean;
+  method_note: string;
+  nodes: SupplyChainNode[];
+  edges: SupplyChainEdge[];
+  inactive: { exchange_id: string; label: string; reason: string | null }[];
+}
+
+export interface InventoryValidation {
+  status: "SUCCEEDED" | "PARTIAL" | "FAILED";
+  filename: string;
+  mode: "append" | "replace";
+  stored: false;
+  report: IngestionResponse["report"];
+  preview: { exchange_id: string; flow_name: string; stage: string | null; flow_category: string | null; provenance_class: string | null; data_status: string | null }[];
+}

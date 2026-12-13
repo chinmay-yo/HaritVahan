@@ -11,14 +11,14 @@
 
 /* BarList */
 .barList { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.barRow { display: grid; grid-template-columns: minmax(120px, 34%) 1fr minmax(64px, auto); align-items: center; gap: var(--s-3); padding: 4px 6px; border-radius: var(--r-control); width: 100%; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
+.barRow { display: grid; grid-template-columns: minmax(120px, 34%) 1fr minmax(64px, auto); align-items: center; gap: var(--s-3); padding: 6px 8px; border-radius: var(--r-control); width: 100%; border: 0; background: none; text-align: left; font: inherit; color: inherit; transition: background var(--dur-quick) var(--ease-out); }
 button.barRow { cursor: pointer; }
 button.barRow:hover { background: var(--sheet-sunk); }
-.barRowSelected { background: var(--dye-ip-tint) !important; }
+.barRowSelected { background: var(--harit-tint) !important; }
 .barLabel { font-size: var(--fs-13); line-height: 1.25; min-width: 0; }
 .barLabel small { display: block; color: var(--muted); font-size: var(--fs-11); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .barTrack { position: relative; height: 16px; }
-.barFill { position: absolute; top: 1px; bottom: 1px; border-radius: 1px; min-width: 2px; }
+.barFill { position: absolute; top: 2px; bottom: 2px; border-radius: 0 4px 4px 0; min-width: 2px; transition: width 400ms var(--ease-out); }
 .barZero { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--rule-strong); }
 .barValue { font-size: var(--fs-13); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .barValue small { display: block; font-size: var(--fs-11); color: var(--muted); }
@@ -26,8 +26,8 @@ button.barRow:hover { background: var(--sheet-sunk); }
 /* ShareBar (provenance strip) */
 .share { display: grid; gap: var(--s-2); }
 .shareTrack { display: flex; height: 22px; gap: 2px; }
-.shareTall .shareTrack { height: 34px; }
-.shareSeg { position: relative; height: 100%; min-width: 3px; border-radius: 1px; padding: 0; cursor: default; }
+.shareTall .shareTrack { height: 30px; }
+.shareSeg { position: relative; height: 100%; min-width: 3px; border-radius: 4px; padding: 0; cursor: default; }
 button.shareSeg { cursor: pointer; }
 button.shareSeg:hover { filter: brightness(1.06) saturate(1.1); }
 .shareSeg:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -107,3 +107,19 @@ button.rangeRow:hover { background: var(--sheet-sunk); }
 
 .halo { paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
 .divNote { margin: 4px 0 0; font-size: var(--fs-11); color: var(--muted); }
+
+/* Dumbbell: reference (hollow) and compared (filled) values joined by a line */
+.dumbbell { display: grid; gap: var(--s-2); }
+.dumbLegend { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: 0; padding: 0 6px; list-style: none; font-size: var(--fs-12); color: var(--ink-2); }
+.dumbLegend li { display: inline-flex; align-items: center; gap: 6px; }
+.dumbItem { animation: dumbIn 420ms var(--ease-out) both; }
+@keyframes dumbIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+.dumbLine { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--ink-2); border-radius: 2px; transform-origin: left center; animation: grow 520ms var(--ease-out) both; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.dumbFlag { background: var(--st-warn); height: 3px; margin-top: -1.5px; }
+.dumbDot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--chart-mark); border: 2px solid var(--chart-mark); flex: none; }
+.dumbFrom { background: var(--sheet); border-color: var(--ink-2); }
+.dumbAt { position: absolute; top: 50%; margin: -5.5px 0 0 -5.5px; box-shadow: 0 0 0 2px var(--sheet); }
+.dumbDotFlag { background: var(--st-warn); border-color: var(--st-warn); }
+.dumbRef { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1.5px dashed var(--harit); }
+.dumbRefKey { display: inline-block; width: 0; height: 12px; border-left: 1.5px dashed var(--harit); }

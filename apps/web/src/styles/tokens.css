@@ -1,8 +1,9 @@
 /*
- * HaritVahan design tokens — the single token layer (agents.md §7.3).
- * Concept: "dyed data". Provenance is dyed into every number: indigo (Indian Primary), haldi/turmeric
- * (Indian Adapted, hatched), slate (Global Proxy, dotted), rani pink (Synthetic, cross-hatched).
- * UI chrome stays ink-on-paper like an engineering report; the dyes are the only saturated colour.
+ * HaritVahan design tokens — the single token layer (agents.md §7.3; ADR-0012 dye vocabulary, ADR-0013 calmer layout).
+ * Provenance is dyed into every number: indigo (Indian Primary), haldi/turmeric (Indian Adapted, hatched),
+ * slate (Global Proxy, dotted), rani pink (Synthetic, cross-hatched). Dyes are the only saturated data colours;
+ * harit green is reserved for actions, the active section and PASS.
+ * Type: Fira Sans for words, Bitter for figures.
  */
 @font-face { font-family: "Fira Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fonts/fira-sans-regular.woff") format("woff"); }
 @font-face { font-family: "Fira Sans"; font-weight: 400; font-style: italic; font-display: swap; src: url("../assets/fonts/fira-sans-italic.woff") format("woff"); }
@@ -14,43 +15,46 @@
 :root {
   /* typography */
   --font-ui: "Fira Sans", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Bitter", "Roboto Slab", Georgia, serif;
+  --font-display: "Fira Sans", "Segoe UI", system-ui, sans-serif;   /* headings: same family, heavier and larger */
+  --font-figure: "Bitter", "Roboto Slab", Georgia, serif;          /* figures: totals, KPI values, network values */
   --font-deva: "HV Devanagari", "Noto Sans Devanagari", "Mangal", sans-serif;
   --font-code: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
-  --fs-11: 0.6875rem; --fs-12: 0.75rem; --fs-13: 0.8125rem; --fs-14: 0.875rem; --fs-16: 1rem;
-  --fs-19: 1.1875rem; --fs-23: 1.4375rem; --fs-28: 1.75rem; --fs-34: 2.125rem; --fs-56: 3.5rem;
+  --fs-11: 0.6875rem; --fs-12: 0.75rem; --fs-13: 0.8125rem; --fs-14: 0.875rem; --fs-15: 0.9375rem; --fs-16: 1rem;
+  --fs-19: 1.1875rem; --fs-23: 1.4375rem; --fs-24: 1.5rem; --fs-28: 1.75rem; --fs-34: 2.125rem; --fs-44: 2.75rem; --fs-56: 3.5rem;
   --lh-tight: 1.15; --lh-body: 1.5;
 
   /* spacing (4px base) */
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-7: 28px; --s-8: 32px; --s-10: 40px; --s-12: 48px;
 
-  /* radii by hierarchy: title block square, stamps 2, controls 3, sheets 5 */
-  --r-block: 0; --r-stamp: 2px; --r-control: 3px; --r-sheet: 5px;
+  /* radii by hierarchy: stamps and chips 4, controls 8, cards 14, pills round */
+  --r-block: 0; --r-stamp: 4px; --r-control: 8px; --r-sheet: 14px; --r-card: 14px; --r-pill: 999px;
 
   /* layout */
-  --rail-w: 188px; --drawer-w: 440px; --topbar-h: 52px; --status-h: 30px;
+  --rail-w: 252px; --drawer-w: 460px; --topbar-h: 56px; --status-h: 28px; --content-max: 1400px;
   --bp-compact: 1000px;
 
   /* motion */
   --ease-out: cubic-bezier(.2, .7, .2, 1);
-  --dur-quick: 140ms; --dur-dye: 900ms;
+  --dur-quick: 140ms; --dur-dye: 900ms; --dur-draw: 700ms;
 }
 
 /* ---------- Paper (light) ---------- */
 :root, [data-theme="paper"] {
-  --paper: #EEF1EE;          /* lab paper — page background */
-  --sheet: #FBFCFA;          /* report sheet — panels */
-  --sheet-sunk: #F3F5F2;     /* inset areas, table headers */
-  --ink: #1A2622;            /* graphite-green ink — text, primary buttons */
-  --ink-2: #3A4843;
-  --muted: #5E6D67;
-  --rule: #CBD3CE;           /* hairlines */
-  --rule-strong: #9AA8A2;
-  --harit: #22704F;          /* brand mark and PASS only */
+  --paper: #F3F5F2;          /* page */
+  --sheet: #FFFFFF;          /* cards */
+  --sheet-sunk: #F5F7F4;     /* inset areas, table headers */
+  --ink: #16201C;            /* text */
+  --ink-2: #3A4743;
+  --muted: #5B6A64;
+  --rule: #E1E6E2;           /* hairlines */
+  --rule-strong: #C2CBC5;
+  --harit: #1D6A4A;          /* actions, active section, PASS */
+  --harit-tint: #E2F0E7;
+  --on-harit: #FFFFFF;
   --on-ink: #F4F7F4;
-  --focus: #1A2622;
-  --rail-bg: #1A2622;        /* navigation rail */
-  --rail-ink: #F4F7F4;
+  --focus: #1D6A4A;
+  --rail-bg: #F3F5F2;        /* sidebar sits on the page tint */
+  --rail-ink: #16201C;
 
   --dye-ip: #2E3F95;         /* Indian Primary — indigo */
   --dye-ia: #AD7A0B;         /* Indian Adapted — haldi (≥3:1 on sheet and tint) */
@@ -58,35 +62,45 @@
   --dye-syn: #B8215E;        /* Synthetic — rani pink */
   --dye-ip-tint: #E3E7F6; --dye-ia-tint: #F7EED8; --dye-gp-tint: #E7EAED; --dye-syn-tint: #F8E3EC;
 
-  --st-pass: #22704F; --st-warn: #9A4A0B; --st-fail: #B42318; --st-info: #5E6D67;
-  --st-pass-tint: #E2F1E8; --st-warn-tint: #FBEEDD; --st-fail-tint: #FBE4E1; --st-info-tint: #ECEFED;
+  --st-pass: #1D6A4A; --st-warn: #9A4A0B; --st-fail: #B42318; --st-info: #5B6A64;
+  --st-pass-tint: #E2F0E7; --st-warn-tint: #FBEEDD; --st-fail-tint: #FBE4E1; --st-info-tint: #ECEFED;
 
-  --chart-bar: #3A4843; --chart-bar-2: #8E9C96; --chart-grid: #DDE3DF; --chart-mark: #1A2622;
-  --shadow-drawer: -12px 0 32px rgba(26, 38, 34, 0.16);
+  --chart-bar: #3A4743; --chart-bar-2: #8E9C96; --chart-grid: #E4E9E5; --chart-mark: #16201C;
+  --flow-link: #87938D;      /* network links (neutral; dyes stay on the nodes); ≥3:1 on sheet */
+  --flow-dot: #FFFFFF;       /* particles travelling along links */
+  --shadow-drawer: -16px 0 40px rgba(22, 32, 28, 0.12);
+  --shadow-float: 0 16px 40px rgba(22, 32, 28, 0.16), 0 2px 6px rgba(22, 32, 28, 0.06);
+  --backdrop: rgba(22, 32, 28, 0.36);
 }
 
 /* ---------- Night (dark) ---------- */
 [data-theme="night"] {
-  --paper: #0F1320;
-  --sheet: #161B2B;
-  --sheet-sunk: #12172A;
-  --ink: #E4E7F1;
-  --ink-2: #C7CCDB;
-  --muted: #9AA2B8;
-  --rule: #2A3146;
-  --rule-strong: #4A5470;
-  --harit: #4FB98A;
+  --paper: #0D111B;
+  --sheet: #151A27;
+  --sheet-sunk: #111624;
+  --ink: #E6E9F2;
+  --ink-2: #C5CAD9;
+  --muted: #98A1B7;
+  --rule: #252C3E;
+  --rule-strong: #3F4862;
+  --harit: #5CC497;
+  --harit-tint: #15302A;
+  --on-harit: #0D111B;
   --on-ink: #10131F;
-  --focus: #E4E7F1;
-  --rail-bg: #0A0D17;
-  --rail-ink: #E4E7F1;
+  --focus: #5CC497;
+  --rail-bg: #0D111B;
+  --rail-ink: #E6E9F2;
 
   --dye-ip: #8B9BFF; --dye-ia: #E5B53D; --dye-gp: #A2ABB7; --dye-syn: #F0679E;
   --dye-ip-tint: #232A4F; --dye-ia-tint: #3A3018; --dye-gp-tint: #262C38; --dye-syn-tint: #3D1E2D;
 
-  --st-pass: #4FB98A; --st-warn: #F0A050; --st-fail: #FF7A6E; --st-info: #9AA2B8;
-  --st-pass-tint: #173126; --st-warn-tint: #3A2812; --st-fail-tint: #3B1A18; --st-info-tint: #1E2436;
+  --st-pass: #5CC497; --st-warn: #F0A050; --st-fail: #FF7A6E; --st-info: #98A1B7;
+  --st-pass-tint: #15302A; --st-warn-tint: #3A2812; --st-fail-tint: #3B1A18; --st-info-tint: #1E2436;
 
-  --chart-bar: #C7CCDB; --chart-bar-2: #6C7590; --chart-grid: #262D42; --chart-mark: #E4E7F1;
-  --shadow-drawer: -12px 0 32px rgba(0, 0, 0, 0.5);
+  --chart-bar: #C5CAD9; --chart-bar-2: #6C7590; --chart-grid: #232A3C; --chart-mark: #E6E9F2;
+  --flow-link: #5F6A88;
+  --flow-dot: #E6E9F2;
+  --shadow-drawer: -16px 0 40px rgba(0, 0, 0, 0.5);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --backdrop: rgba(4, 6, 12, 0.6);
 }

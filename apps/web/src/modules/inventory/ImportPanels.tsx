@@ -1,13 +1,14 @@
 // CSV/JSON import and manual exchange entry. Both go through the same server-side validated mapping; failed or partial
 // imports never replace the last good inventory (P0.3, P0.4).
-import { useMemo, useState } from "react";
-import { Button, ConfirmDialog, DataTable, ErrorState, Field, Notice, Panel, Select, StatusLabel, TextArea, TextInput, useToast } from "../../components";
+import { useEffect, useMemo, useState } from "react";
+import { Button, ConfirmDialog, DataTable, Dialog, Dropzone, ErrorState, Field, Icon, Notice, Segmented, Select, StatusLabel, TextArea, TextInput, useToast } from "../../components";
 import type { Column } from "../../components";
 import { useWorkbench } from "../../app/workbench";
 import { api } from "../../services/api";
-import { useMutation, useQuery } from "../../services/query";
+import { invalidate, useMutation, useQuery } from "../../services/query";
 import { fmtDate } from "../../lib/format";
-import type { ImportIssue, IngestionRecord, IngestionResponse } from "../../services/types";
+import type { ImportIssue, IngestionRecord, IngestionResponse, InventoryValidation } from "../../services/types";
+import { ValidationView } from "../common/ImportCheck";
 import { PROV_OPTIONS, SCOPE_OPTIONS, STAGE_OPTIONS } from "../common/domain";
 import s from "./inventory.module.css";
 
@@ -35,7 +36,8 @@ function ReportView({ res }: { res: IngestionResponse }) {
   );
 }
 
-export function ImportPanel({ onDone }: { onDone: () => void }) {
+/** Import dialog: drop a file, see the check before uploading, then upload. Failed uploads are stored and logged, never promoted. */
+export function ImportDialog({ onClose }: { onClose: () => void }) {
   const wb = useWorkbench();
   const toast = useToast();
   const schema = useQuery("importschema", (sig) => api.importSchema(sig));
@@ -43,13 +45,20 @@ export function ImportPanel({ onDone }: { onDone: () => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<"append" | "replace">("append");
   const [confirm, setConfirm] = useState(false);
+  const [check, setCheck] = useState<InventoryValidation | null>(null);
   const upload = useMutation(async () => {
     const res = await api.ingest(wb.studyId!, file!, file!.name, mode, wb.versionId ?? undefined);
     wb.refreshStudy();
+    invalidate(`ingestions:${wb.studyId}`);
     toast(res.status === "SUCCEEDED" ? `Imported ${res.report.rows_valid} exchange(s); version ${res.promoted_version_id} created` : `Import ${res.status.toLowerCase()}: the inventory was not changed`, res.status === "SUCCEEDED" ? "ok" : "fail");
-    if (res.status === "SUCCEEDED") onDone();
     return res;
   });
+  useEffect(() => {
+    if (!file) { setCheck(null); return undefined; }
+    let alive = true;
+    api.validateInventory(file, file.name, mode).then((r) => { if (alive) setCheck(r); }).catch(() => { if (alive) setCheck(null); });
+    return () => { alive = false; };
+  }, [file, mode]);
   const templateHref = schema.data ? `data:text/csv;charset=utf-8,${encodeURIComponent(schema.data.template_csv)}` : undefined;
   const histCols: Column<IngestionRecord>[] = [
     { key: "created_at", header: "When", value: (x) => x.created_at, render: (x) => fmtDate(x.created_at) },
@@ -59,29 +68,36 @@ export function ImportPanel({ onDone }: { onDone: () => void }) {
     { key: "promoted_version_id", header: "Promoted to", nullHint: "Not promoted: failed or partial imports never replace the last good inventory" },
   ];
   return (
-    <Panel title="Import exchanges from CSV or JSON" subtitle="Files are stored unchanged, validated, and promoted to a new version only when every row passes" testId="import-panel">
-      <div className={s.stack}>
-        <div className={s.fileRow}>
-          <Field label="File (.csv or .json, up to 2 MB)">{(id) => (
-            <input id={id} className={s.file} type="file" accept=".csv,.json,text/csv,application/json" data-testid="import-file"
-              onChange={(e: { target: HTMLInputElement }) => { setFile(e.target.files?.[0] ?? null); upload.reset(); }} />
-          )}</Field>
-          <Field label="Mode">{(id) => <Select id={id} value={mode} onChange={(v) => setMode(v as "append" | "replace")} options={[{ value: "append", label: "Append to the inventory" }, { value: "replace", label: "Replace the whole inventory" }]} />}</Field>
+    <Dialog open onClose={onClose} size="md" title="Import exchanges" testId="import-panel"
+      description="Files are stored unchanged and checked; a new version is created only when every row passes."
+      footer={<>
+        {templateHref ? <a className="hv-link small" href={templateHref} download="haritvahan_inventory_template.csv">Download the CSV template</a> : <span />}
+        <div style={{ display: "flex", gap: 8 }}>
+          <Button variant="quiet" onClick={onClose}>Close</Button>
           <Button onClick={() => (mode === "replace" ? setConfirm(true) : upload.run())} disabled={!file || wb.readOnly} pending={upload.pending} testId="import-upload"
-            title={wb.readOnly ? "Read-only demo: imports are disabled" : undefined}>Upload and validate</Button>
-          {templateHref && <Button variant="quiet" href={templateHref} download="haritvahan_inventory_template.csv">Download template</Button>}
+            title={wb.readOnly ? "Read-only demo: imports are disabled" : undefined}><Icon name="upload" size={15} />Upload and validate</Button>
         </div>
-        {schema.data && <p className="small muted" style={{ margin: 0 }}>Required columns: {schema.data.columns.required.join(", ")}. {schema.data.json_format}</p>}
+      </>}>
+      <div className={s.stack}>
+        <Segmented label="Import mode" value={mode} onChange={(v) => setMode(v as "append" | "replace")}
+          options={[{ value: "append", label: "Add to the inventory" }, { value: "replace", label: "Replace the inventory" }]} />
+        <Dropzone accept=".csv,.json,text/csv,application/json" file={file} onFile={(f) => { setFile(f); upload.reset(); }} title="Drop a CSV or JSON file here"
+          hint="Up to 2 MiB. You will see the check before anything is imported." testId="import-drop" inputTestId="import-file" />
+        {schema.data && <p className="small muted" style={{ margin: 0 }}>Required columns: {schema.data.columns.required.join(", ")}.</p>}
+        {check && !upload.result && <ValidationView v={check} testId="import-check" />}
         {upload.error && <ErrorState error={upload.error} title="The upload was rejected" />}
         {upload.result && <ReportView res={upload.result} />}
-        <DataTable columns={histCols} rows={history.data?.ingestions} loading={history.loading} rowKey={(x) => x.ingestion_id} caption="Import history for this study" showCaption pageSize={8}
-          empty={<span className="muted">No imports yet for this study.</span>} dense />
+        <details className={s.history}>
+          <summary>Import history for this study ({history.data?.ingestions.length ?? 0})</summary>
+          <DataTable columns={histCols} rows={history.data?.ingestions} loading={history.loading} rowKey={(x) => x.ingestion_id} caption="Import history for this study" pageSize={8}
+            empty={<span className="muted">No imports yet for this study.</span>} dense />
+        </details>
       </div>
       <ConfirmDialog open={confirm} title="Replace the whole inventory?" confirmLabel="Replace inventory" tone="danger" pending={upload.pending}
         onCancel={() => setConfirm(false)} onConfirm={() => { setConfirm(false); upload.run(); }}>
         <p>Every exchange in the current version is replaced by the file’s rows. The current version stays saved and can be compared or restored; a new version is created only if every row validates.</p>
       </ConfirmDialog>
-    </Panel>
+    </Dialog>
   );
 }
 
@@ -145,7 +161,7 @@ export function ManualEntryPanel({ onDone }: { onDone: () => void }) {
   const srcOptions = (sources.data?.sources ?? []).map((x) => ({ value: x.source_id, label: `${x.source_id}: ${x.title.slice(0, 60)}` }));
 
   return (
-    <Panel title="Add an exchange" subtitle="Validated by the same rules as file imports; saving creates a new study version" testId="manual-entry">
+    <div className={s.dialogForm} data-testid="manual-entry">
       <form onSubmit={(e: { preventDefault(): void }) => { e.preventDefault(); setTouched(true); if (valid) submit.run(); }} noValidate>
         <div className={s.formGrid}>
           <Field label="Exchange ID" error={err("exchange_id")}>{(id, d) => <TextInput id={id} describedBy={d} value={v.exchange_id} onChange={set("exchange_id")} invalid={!!err("exchange_id")} testId="me-id" />}</Field>
@@ -201,6 +217,6 @@ export function ManualEntryPanel({ onDone }: { onDone: () => void }) {
       </form>
       {submit.error && <div style={{ marginTop: 12 }}><ErrorState error={submit.error} compact /></div>}
       {submit.result && <div style={{ marginTop: 12 }}><ReportView res={submit.result} /></div>}
-    </Panel>
+    </div>
   );
 }

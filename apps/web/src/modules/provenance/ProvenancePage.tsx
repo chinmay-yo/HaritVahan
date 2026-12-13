@@ -52,6 +52,9 @@ function MixTab() {
             <section key={k} className={`${s.classCard} ${k === "INDIAN_PRIMARY" ? s.cIP : k === "INDIAN_ADAPTED" ? s.cIA : s.cGP}`} aria-labelledby={`cls-${k}`} data-testid={`class-${k}`}>
               <h2 id={`cls-${k}`} style={{ fontSize: 15 }}><ProvenanceBadge value={k} /></h2>
               <span className={s.classShare}>{fmtPct(b?.share ?? 0)}</span>
+              <span className={s.meter} role="img" aria-label={`${fmtPct(b?.share ?? 0)} of the result`}>
+                <span className={s.meterFill} style={{ width: (b?.share ?? 0) > 0 ? `max(3px, ${((b?.share ?? 0) * 100).toFixed(2)}%)` : 0 }} />
+              </span>
               <span className={s.classMeta}>of the result ({fmtNum(b?.value ?? 0, 2)} kg CO₂e), across {n} exchange row{n === 1 ? "" : "s"} shown</span>
               <p className={s.classDef}>{def?.definition}</p>
               <p className={s.classReq}><b>Required evidence.</b> {def?.requirements}</p>

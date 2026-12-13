@@ -34,3 +34,22 @@ button.ribbonStage:hover { background: var(--sheet-sunk); }
 .ivMedian { position: absolute; top: 7px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: var(--ink); border: 2px solid var(--sheet); box-shadow: 0 0 0 1px var(--ink); }
 .ivDet { position: absolute; top: 8px; width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg); border: 2px solid var(--ink-2); background: var(--sheet); }
 .ivLabel { position: absolute; top: 22px; transform: translateX(-50%); font-size: var(--fs-11); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Distribution strip (Overview uncertainty) */
+.dist { margin: var(--s-2) 0 0; }
+.distPlot { position: relative; height: 64px; border-bottom: 1px solid var(--rule-strong); }
+.distSvg { display: block; width: 100%; height: 100%; overflow: visible; }
+.distIn, .distOut { stroke: var(--sheet); stroke-width: 1; vector-effect: non-scaling-stroke; transform-origin: bottom; transform-box: fill-box; animation: distGrow 640ms var(--ease-out) both; }
+.distIn { fill: var(--chart-bar); }
+.distOut { fill: var(--rule-strong); }
+@keyframes distGrow { from { transform: scaleY(0); } }
+.distMedian { position: absolute; top: -4px; bottom: 0; width: 0; border-left: 2px solid var(--ink); margin-left: -1px; }
+.distDet { position: absolute; bottom: -6px; width: 11px; height: 11px; margin-left: -5.5px; transform: rotate(45deg); background: var(--harit); border: 2px solid var(--sheet); box-shadow: 0 0 0 1px var(--harit); }
+.distAxis { position: relative; height: 18px; font-size: var(--fs-11); color: var(--muted); font-variant-numeric: tabular-nums; }
+.distAxis span { position: absolute; top: 4px; transform: translateX(-50%); white-space: nowrap; }
+.distKey { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin-top: var(--s-1); font-size: var(--fs-11); color: var(--ink-2); }
+.distKey span { display: inline-flex; align-items: center; gap: 6px; }
+.keyBand { width: 12px; height: 9px; border-radius: 2px; background: var(--chart-bar); }
+.keyMedian { width: 0; height: 11px; border-left: 2px solid var(--ink); }
+.keyDet { width: 8px; height: 8px; transform: rotate(45deg); background: var(--harit); }
+@media (prefers-reduced-motion: reduce) { .distIn, .distOut { animation: none; } }

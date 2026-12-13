@@ -2,11 +2,16 @@
 .tabPanel { padding-top: var(--s-4); display: grid; gap: var(--s-4); }
 .classes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
 @media (max-width: 1100px) { .classes { grid-template-columns: 1fr; } }
-.classCard { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-4); border: 1px solid var(--rule); border-top: 4px solid var(--rule-strong); border-radius: var(--r-sheet); background: var(--sheet); }
-.cIP { border-top-color: var(--dye-ip); }
-.cIA { border-top-color: var(--dye-ia); border-top-style: dashed; }
-.cGP { border-top-color: var(--dye-gp); border-top-style: dotted; }
-.classShare { font-family: var(--font-display); font-size: var(--fs-34); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.classCard { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-5); border: 1px solid var(--rule); border-radius: var(--r-card); background: var(--sheet); }
+/* Share meter in the class's own dye: solid indigo, hatched haldi, dotted slate (colour plus texture). */
+.meter { display: block; height: 10px; border-radius: 5px; background: var(--sheet-sunk); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
+.meterFill { display: block; height: 100%; border-radius: 5px; transform-origin: left; animation: meterGrow 700ms var(--ease-out) both; }
+@keyframes meterGrow { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .meterFill { animation: none; } }
+.cIP .meterFill { background: var(--dye-ip); }
+.cIA .meterFill { background: repeating-linear-gradient(135deg, var(--dye-ia) 0 3px, var(--dye-ia-tint) 3px 6px); box-shadow: inset 0 0 0 1px var(--dye-ia); }
+.cGP .meterFill { background: radial-gradient(circle, var(--dye-gp) 1.3px, var(--dye-gp-tint) 1.5px) 0 0 / 4px 4px; box-shadow: inset 0 0 0 1px var(--dye-gp); }
+.classShare { font-family: var(--font-figure); font-size: var(--fs-34); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .classMeta { font-size: var(--fs-12); color: var(--muted); }
 .classDef { font-size: var(--fs-13); margin: 0; }
 .classReq { font-size: var(--fs-12); color: var(--ink-2); margin: 0; }

@@ -3,7 +3,7 @@ import type {
   Annotation, AuditEvent, Benchmark, Comparison, DeterministicResult, ElectricityReference, ExchangeDetail, FactorRecord, ImportSchema,
   IngestionRecord, IngestionResponse, InventoryResponse, Job, Meta, MonteCarloResult, NarrativeResponse, PedigreeReference,
   ProvenanceClassDef, ReproduceResult, ResolvedScenario, RunEnvelope, RunSummary, ScenarioTemplate, ScenariosResponse, SearchResult,
-  SourceRecord, SpreadResponse, StudyDetail, StudySummary, ValidationReport, VersionDiff,
+  SourceRecord, SpreadResponse, StudyDetail, StudySummary, SupplyChainResponse, InventoryValidation, ValidationReport, VersionDiff,
 } from "./types";
 
 export const API_BASE = "/api/v1";
@@ -106,6 +106,8 @@ export const api = {
   compare: (id: string, scenario_a: string, scenario_b: string, version_id?: string) => post<Comparison>(`/studies/${id}/compare`, { scenario_a, scenario_b, version_id }),
   compareRuns: (run_a: string, run_b: string) => post<Comparison>("/compare/runs", { run_a, run_b }),
   spread: (id: string, version_id?: string) => post<SpreadResponse>(`/studies/${id}/spread`, { version_id }),
+  supplyChain: (id: string, scenario_id?: string, version_id?: string, s?: AbortSignal) =>
+    get<SupplyChainResponse>(`/studies/${id}/supply-chain`, { scenario_id, version_id }, s),
   monteCarlo: (id: string, body: { scenario_id?: string; version_id?: string; runs?: number; seed?: number }) => post<Job>(`/studies/${id}/montecarlo`, body),
   job: (jid: string, s?: AbortSignal) => get<Job>(`/jobs/${jid}`, undefined, s),
 
@@ -124,6 +126,14 @@ export const api = {
     return request<IngestionResponse>("POST", `/studies/${id}/ingest`, { form });
   },
   ingestions: (id: string, s?: AbortSignal) => get<{ ingestions: IngestionRecord[] }>(`/studies/${id}/ingestions`, undefined, s),
+  /** Check an inventory file exactly as an import would, without storing it or changing any study. */
+  validateInventory: (file: File | Blob, filename: string, mode: "append" | "replace", base_product_system_id?: string) => {
+    const form = new FormData();
+    form.append("file", file, filename);
+    form.append("mode", mode);
+    if (base_product_system_id) form.append("base_product_system_id", base_product_system_id);
+    return request<InventoryValidation>("POST", "/ingest/validate", { form });
+  },
 
   annotations: (id: string, s?: AbortSignal) => get<{ annotations: Annotation[] }>(`/studies/${id}/annotations`, undefined, s),
   addAnnotation: (id: string, body: { body: string; author?: string; target_type?: string; target_id?: string | null }) => post<Annotation>(`/studies/${id}/annotations`, body),

@@ -1,31 +1,47 @@
 .drawer {
   position: fixed; top: var(--top-h, 0px); right: 0; bottom: var(--status-h); z-index: 40; width: min(var(--drawer-w), 100vw);
   display: grid; grid-template-rows: auto 1fr auto;
-  background: var(--sheet); border-left: 1px solid var(--rule-strong); box-shadow: var(--shadow-drawer);
-  animation: slideIn 180ms var(--ease-out);
+  background: var(--sheet); border: 1px solid var(--rule); border-right: 0; border-radius: var(--r-card) 0 0 var(--r-card); box-shadow: var(--shadow-drawer);
+  animation: slideIn 200ms var(--ease-out); overflow: hidden;
 }
-.wide { width: min(640px, 100vw); }
+.wide { width: min(680px, 100vw); }
 @keyframes slideIn { from { transform: translateX(24px); opacity: 0.4; } to { transform: none; opacity: 1; } }
-.drawerHead { display: grid; grid-template-columns: 1fr auto; gap: var(--s-2); padding: var(--s-4) var(--s-4) var(--s-3); border-bottom: 1px solid var(--rule); }
+.drawerHead { display: grid; grid-template-columns: 1fr auto; gap: var(--s-2); padding: var(--s-5) var(--s-5) var(--s-4); border-bottom: 1px solid var(--rule); }
 .drawerKind { font-size: var(--fs-12); color: var(--muted); }
-.drawerTitle { font-family: var(--font-display); font-size: var(--fs-19); line-height: 1.25; margin-top: 2px; overflow-wrap: anywhere; }
+.drawerTitle { font-family: var(--font-display); font-size: var(--fs-19); font-weight: 600; line-height: 1.25; margin-top: 2px; overflow-wrap: anywhere; }
 .drawerSub { margin-top: 4px; font-size: var(--fs-12); color: var(--ink-2); }
-.drawerBody { overflow-y: auto; padding: var(--s-4); display: grid; gap: var(--s-5); align-content: start; }
-.drawerFoot { padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); display: flex; gap: var(--s-2); flex-wrap: wrap; }
-.close { width: 30px; height: 30px; border: 1px solid var(--rule); border-radius: var(--r-control); background: var(--sheet); cursor: pointer; font-size: 16px; line-height: 1; color: var(--ink); }
-.close:hover { border-color: var(--ink); }
-.section h3 { font-size: var(--fs-13); margin-bottom: var(--s-2); }
-.section > p { font-size: var(--fs-13); color: var(--ink-2); }
+.drawerBody { overflow-y: auto; padding: var(--s-5); display: grid; gap: var(--s-6); align-content: start; }
+.drawerFoot { padding: var(--s-3) var(--s-5); border-top: 1px solid var(--rule); display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.close { width: 34px; height: 34px; border: 1px solid var(--rule); border-radius: 50%; background: var(--sheet); cursor: pointer; font-size: 18px; line-height: 1; color: var(--ink-2); }
+.close:hover { border-color: var(--rule-strong); color: var(--ink); }
+.section h3 { font-size: var(--fs-14); margin-bottom: var(--s-2); }
+.section > p { font-size: var(--fs-14); color: var(--ink-2); }
 
-.dialog { border: 1px solid var(--rule-strong); border-radius: var(--r-sheet); padding: 0; width: min(480px, calc(100vw - 32px)); background: var(--sheet); color: var(--ink); box-shadow: 0 24px 48px rgba(0,0,0,.24); }
-.dialog::backdrop { background: rgba(16, 22, 20, 0.45); }
-.dialogInner { padding: var(--s-5); display: grid; gap: var(--s-3); }
+.dialog { border: 1px solid var(--rule); border-radius: var(--r-card); padding: 0; width: min(480px, calc(100vw - 32px)); background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-float); }
+.dialog::backdrop { background: var(--backdrop); }
+.dialogInner { padding: var(--s-6); display: grid; gap: var(--s-3); }
 .dialogInner h2 { font-size: var(--fs-19); }
-.dialogInner p { margin: 0; color: var(--ink-2); font-size: var(--fs-13); }
+.dialogInner p { margin: 0; color: var(--ink-2); font-size: var(--fs-14); }
 .dialogActions { display: flex; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-2); }
 
 .toasts { position: fixed; left: 50%; bottom: calc(var(--status-h) + 12px); transform: translateX(-50%); z-index: 60; display: grid; gap: var(--s-2); pointer-events: none; }
-.toast { pointer-events: auto; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3) var(--s-2) var(--s-4); border-radius: var(--r-control); background: var(--ink); color: var(--on-ink); font-size: var(--fs-13); box-shadow: 0 8px 24px rgba(0,0,0,.2); animation: rise 200ms var(--ease-out); }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3) var(--s-2) var(--s-5); border-radius: var(--r-pill); background: var(--ink); color: var(--on-ink); font-size: var(--fs-14); box-shadow: var(--shadow-float); animation: rise 200ms var(--ease-out); }
 .toastFail { background: var(--st-fail); color: #fff; }
 .toast button { border: 0; background: none; color: inherit; cursor: pointer; font-size: 14px; opacity: .8; }
 @keyframes rise { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Large modal for focused tasks */
+.sheetDialog { border: 1px solid var(--rule); border-radius: 18px; padding: 0; width: min(920px, calc(100vw - 32px)); max-height: min(860px, calc(100vh - 48px)); background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-float); overflow: hidden; }
+.sheetMd { width: min(680px, calc(100vw - 32px)); }
+.sheetDialog::backdrop { background: var(--backdrop); backdrop-filter: blur(2px); }
+.sheetDialog[open] { animation: pop 220ms var(--ease-out); }
+@keyframes pop { from { transform: translateY(10px) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheetInner { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; max-height: inherit; outline: none; }
+.sheetHead { display: grid; gap: var(--s-5); padding: var(--s-6) var(--s-7) var(--s-4); border-bottom: 1px solid var(--rule); }
+.sheetHeader { min-width: 0; }
+.sheetTitleRow { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-4); }
+.sheetTitle { font-size: var(--fs-23); font-weight: 600; letter-spacing: -0.015em; }
+.sheetDesc { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-14); }
+.sheetBody { overflow-y: auto; padding: var(--s-6) var(--s-7); min-height: 0; }
+.sheetFoot { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-7); border-top: 1px solid var(--rule); background: var(--sheet-sunk); }
+@media (max-width: 700px) { .sheetHead, .sheetBody, .sheetFoot { padding-left: var(--s-4); padding-right: var(--s-4); } }

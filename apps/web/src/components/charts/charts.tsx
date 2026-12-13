@@ -409,3 +409,71 @@ export function Heatmap({ rows, cols, value, onSelectRow, caption, rowHeader, te
     </table>
   );
 }
+
+export interface DumbbellRow {
+  key: string;
+  label: ReactNode;
+  sublabel?: ReactNode;
+  /** Reference value (hollow marker), for example the baseline or a published figure. */
+  from: number;
+  /** Compared value (filled marker). */
+  to: number;
+  valueLabel: ReactNode;
+  ariaLabel: string;
+  /** Draw this row's connector in the warning tone (for example a gap beyond tolerance). */
+  flag?: boolean;
+}
+
+/** Two values per row on one scale, joined by a line: how far each item moves from its reference. */
+export function Dumbbell({ rows, fromName, toName, reference, onSelect, selectedKey, axisTitle, format = (v) => String(v), includeZero = false, testId }: {
+  rows: DumbbellRow[];
+  fromName: string;
+  toName: string;
+  /** Optional vertical guide (for example the baseline total) drawn across every row. */
+  reference?: { value: number; label: string } | null;
+  onSelect?: (key: string) => void;
+  selectedKey?: string | null;
+  axisTitle?: string;
+  format?: (v: number) => string;
+  includeZero?: boolean;
+  testId?: string;
+}) {
+  const vals: number[] = rows.flatMap((r) => [r.from, r.to]);
+  if (reference) vals.push(reference.value);
+  if (includeZero) vals.push(0);
+  const domain = niceDomain(Math.min(...vals), Math.max(...vals), 5);
+  const sc = linear(domain, [0, 100]);
+  const ticks = sc.ticks(5);
+  return (
+    <div data-testid={testId} className={s.dumbbell}>
+      <ul className={s.dumbLegend} aria-hidden="true">
+        <li><span className={`${s.dumbDot} ${s.dumbFrom}`} />{fromName}</li>
+        <li><span className={s.dumbDot} />{toName}</li>
+        {reference && <li><span className={s.dumbRefKey} />{reference.label}</li>}
+      </ul>
+      <ul className={s.range}>
+        {rows.map((r, i) => {
+          const Row = onSelect ? "button" : "div";
+          const a = sc(Math.min(r.from, r.to)), b = sc(Math.max(r.from, r.to));
+          return (
+            <li key={r.key} style={{ animationDelay: `${i * 40}ms` }} className={s.dumbItem}>
+              <Row className={`${s.rangeRow} ${selectedKey === r.key ? s.rangeRowSelected : ""}`} type={onSelect ? "button" : undefined}
+                onClick={onSelect ? () => onSelect(r.key) : undefined} aria-label={r.ariaLabel} data-key={r.key}>
+                <span className={s.barLabel}>{r.label}{r.sublabel && <small>{r.sublabel}</small>}</span>
+                <span className={s.rangeTrack} aria-hidden="true">
+                  {ticks.map((t) => <span key={t} className={s.rangeGrid} style={{ left: `${sc(t)}%` }} />)}
+                  {reference && <span className={s.dumbRef} style={{ left: `${sc(reference.value)}%` }} />}
+                  <span className={`${s.dumbLine} ${r.flag ? s.dumbFlag : ""}`} style={{ left: `${a}%`, width: `${Math.max(b - a, 0.3)}%` }} />
+                  <span className={`${s.dumbDot} ${s.dumbFrom} ${s.dumbAt}`} style={{ left: `${sc(r.from)}%` }} />
+                  <span className={`${s.dumbDot} ${s.dumbAt} ${r.flag ? s.dumbDotFlag : ""}`} style={{ left: `${sc(r.to)}%` }} />
+                </span>
+                <span className={s.barValue}>{r.valueLabel}</span>
+              </Row>
+            </li>
+          );
+        })}
+      </ul>
+      <Axis domain={domain} ticks={ticks} title={axisTitle} format={format} />
+    </div>
+  );
+}

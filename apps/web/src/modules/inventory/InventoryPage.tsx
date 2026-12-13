@@ -1,6 +1,7 @@
-// Inventory explorer: dense, spreadsheet-like table with shared filters, units, evidence links and row drill-down (features.md §7.2).
+// Inventory: the supply-chain network and the exchange table, with shared filters, units, evidence links and drill-down
+// (features.md §7.2; ADR-0013). Imports and manual entry open as dialogs.
 import { useState } from "react";
-import { Button, DataTable, ErrorState, FilterBar, PageHeader, Panel, ProvenanceBadge, StatusLabel } from "../../components";
+import { Button, DataTable, Dialog, ErrorState, FilterBar, Icon, PageHeader, Panel, ProvenanceBadge, StatusLabel, Tabs } from "../../components";
 import type { Column } from "../../components";
 import { useWorkbench } from "../../app/workbench";
 import { setQuery } from "../../app/router";
@@ -9,7 +10,8 @@ import { useQuery } from "../../services/query";
 import { fmtNum, fmtPct, fmtSig, humanise, stageLabel } from "../../lib/format";
 import type { InventoryRow } from "../../services/types";
 import { PROV_OPTIONS, SCOPE_OPTIONS, SourceList, STAGE_OPTIONS, STATUS_OPTIONS } from "../common/domain";
-import { ImportPanel, ManualEntryPanel } from "./ImportPanels";
+import { ImportDialog, ManualEntryPanel } from "./ImportPanels";
+import { SupplyChainWeb } from "../network/SupplyChainWeb";
 import s from "./inventory.module.css";
 
 const STAGE_SHORT: Record<string, string> = {
@@ -61,18 +63,18 @@ export function InventoryPage() {
   ];
 
   const togglePanel = (p: string) => setQuery({ panel: panel === p ? null : p });
+  const view = wb.route.query.view === "table" || wb.route.query.view === "network" ? wb.route.query.view : "network";
+  const match = inv.data?.filtered ? new Set(inv.data.rows.map((r) => r.exchange_id)) : null;
 
   return (
     <>
       <PageHeader title="Inventory"
-        description={inv.data ? <>{inv.data.total_rows} exchanges shown for {inv.data.functional_unit.description}. Quantities are per functional unit; original source values and units are kept beside converted ones.</> : "Bill of materials, process energy and freight as structured exchanges."}
+        description={inv.data ? <>{inv.data.total_rows} exchanges for {inv.data.functional_unit.description}. Quantities are per functional unit; original source values and units are kept beside converted ones.</> : "Bill of materials, process energy and freight as structured exchanges."}
         actions={<>
-          <Button variant={panel === "add" ? "primary" : "secondary"} onClick={() => togglePanel("add")} ariaExpanded={panel === "add"} testId="toggle-add">Add exchange</Button>
-          <Button variant={panel === "import" ? "primary" : "secondary"} onClick={() => togglePanel("import")} ariaExpanded={panel === "import"} testId="toggle-import">Import file</Button>
+          <Button variant="secondary" onClick={() => togglePanel("add")} ariaExpanded={panel === "add"} testId="toggle-add"><Icon name="plus" size={15} />Add exchange</Button>
+          <Button variant="secondary" onClick={() => togglePanel("import")} ariaExpanded={panel === "import"} testId="toggle-import"><Icon name="upload" size={15} />Import file</Button>
         </>} />
       <div className={s.stack}>
-        {panel === "import" && <ImportPanel onDone={() => undefined} />}
-        {panel === "add" && <ManualEntryPanel onDone={() => setQuery({ panel: null })} />}
         <FilterBar
           search={{ value: f.q, placeholder: "Flow, ID, material or source", label: "Search exchanges" }}
           filters={[
@@ -83,6 +85,16 @@ export function InventoryPage() {
           ]}
           onChange={(k, v) => wb.setFilters({ [k]: v })} onClear={wb.clearFilters}
           note={<span>Shared with Results and Provenance</span>} />
+        <div className={s.viewBar}>
+          <Tabs label="Inventory view" idPrefix="inv" active={view} onChange={(v) => setQuery({ view: v === "network" ? null : v })}
+            tabs={[{ key: "network", label: "Supply-chain network" }, { key: "table", label: "Exchange table", count: inv.data?.total_rows }]} />
+          {match && <span className={s.filterNote}>{match.size} exchange{match.size === 1 ? "" : "s"} match the filters{view === "network" ? "; the others are dimmed" : ""}.</span>}
+        </div>
+        {view === "network" ? (
+          <Panel testId="inventory-network">
+            <SupplyChainWeb match={match} testId="inventory-supply-chain" />
+          </Panel>
+        ) : (
         <Panel flush testId="inventory-panel"
           title="Exchanges"
           subtitle={inv.data ? (inv.data.filtered ? `Filtered: ${inv.data.total_rows} rows, subtotal ${fmtNum(inv.data.filtered_total, 2)} of ${fmtNum(inv.data.core_total, 2)} kg CO₂e (${fmtPct(inv.data.filtered_share)})` : `Core total ${fmtNum(inv.data.core_total, 2)} kg CO₂e per FU`) : undefined}
@@ -103,7 +115,13 @@ export function InventoryPage() {
               empty={<span>No exchange matches the filters. <button type="button" className="hv-link" onClick={wb.clearFilters}>Clear filters</button></span>} />
           )}
         </Panel>
+        )}
       </div>
+      {panel === "import" && <ImportDialog onClose={() => setQuery({ panel: null })} />}
+      <Dialog open={panel === "add"} onClose={() => setQuery({ panel: null })} title="Add an exchange" testId="manual-entry-dialog"
+        description="Validated by the same rules as file imports; saving creates a new study version.">
+        {panel === "add" && <ManualEntryPanel onDone={() => setQuery({ panel: null })} />}
+      </Dialog>
     </>
   );
 }

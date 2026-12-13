@@ -1,4 +1,4 @@
-// DetailDrawer, ConfirmDialog and Toasts.
+// DetailDrawer, Dialog, ConfirmDialog and Toasts.
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Button } from "./controls";
@@ -92,6 +92,58 @@ export function ConfirmDialog({ open, title, children, confirmLabel, tone = "def
             <Button variant="secondary" onClick={onCancel}>Cancel</Button>
             <Button variant={tone === "danger" ? "danger" : "primary"} onClick={onConfirm} pending={pending} testId="confirm-action">{confirmLabel}</Button>
           </div>
+        </div>
+      )}
+    </dialog>
+  );
+}
+
+export interface DialogProps {
+  open: boolean;
+  title: ReactNode;
+  description?: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  /** Content shown under the title row, for example a stepper. */
+  header?: ReactNode;
+  size?: "md" | "lg";
+  testId?: string;
+}
+
+/** Large modal for focused tasks (study creation, imports). Built on <dialog>: the browser traps focus; Esc closes. */
+export function Dialog({ open, title, description, onClose, children, footer, header, size = "lg", testId }: DialogProps) {
+  const ref = useRef<HTMLDialogElement | null>(null);
+  const inner = useRef<HTMLDivElement | null>(null);
+  const titleId = useRef(`dlg-${Math.random().toString(36).slice(2, 9)}`).current;
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) {
+      d.showModal();
+      // Start at the top of the dialog (APG pattern for long dialogs) rather than ringing the close button;
+      // an element marked data-autofocus takes the focus instead when present.
+      (d.querySelector<HTMLElement>("[data-autofocus]") ?? inner.current)?.focus({ preventScroll: true });
+    }
+    if (!open && d.open) d.close();
+  }, [open]);
+  return (
+    <dialog ref={ref} className={`${s.sheetDialog} ${size === "md" ? s.sheetMd : ""}`} onCancel={(e: Event) => { e.preventDefault(); onClose(); }}
+      aria-labelledby={titleId} data-testid={testId}>
+      {open && (
+        <div className={s.sheetInner} ref={inner} tabIndex={-1}>
+          <div className={s.sheetHead}>
+            <div className={s.sheetTitleRow}>
+              <div>
+                <h2 id={titleId} className={s.sheetTitle}>{title}</h2>
+                {description && <p className={s.sheetDesc}>{description}</p>}
+              </div>
+              <button type="button" className={s.close} onClick={onClose} aria-label="Close">×</button>
+            </div>
+            {header && <div className={s.sheetHeader}>{header}</div>}
+          </div>
+          <div className={s.sheetBody}>{children}</div>
+          {footer && <div className={s.sheetFoot}>{footer}</div>}
         </div>
       )}
     </dialog>

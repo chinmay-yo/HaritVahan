@@ -34,8 +34,17 @@ def test_overview_puts_result_context_uncertainty_and_provenance_first(page):
 
 def test_journey_a_create_study_add_exchange_and_reproduce(page):
     go(page, "#/studies")
+    # The wizard: what to assess, name and context, starting data, scenarios, review.
     page.get_by_test_id("toggle-new-study").click()
+    wizard = page.get_by_test_id("wizard")
+    expect(wizard).to_be_visible()
+    page.get_by_test_id("base-PS-LFP-E2W3W-PACK").click()
+    page.get_by_test_id("wizard-next").click()
     page.get_by_test_id("new-title").fill("E2E pack study")
+    for _ in range(3):
+        page.get_by_test_id("wizard-next").click()
+    expect(wizard).to_contain_text("E2E pack study")
+    expect(wizard).to_contain_text("Curated inventory")
     page.get_by_test_id("create-study").click()
     expect(page).to_have_url(re.compile(r"#/overview\?study=ST-"))
     expect(page.locator("h1")).to_contain_text("LFP battery pack")
@@ -62,10 +71,15 @@ def test_journey_a_create_study_add_exchange_and_reproduce(page):
     page.get_by_test_id("me-submit").click()
     expect(page.get_by_test_id("toasts")).to_contain_text("Added E2E01")
     expect(page.get_by_test_id("context-bar")).to_contain_text("v2")
+    page.get_by_role("tab", name=re.compile("Exchange table")).click()
     expect(page.get_by_test_id("inventory-table")).to_contain_text("E2E01")
+    # The new exchange is a node of the supply-chain network too.
+    page.get_by_role("tab", name=re.compile("Supply-chain network")).click()
+    expect(page.locator("[data-testid=inventory-supply-chain-svg] [data-node=E2E01]")).to_have_count(1)
 
     # The total changed and the run is saved as an immutable snapshot with an input hash.
     page.click("[data-nav=studies]")
+    page.get_by_role("tab", name=re.compile("Versions and runs")).click()
     expect(page.get_by_test_id("versions")).to_contain_text("v2")
     expect(page.get_by_test_id("saved-runs")).to_contain_text("Deterministic")
 
@@ -107,7 +121,7 @@ def test_pack_versus_powertrain_comparison_is_blocked_with_a_reason(page):
 
 
 def test_journey_c_exchange_drilldown_shows_evidence_and_source(page):
-    go(page, "#/inventory?study=ST-LFP-CASE")
+    go(page, "#/inventory?study=ST-LFP-CASE&view=table")
     page.locator("[data-row=X01]").click()
     drawer = page.get_by_test_id("exchange-drawer")
     expect(drawer).to_contain_text("Graphite anode active material")
@@ -191,12 +205,66 @@ def test_command_palette_finds_sources_and_exchanges(page):
     expect(page).to_have_url(re.compile("#/inventory"))
 
 
+def test_supply_chain_network_flows_explains_and_drills_down(page):
+    go(page, "#/overview?study=ST-LFP-CASE")
+    net = page.get_by_test_id("overview-supply-chain")
+    svg = page.get_by_test_id("overview-supply-chain-svg")
+    expect(svg.locator("[data-node=GATE]")).to_have_attribute("aria-label", re.compile(r"Factory gate: 90\.1"))
+    expect(svg.locator('[data-node="HUB:cell"]')).to_have_attribute("aria-label", re.compile("China"))
+    # Particles flow until paused (WCAG 2.2.2); the pause is a toggle button.
+    assert svg.locator("animateMotion").count() > 0
+    page.get_by_test_id("flow-toggle").click()
+    expect(page.get_by_test_id("flow-toggle")).to_have_attribute("aria-pressed", "true")
+    expect(svg.locator("animateMotion")).to_have_count(0)
+    # A node opens the same evidence drawer as the table row.
+    svg.locator("[data-node=X01]").click()
+    expect(page.get_by_test_id("exchange-drawer")).to_contain_text("Graphite anode active material")
+    page.keyboard.press("Escape")
+    # Keyboard: nodes are focusable buttons; Enter on the gate opens the calculation.
+    svg.locator("[data-node=GATE]").focus()
+    page.keyboard.press("Enter")
+    expect(page.get_by_test_id("result-drawer")).to_be_visible()
+    page.keyboard.press("Escape")
+    # The table view lists every step with what it carries onward.
+    net.get_by_role("button", name="Table").click()
+    expect(net).to_contain_text("Carried onward")
+    expect(net).to_contain_text("Sea freight")
+    # Domestic cells move the cell plant to Tamil Nadu and drop the sea leg for cells.
+    go(page, "#/inventory?study=ST-LFP-CASE&scenario=SC-DOMESTIC-CELLS")
+    inv = page.get_by_test_id("inventory-supply-chain-svg")
+    expect(inv.locator('[data-node="HUB:cell"]')).to_have_attribute("aria-label", re.compile("Tamil Nadu"))
+    expect(inv.locator("[data-node=X21]")).to_have_count(0)
+    # Shared filters dim the exchanges that do not match.
+    page.get_by_test_id("filter-stage").select_option("INBOUND_LOGISTICS")
+    expect(page.get_by_test_id("inventory-network")).to_be_visible()
+    expect(page.get_by_text(re.compile(r"exchanges? match the filters; the others are dimmed"))).to_be_visible()
+
+
+def test_wizard_checks_a_file_before_anything_is_created(page, tmp_path):
+    bad = tmp_path / "bad.csv"
+    bad.write_text("exchange_id,process_id\nBAD1,P\n")
+    go(page, "#/studies?new=1")
+    page.get_by_test_id("wizard-next").click()
+    page.get_by_test_id("wizard-next").click()
+    page.get_by_test_id("data-mode-replace").click()
+    page.get_by_test_id("wizard-file").set_input_files(str(bad))
+    expect(page.get_by_test_id("wizard-validation")).to_contain_text("MISSING_COLUMNS")
+    expect(page.get_by_test_id("wizard-next")).to_be_disabled()
+    # Back to the curated inventory: the step is valid again and nothing was stored.
+    page.get_by_test_id("data-mode-curated").click()
+    expect(page.get_by_test_id("wizard-next")).to_be_enabled()
+    page.keyboard.press("Escape")
+    expect(page.get_by_test_id("wizard")).to_have_count(0)
+
+
 def test_failed_import_never_replaces_the_inventory(page, tmp_path):
     bad = tmp_path / "bad.csv"
     bad.write_text("exchange_id,process_id\nBAD1,P\n")
     go(page, "#/inventory?study=ST-NMC811-VARIANT&panel=import")
     before = page.get_by_test_id("context-bar").inner_text()
     page.get_by_test_id("import-file").set_input_files(str(bad))
+    # The file is checked as soon as it is chosen; uploading still stores and logs the failure.
+    expect(page.get_by_test_id("import-check")).to_contain_text("MISSING_COLUMNS")
     page.get_by_test_id("import-upload").click()
     report = page.get_by_test_id("import-report")
     expect(report).to_contain_text("Failed")

@@ -30,8 +30,9 @@ def contrast(a: str, b: str) -> float:
 
 TEXT = [("ink", "paper"), ("ink", "sheet"), ("ink-2", "sheet"), ("muted", "sheet"), ("muted", "sheet-sunk"), ("muted", "paper"),
         ("on-ink", "ink"), ("rail-ink", "rail-bg"), ("st-pass", "st-pass-tint"), ("st-warn", "st-warn-tint"), ("st-fail", "st-fail-tint"),
-        ("st-info", "st-info-tint"), ("st-warn", "sheet")]
-MARKS = [("dye-ip", "sheet"), ("dye-ia", "sheet"), ("dye-gp", "sheet"), ("dye-syn", "sheet"), ("dye-ia", "dye-ia-tint"), ("chart-bar", "sheet")]
+        ("st-info", "st-info-tint"), ("st-warn", "sheet"),
+        ("on-harit", "harit"), ("harit", "sheet"), ("harit", "harit-tint"), ("harit", "paper"), ("ink", "harit-tint")]
+MARKS = [("dye-ip", "sheet"), ("dye-ia", "sheet"), ("dye-gp", "sheet"), ("dye-syn", "sheet"), ("dye-ia", "dye-ia-tint"), ("chart-bar", "sheet"), ("flow-link", "sheet")]
 
 
 @pytest.mark.parametrize("theme", sorted(THEMES))

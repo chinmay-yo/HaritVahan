@@ -31,3 +31,8 @@
 .annList { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-2); }
 .ann { padding: var(--s-2) var(--s-3); border-left: 3px solid var(--rule-strong); background: var(--sheet-sunk); font-size: var(--fs-13); display: grid; gap: 4px; }
 .annMeta { display: flex; gap: var(--s-2); align-items: center; font-size: var(--fs-11); color: var(--muted); flex-wrap: wrap; }
+.dialogForm { display: grid; gap: var(--s-3); }
+.history { border-top: 1px solid var(--rule); padding-top: var(--s-3); }
+.history summary { cursor: pointer; font-size: var(--fs-13); font-weight: 500; color: var(--ink-2); margin-bottom: var(--s-2); }
+.viewBar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-3); }
+.filterNote { font-size: var(--fs-13); color: var(--ink-2); }
