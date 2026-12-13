@@ -85,8 +85,8 @@ function stat(slide, x, y, w, big, label, color = C.text1, bigSize = 40, labelH 
   text(slide, big, { x, y, w, h: 0.7, fontSize: bigSize, bold: true, color, fontFace: THEME.headFontFace, valign: "bottom" });
   text(slide, label, { x, y: y + 0.78, w, h: labelH, color: C.text2 });
 }
-function shot(slide, file, x, y, w, alt) {
-  const h = w / 1.6;
+function shot(slide, file, x, y, w, alt, ratio = 1.6) {
+  const h = w / ratio;
   slide.addShape(pres.shapes.RECTANGLE, { x: x - 0.02, y: y - 0.02, w: w + 0.04, h: h + 0.04, fill: { color: HEX.rule }, line: { type: "none" }, objectName: nm("frame") });
   slide.addImage({ path: SHOT(file), x, y, w, h, altText: alt, objectName: nm("screenshot") });
   return h;
@@ -149,7 +149,7 @@ const pillars = [
   ["Evidence register", "30 source records. Every model value is read from the register by key, with a page or table locator. Licences are recorded; restricted sources are cited, never redistributed."],
   ["India-adjusted engine", "GWP100 (IPCC AR6) as Σ A × EF. CEA electricity corrected to delivered power; cell-origin, chemistry, freight and recycled-content scenarios; end of life kept separate."],
   ["Uncertainty and validation", "Pedigree-based spreads, a 10,000-run Monte Carlo with a fixed seed, rank-correlation drivers, 17 automated checks and a benchmark reproduced component by component."],
-  ["Analyst workbench", "Eight sections, a persistent study context, shared filters, a table behind every chart, drill-down to the source, versions, and exports that reproduce the total."],
+  ["Analyst workbench", "Eight sections, a persistent study context, an animated supply-chain network, a guided study wizard, a table behind every chart, drill-down to the source and exports that reproduce the total."],
 ];
 pillars.forEach(([h, b], i) => {
   const x = X0 + i * 3.08;
@@ -157,7 +157,7 @@ pillars.forEach(([h, b], i) => {
   text(s, h, { x: x + 0.2, y: TOP + 0.2, w: 2.5, h: 0.65, fontSize: 18, bold: true, fontFace: THEME.headFontFace });
   text(s, b, { x: x + 0.2, y: TOP + 0.92, w: 2.5, h: 2.05, color: C.text2 });
 });
-[["26", "exchanges in the LFP case study"], ["18", "emission factors, each sourced"], ["11", "scenario templates per study"], ["137", "automated tests: domain, API, browser"]].forEach(([n, l], i) => {
+[["26", "exchanges in the LFP case study"], ["18", "emission factors, each sourced"], ["11", "scenario templates per study"], ["180", "automated tests: domain, API, browser"]].forEach(([n, l], i) => {
   stat(s, X0 + i * 3.08, 4.95, 2.89, n, l, C.accent1, 36, 0.55);
 });
 s.addNotes("Four pieces that only make sense together. The register makes every number traceable; the engine adapts it to India; uncertainty and validation tell you how much to trust it; and the workbench lets a reviewer challenge any number in a few clicks. Three product systems ship: the LFP case study, an NMC811 variant and a synthetic powertrain that exercises the schema.");
@@ -180,8 +180,8 @@ s.addChart(pres.charts.BAR, [
   dataLabelColor: HEX.white, dataLabelFontSize: NOTE, dataLabelFontFace: "+mn-lt", dataLabelFontBold: true, plotArea: { fill: { color: HEX.ink } }, chartArea: { fill: { color: HEX.ink } } });
 text(s, `Provenance share (%), weighted by contribution: ${(prov.INDIAN_ADAPTED * 100).toFixed(1)}% Indian Adapted, ${(prov.GLOBAL_PROXY * 100).toFixed(1)}% Global Proxy, no Indian Primary input yet. A blended framework, stated on every screen and export.`,
   { x: X0, y: 5.9, w: 6.2, h: 0.85, fontSize: SMALL, color: C.background2 });
-shot(s, "01-overview.png", 7.13, TOP, 5.6, "Workbench overview showing the 90.1 kg CO2e per kWh result, uncertainty band, provenance strip, boundary and validation");
-text(s, "Overview: the result first, then boundary and scenario, uncertainty, provenance mix, largest contributions and validation status.", { x: 7.13, y: 5.25, w: 5.6, h: 0.6, fontSize: SMALL, color: C.background2 });
+shot(s, "01-overview.png", 7.13, TOP, 5.6, "Workbench overview showing the 90.1 kg CO2e per kWh result, the Monte Carlo distribution, the provenance strip and the start of the supply-chain network");
+text(s, "Overview: the result first, then the Monte Carlo distribution, the provenance mix, the supply-chain network, the largest contributions and validation.", { x: 7.13, y: 5.25, w: 5.6, h: 0.6, fontSize: SMALL, color: C.background2 });
 s.addNotes("This is the number we defend: 90.1 kilograms of CO2-equivalent per kilowatt-hour of pack. The Monte Carlo interval is 85 to 99. And we say plainly that 99.8 percent of it rests on global proxies today. That honesty is the point: the workbench shows where Indian data would change the answer.");
 
 // ===================================================================== 5. Scope and boundary
@@ -369,22 +369,19 @@ text(s, [
 ], { x: 4.95, y: 4.5, w: 7.78, h: 2.3, paraSpaceAfter: 8 });
 s.addNotes("Validation is where we refuse to cheat. We reproduce the EES 2025 cell with its own grid and graphite blend: the material components land within about one percent, and the whole gap sits in cell production energy. Our LFP result is above the literature corridors for the same reason, and the system reports that rather than nudging inputs.");
 
-// ===================================================================== 12. Workbench tour
+// ===================================================================== 12. Workbench: supply-chain network and study wizard
 s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "Evidence" });
-s.addText("Eight sections, one study context, and a table\nand a drill-down behind every chart", { placeholder: "title" });
-const tour = [
-  ["06-scenario-builder.png", "Scenarios", "Grouped controls; every change is listed before saving, and saving creates a new version."],
-  ["08-results-compare.png", "Compare", "Two scenarios side by side, with the change split by stage and by assumption."],
-  ["04-pedigree-matrix.png", "Pedigree", "Five data-quality scores per exchange as a heatmap, next to the proxy replacement plan."],
-  ["15-night-overview.png", "Night theme", "For projectors. Provenance is always colour, texture and code, never colour alone."],
-];
-tour.forEach(([f, h, cap], i) => {
-  const x = X0 + (i % 2) * 6.13, y = TOP + Math.floor(i / 2) * 2.7;
-  shot(s, f, x, y, 3.6, `${h}: ${cap}`);
-  text(s, h, { x: x + 3.8, y: y + 0.05, w: 2.2, h: 0.35, bold: true, fontSize: 16, fontFace: THEME.headFontFace });
-  text(s, cap, { x: x + 3.8, y: y + 0.45, w: 2.2, h: 1.6, fontSize: SMALL, color: C.text2 });
-});
-s.addNotes("A quick tour. The context bar keeps study, scenario, functional unit, boundary, grid factor, method and version visible everywhere, and the URL carries the page, study, scenario and filters, so any view can be shared. Every chart can switch to its table. The night theme is for presentation screens.");
+s.addText("The supply chain as a connected web, and a\nfive-step way to start a study", { placeholder: "title" });
+const netW = 6.0;
+const netH = shot(s, "17-supply-chain-network.png", X0, TOP, netW, "Supply-chain network for the baseline: cell inputs and China grid power feed the cell plant, a sea and a road leg carry the cells to the pack plant, and links widen toward the factory gate at 90.1 kg CO2e", 2568 / 1984);
+text(s, `Every exchange adds its own CO₂e and each link is as wide as the CO₂e it carries, so the factory gate equals the ${fmt1(base)} total. Excluded and unresolved inputs are dashed ghosts, never zero. Particles flow toward the gate; the flow pauses on request.`,
+  { x: X0, y: TOP + netH + 0.08, w: netW, h: 0.62, fontSize: NOTE, color: C.text2 });
+const wizX = 6.95, wizW = 12.73 - 6.95;
+const wizH = shot(s, "19-new-study-wizard.png", wizX, TOP, wizW, "New-study wizard on the starting-data step: a supplier CSV is checked before anything is created and shows Ready to import, 1 of 1 row valid");
+text(s, "A new study in five steps", { x: wizX, y: TOP + wizH + 0.15, w: wizW, h: 0.38, fontSize: 16, bold: true, fontFace: THEME.headFontFace });
+text(s, "What to assess, name and context, starting data, scenarios, review. A CSV or JSON file is checked the moment it is chosen and nothing is stored until the last step; the import dialog runs the same check and lists the first problems.",
+  { x: wizX, y: TOP + wizH + 0.58, w: wizW, h: 1.0, fontSize: SMALL, color: C.text2 });
+s.addNotes(`The workbench draws the supply chain as a connected network. Every exchange is a node that adds its own contribution, and links widen as CO2e builds up toward the factory gate, which equals the ${fmt1(base)} total. Hovering a node lights its whole path; clicking opens the evidence drawer; there is a table view and a pause button, and the animation stops for anyone who prefers reduced motion. Switch to domestic cells and the cell plant moves to Tamil Nadu and the sea leg disappears. Starting a study is now a five-step dialog, and any data file is checked before anything is stored.`);
 
 // ===================================================================== 13. Drill-down and export
 s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "Evidence" });
@@ -416,8 +413,8 @@ pres.addSection({ title: "Engineering" });
 s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "Engineering" });
 s.addText("A modular monolith: the science does\nnot know a web app exists", { placeholder: "title" });
 const layers = [
-  ["Workbench (apps/web)", "React 19 and TypeScript built with esbuild; a shared design system of domain-neutral components and SVG charts; eight feature modules; a typed API client; the URL holds all view state.", HEX.ip],
-  ["API (services/api)", "Starlette and Pydantic; 43 documented endpoints (OpenAPI 3.1); SQLite with copy-on-write versions and triggers that forbid editing saved versions, runs or uploads.", HEX.ia],
+  ["Workbench (apps/web)", "React 19 and TypeScript built with esbuild; a shared design system of domain-neutral components and SVG charts; eight feature modules and a supply-chain network; a typed API client; the URL holds all view state.", HEX.ip],
+  ["API (services/api)", "Starlette and Pydantic; 45 documented endpoints (OpenAPI 3.1); SQLite with copy-on-write versions and triggers that forbid editing saved versions, runs or uploads.", HEX.ia],
   ["Domain (lca_core)", "Strict models; units; provenance and pedigree; electricity model and scenario resolver; Σ A × EF engine behind an adapter; Monte Carlo; validation; importer; reports.", HEX.harit],
 ];
 layers.forEach(([h, b, col], i) => {
@@ -431,11 +428,11 @@ text(s, "Dependencies point inward: UI, typed client, API, domain. The engine im
 card(s, 9.0, TOP, 3.73, 4.61, HEX.white, HEX.rule);
 text(s, "Contracts and records", { x: 9.2, y: 1.75, w: 3.35, h: 0.4, fontSize: 16, bold: true, fontFace: THEME.headFontFace });
 text(s, [
-  { text: "16 JSON Schemas checked against live API responses", options: { bullet: true, breakLine: true } },
+  { text: "18 JSON Schemas checked against live API responses", options: { bullet: true, breakLine: true } },
   { text: "OpenAPI 3.1 at /api/v1/openapi.json", options: { bullet: true, breakLine: true } },
   { text: "Runs keyed by input hash: same inputs, same snapshot", options: { bullet: true, breakLine: true } },
   { text: "Append-only audit log and version diff for every study", options: { bullet: true, breakLine: true } },
-  { text: "12 architecture decision records", options: { bullet: true, breakLine: true } },
+  { text: "13 architecture decision records", options: { bullet: true, breakLine: true } },
   { text: "Work orders that let another team or AI agent continue a module", options: { bullet: true, breakLine: true } },
   { text: "Generated data dictionary and source register", options: { bullet: true } },
 ], { x: 9.2, y: 2.25, w: 3.38, h: 3.85, color: C.text2, paraSpaceAfter: 9 });
@@ -443,8 +440,8 @@ s.addNotes("We built a modular monolith on purpose. The domain package is pure P
 
 // ===================================================================== 15. Quality
 s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "Engineering" });
-s.addText("137 automated tests guard the science,\nthe API and the user journeys", { placeholder: "title" });
-[["116", "Python tests: domain, API, contracts, regression, security, speed"], ["15", "browser journeys in Chrome: journeys A–E, accessibility, 3 screen sizes"], ["6", "front-end unit tests, plus strict TypeScript type-checking"]].forEach(([n, l], i) => {
+s.addText("180 automated tests guard the science,\nthe API and the user journeys", { placeholder: "title" });
+[["148", "Python tests: domain, API, contracts, regression, security, speed, network"], ["17", "browser tests in Chrome: journeys A–E, network, wizard, accessibility, 3 screen sizes"], ["15", "front-end unit tests, including network layout, plus strict type-checking"]].forEach(([n, l], i) => {
   const x = X0 + i * 4.1;
   card(s, x, TOP, 3.93, 1.8);
   text(s, n, { x: x + 0.25, y: TOP + 0.1, w: 2.0, h: 0.85, fontSize: 44, bold: true, fontFace: THEME.headFontFace, color: C.accent1, valign: "bottom" });
@@ -463,7 +460,7 @@ inv.forEach(([h, b], i) => {
   text(s, h, { x, y, w: 1.75, h: 0.7, bold: true });
   text(s, b, { x: x + 1.8, y, w: 4.2, h: 0.7, color: C.text2 });
 });
-text(s, "Accessibility: contrast tested in both themes (text at least 4.5:1, chart marks at least 3:1), a keyboard skip link, labelled controls and charts, and no colour-only status.", { x: X0, y: 6.15, w: CW, h: 0.6 });
+text(s, "Accessibility: contrast tested in both themes (text at least 4.5:1, chart marks and network links at least 3:1), a keyboard skip link, labelled controls and charts, no colour-only status, and an animation that pauses and respects reduced motion.", { x: X0, y: 6.15, w: CW, h: 0.6 });
 s.addNotes("Every mandatory scientific test in the brief is automated. The browser suite completes the five user journeys: create a study, adapt it for India, inspect provenance, run uncertainty, then validate and export, and it checks the reproduced total inside the exported package.");
 
 // ===================================================================== 16. Deployment
@@ -535,12 +532,12 @@ s.addNotes("The provenance view doubles as a data acquisition plan. The three la
 s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "Honesty and next steps" });
 s.addText("How the build maps to the Round 2 judging criteria", { placeholder: "title" });
 const crit = [["Criterion", "Weight", "Where it shows in the build"],
-  ["Technical robustness", "25%", "Σ A × EF engine with component-level contributions; 17 validation checks; a benchmark reproduced component by component; 137 tests; a reproducible export"],
+  ["Technical robustness", "25%", "Σ A × EF engine with component-level contributions; 17 validation checks; a benchmark reproduced component by component; 180 tests; a reproducible export"],
   ["Data quality and integration", "20%", "30-source register with locators and licences; provenance class and pedigree on every input; an importer that rejects rows without a source or class"],
-  ["Relevance and usability", "20%", "India-specific electricity correction, cell origin and BWMR end of life; an eight-section workbench with drill-down to sources and six export formats"],
+  ["Relevance and usability", "20%", "India-specific electricity correction, cell origin and BWMR end of life; an eight-section workbench with an animated supply-chain network, a guided study wizard, drill-down to sources and six export formats"],
   ["Innovation", "15%", "Contribution-weighted provenance shares at factor-component level; pedigree-driven Monte Carlo; data uncertainty kept apart from scenario spread"],
   ["Scalability", "10%", "New data is a register entry, not code; versioned contracts; a calculation adapter for Brightway; container and serverless deployment"],
-  ["Presentation", "10%", "This deck, methodology and implementation documents, 12 decision records, a generated data dictionary and source register, 16 screenshots"]];
+  ["Presentation", "10%", "This deck, methodology and implementation documents, 13 decision records, a generated data dictionary and source register, 21 screenshots"]];
 s.addTable(crit.map((r, i) => r.map((c, j) => ({ text: c, options: { bold: i === 0 || j === 0, align: j === 1 ? "center" : "left", color: i === 0 ? HEX.white : (j === 1 ? HEX.harit : HEX.ink), fill: { color: i === 0 ? HEX.ink2 : i % 2 ? HEX.white : HEX.paper } } }))), {
   x: X0, y: TOP, w: CW, colW: [2.9, 1.0, 8.23], fontSize: BODY, fontFace: THEME.bodyFontFace, border: { type: "solid", pt: 0.5, color: HEX.rule }, rowH: [0.42, 0.62, 0.62, 0.62, 0.62, 0.62, 0.62], valign: "middle", margin: [0.03, 0.1, 0.03, 0.1], objectName: "criteria-table" });
 text(s, "Changes from the Round 1 plan, each recorded as a decision: a React workbench instead of Streamlit or Dash (ADR-0006), and an in-house engine behind an adapter instead of openLCA or Brightway, because no licensed database was used (ADR-0004, ADR-0005).",

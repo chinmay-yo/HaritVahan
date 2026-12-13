@@ -7,9 +7,9 @@ HaritVahan is a modular monolith: one Python service that owns the LCA domain an
 │ app/          shell, router (hash URL = single source of truth), workbench context, Ctrl+K lookup   │
 │ components/   domain-neutral primitives: AppShell, PageHeader, Panel, KpiTile, DataTable, FilterBar,│
 │               SourceBadge, ProvenanceBadge, StatusLabel, ChartFrame, EmptyState, ErrorState,        │
-│               DetailDrawer, ConfirmDialog + SVG/CSS chart primitives                                 │
-│ modules/      overview · study · inventory · provenance · scenarios · results · validation ·        │
-│               methodology · common (domain vocabulary shared by modules)                            │
+│               DetailDrawer, ConfirmDialog, Dialog, Stepper, Dropzone, Icon + SVG/CSS charts          │
+│ modules/      overview · study (list, wizard) · inventory · network (supply-chain layout and SVG) · │
+│               provenance · scenarios · results · validation · methodology · common                  │
 │ services/     typed API client (api.ts), payload types (types.ts), request cache (query.ts)          │
 │ styles/       tokens.css (the only token layer: Paper and Night themes), base.css                    │
 └───────────────────────────────────────────── HTTP /api/v1 ───────────────────────────────────────────┘
@@ -30,7 +30,7 @@ HaritVahan is a modular monolith: one Python service that owns the LCA domain an
 │ validation/    checks, benchmarks and corridors, comparability rules                                    │
 │ inventory/     CSV/JSON importer with schema-drift, unit, source and provenance checks                  │
 │ study/         payload validation, copy-on-write patch operations, content hashing                      │
-│ reporting/     result package, CSV/XLSX/HTML/PDF/ZIP exports, template narrative                         │
+│ reporting/     result package, CSV/XLSX/HTML/PDF/ZIP exports, template narrative, supply-chain network   │
 │ reference.py   loads data/reference (every value from data/reference/sources.json)                      │
 └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -43,7 +43,8 @@ HaritVahan is a modular monolith: one Python service that owns the LCA domain an
 4. **Calculation**: the resolver applies scenario settings and parameter overrides, builds the electricity factors and marks exchanges included, excluded, unresolved or inactive; the engine returns characterised contributions; the API stores the run keyed by input hash, so the same inputs return the same snapshot.
 5. **Monte Carlo** runs as a background job (thread pool, synchronous in serverless) with progress, stored as an immutable run.
 6. **Validation** runs the checks on the resolved inventory; exports serialise the stored snapshot (JSON, CSV bundle, XLSX, HTML, PDF, ZIP with `reproduce.py`).
-7. **Ingestion** stores the raw upload immutably, parses it into canonical exchanges, and promotes a new version only when every row passes. Failed and partial imports are recorded and never replace the last good inventory.
+7. **Ingestion** stores the raw upload immutably, parses it into canonical exchanges, and promotes a new version only when every row passes. Failed and partial imports are recorded and never replace the last good inventory. Before that, `POST /api/v1/ingest/validate` runs the same parser on a file and returns the report and a row preview without storing anything; the wizard and the import dialog use it the moment a file is chosen.
+8. **Supply-chain network**: `GET /api/v1/studies/{id}/supply-chain` resolves and calculates the scenario as usual, then `lca_core/reporting/network.py` arranges the included exchanges as an in-tree rooted at the factory gate (hubs for the cell plant, pack plant and assembly; freight legs in shipping order; ghosts for excluded and unresolved exchanges). Each link carries the CO₂e accumulated below it, so the gate reconciles to the core total. It computes no new result.
 
 ## Contracts
 
@@ -56,6 +57,8 @@ HaritVahan is a modular monolith: one Python service that owns the LCA domain an
 - The hash URL holds the page, study, scenario, shared filters (`stage`, `prov`, `status`, `scope`, `q`) and the open drill-down (`drill=exchange:X13`), so every view is linkable and the back button works.
 - `WorkbenchProvider` derives the study context from the URL and shares queries (deterministic run, Monte Carlo run, validation) across panels; a small keyed cache (`services/query.ts`) deduplicates requests and supports invalidation after edits.
 - Charts are hand-built SVG/CSS primitives that receive computed values; they never calculate LCA results. Every result chart has a table view and a drill-down.
+- The supply-chain network is split into a pure layout (`modules/network/layout.ts`: columns by distance to the gate, tidy-tree order, grouping of small inputs, responsive widths, hover-card placement), canvas-based label fitting (`measure.ts`) and an SVG renderer (`SupplyChainWeb.tsx`) with SMIL particles that pause on request and never run under `prefers-reduced-motion` (ADR-0013).
+- Dialogs (new-study wizard `new=1`, import `panel=import`, manual entry `panel=add`) are native `<dialog>` elements opened from the URL, so they are linkable and the back button closes them.
 - No inline scripts, no CDNs: the API's CSP is `script-src 'self'`; fonts (Fira Sans, Bitter, a Noto Devanagari subset, all OFL) are bundled.
 
 ## Deployment
@@ -72,11 +75,11 @@ Environment variables: `HV_DB_PATH`, `HV_WEB_DIST`, `HV_DATA_DIR`, `HV_READ_ONLY
 
 | Layer | Location | What it proves |
 |---|---|---|
-| Unit | `tests/unit/` | units, models, provenance and pedigree rules, engine, Monte Carlo, validation, importer and versioning, design-token contrast |
+| Unit | `tests/unit/` | units, models, provenance and pedigree rules, engine, Monte Carlo, validation, importer and versioning, supply-chain network, design-token contrast |
 | Contract | `tests/contract/` | live API responses validate against the JSON Schemas |
 | Integration | `tests/integration/` | journeys A–E through the API, ingestion failure safety, immutability, annotations, security modes, exports reconcile |
 | Regression | `tests/regression/` | golden totals and Monte Carlo statistics for every product system × template; reference data rebuilds without drift |
 | Security / licence | `tests/security/` | no committed credentials, upload limits, metadata-only export of restricted sources, pending user sources, headers |
 | Performance | `tests/performance/` | 1,000-exchange calculation, 10,000-run Monte Carlo and repeated API reads within budgets |
-| Front-end unit | `apps/web/src/**/*.test.ts` | formatting, scales, provenance vocabulary, routing, CSV export |
-| End to end | `tests/e2e/` (`HV_E2E=1`) | Playwright + Chrome: journeys A–E, blocked comparisons, shared filters, drill-down, imports, accessibility basics, layouts at 1920/1280/390 px |
+| Front-end unit | `apps/web/src/**/*.test.ts` | formatting, scales, provenance vocabulary, routing, CSV export, network layout and label fitting |
+| End to end | `tests/e2e/` (`HV_E2E=1`) | Playwright + Chrome: journeys A–E (A through the wizard), blocked comparisons, shared filters, drill-down, supply-chain network, wizard file check, imports, accessibility basics, layouts at 1920/1280/390 px |

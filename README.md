@@ -7,7 +7,11 @@ HaritVahan computes a cradle-to-gate GWP100 result per kWh of battery pack (or p
 
 > This is a blended framework, not a wholly Indian-primary database. No result is presented as verified for a specific commercial vehicle.
 
-![Overview: headline result, uncertainty, provenance mix, boundary and validation](docs/screenshots/01-overview.png)
+![Overview: headline result, Monte Carlo distribution, provenance mix and the supply-chain network](docs/screenshots/01-overview.png)
+
+The supply chain is drawn as a connected, animated network: every exchange adds its own CO₂e, link width is what each link carries, and the factory gate reconciles to the total. Switching to domestic cells moves the cell plant to Tamil Nadu and drops the sea leg.
+
+![Supply-chain network for the domestic-cells scenario, with the path through the cell plant highlighted](docs/screenshots/18-supply-chain-domestic.png)
 
 ## Case study result (LFP e-2W/3W pack, assembled in India)
 
@@ -46,11 +50,11 @@ API documentation is served at `/api/docs`; the OpenAPI document at `/api/v1/ope
 
 | Section | What you can do |
 |---|---|
-| Overview | Headline GWP100 with functional unit, boundary and scenario; Monte Carlo interval; provenance mix in plain words; largest contributions; validation and source freshness |
-| Studies | Create, open, duplicate, archive; edit scope as a new version; compare versions; saved runs with input hashes; reviewer notes; audit history |
-| Inventory | Dense exchange table with shared filters, units, original source values and evidence drawer; CSV/JSON import and validated manual entry |
-| Provenance | Class definitions and contribution-weighted shares; proxy replacement plan; source register; pedigree matrix; factor library |
-| Scenarios | Grouped controls (electricity and CEA edition, cell origin, chemistry, freight, recycled content and EOL); every change listed before saving; copy-on-write versions; templates |
+| Overview | Headline GWP100 with functional unit, boundary and scenario; Monte Carlo distribution; provenance mix in plain words; compact supply-chain network; largest contributions; validation tiles and source freshness; scenario outlook against the baseline |
+| Studies | Five-step "New study" wizard (what to assess, name and context, starting data with a live file check, scenarios, review); open, duplicate, archive; details and scope as a new version; versions, runs and comparisons; notes and audit history |
+| Inventory | Animated supply-chain network (default tab) and a dense exchange table with shared filters, units, original source values and evidence drawer; import dialog with a check before anything is stored; validated manual entry |
+| Provenance | Class definitions and contribution-weighted shares with dyed share meters; proxy replacement plan; source register; pedigree matrix; factor library |
+| Scenarios | Grouped controls (electricity and CEA edition, cell origin, chemistry, freight, recycled content and EOL); every change listed before saving; copy-on-write versions; templates; before/after chart on save |
 | Results | Contributions by stage, exchange, material, flow category and gas; scenario and cross-study comparison with blocking rules; scenario spread; Monte Carlo; sensitivity; EOL extension |
 | Validation | 17 automated checks with details and affected inputs; benchmark reproduction; plausibility corridors |
 | Methodology & Export | Boundary diagram, cut-offs, assumptions, limitations, licences, template narrative with citations; PDF, HTML, Excel, CSV, JSON and a reproducible ZIP |
@@ -90,7 +94,7 @@ api/, vercel.json, netlify.toml, Dockerfile, docker-compose.yml, .github/workflo
 
 Pushing a tag `v*` runs `.github/workflows/release.yml`: it builds and smoke-tests the image, pushes `ghcr.io/<owner>/haritvahan:<version>`, and attaches a `docker save` archive (loadable by Docker and Podman), a source zip and checksums to the GitHub Release.
 
-To publish v1.0.0 from a clone of this repository: `git push origin main && git push origin v1.0.0`. The workflow needs no secrets beyond the built-in `GITHUB_TOKEN` (it requests `contents: write` and `packages: write`). An image archive built without a base image (for environments that cannot pull from Docker Hub) can also be attached to the Release by hand; it loads and runs the same way.
+To publish a version, either create it on GitHub (Releases → Draft a new release → new tag such as `v1.0.0` on `main` → Publish) or push a tag from a clone: `git tag -a v1.0.0 -m "HaritVahan 1.0.0" && git push origin v1.0.0`. The workflow needs no secrets beyond the built-in `GITHUB_TOKEN` (it requests `contents: write` and `packages: write`). An image archive built without a base image (for environments that cannot pull from Docker Hub) can also be attached to the Release by hand; it loads and runs the same way.
 
 ## Data and licences
 
