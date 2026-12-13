@@ -1,0 +1,618 @@
+{
+ "scenarios": [
+  {
+   "id": "SC-BASELINE",
+   "name": "Baseline \u2014 imported cells (China), CEA v22.0, all-India T&D",
+   "total": 90.11,
+   "unresolved": 1,
+   "mc": {
+    "p5": 85.34290007524375,
+    "median": 91.68646755181933,
+    "p95": 98.99103092467965,
+    "run_id": "RUN-E00428977D",
+    "runs": 10000,
+    "seed": 20261216
+   }
+  },
+  {
+   "id": "SC-DOMESTIC-CELLS",
+   "name": "Domestic cell manufacturing (India grid)",
+   "total": 101.67,
+   "unresolved": 1,
+   "mc": {
+    "p5": 96.05951392418196,
+    "median": 104.18095629374946,
+    "p95": 114.20062022683295,
+    "run_id": "RUN-2182C7C9A0",
+    "runs": 10000,
+    "seed": 20261216
+   }
+  },
+  {
+   "id": "SC-CEA-V21",
+   "name": "Temporal sensitivity \u2014 CEA v21.0 (FY 2024-25)",
+   "total": 103.4,
+   "unresolved": 1,
+   "mc": null
+  },
+  {
+   "id": "SC-CEA-V20",
+   "name": "Temporal sensitivity \u2014 CEA v20.0 (FY 2023-24)",
+   "total": 104.24,
+   "unresolved": 1,
+   "mc": null
+  },
+  {
+   "id": "SC-HV-PLANT",
+   "name": "HV-connected plant \u2014 transmission losses only",
+   "total": 96.79,
+   "unresolved": 1,
+   "mc": null
+  },
+  {
+   "id": "SC-GENERATION-ONLY",
+   "name": "Uncorrected CEA factor (generation-side CO2 only) \u2014 for comparison",
+   "total": 93.66,
+   "unresolved": 1,
+   "mc": null
+  },
+  {
+   "id": "SC-LOW-CARBON-SITE",
+   "name": "Domestic cells + low-carbon site supply (user assumption)",
+   "total": 75.85,
+   "unresolved": 1,
+   "mc": null
+  },
+  {
+   "id": "SC-RECYCLED-CONTENT-2031",
+   "name": "Recycled aluminium & steel at 20% (BWMR 2030-31 level, illustrative)",
+   "total": 87.55,
+   "unresolved": 1,
+   "mc": null
+  },
+  {
+   "id": "SC-NATURAL-GRAPHITE",
+   "name": "Natural graphite anode",
+   "total": 75.4,
+   "unresolved": 1,
+   "mc": null
+  },
+  {
+   "id": "SC-EOL-BWMR-90",
+   "name": "EOL extension \u2014 BWMR 2026-27 recovery (90%)",
+   "total": 90.11,
+   "unresolved": 1,
+   "mc": null
+  },
+  {
+   "id": "SC-RAIL-DOMESTIC",
+   "name": "Domestic legs by rail (no sourced factor \u2014 blocked)",
+   "total": 89.93,
+   "unresolved": 3,
+   "mc": null
+  }
+ ],
+ "baseline": {
+  "total": 90.11092002430902,
+  "cell": 82.82977109727537,
+  "stages": [
+   [
+    "RAW_MATERIAL_EXTRACTION",
+    0.0,
+    0.0,
+    "Represented inside aggregated cradle-to-gate material datasets (reported with material processing)."
+   ],
+   [
+    "MATERIAL_PROCESSING",
+    66.29,
+    0.7357,
+    null
+   ],
+   [
+    "CELL_COMPONENT_MANUFACTURE",
+    23.34,
+    0.259,
+    null
+   ],
+   [
+    "PACK_POWERTRAIN_ASSEMBLY",
+    0.0,
+    0.0,
+    "Unresolved exchange(s) excluded: X20."
+   ],
+   [
+    "INBOUND_LOGISTICS",
+    0.481,
+    0.0053,
+    null
+   ]
+  ],
+  "prov": [
+   [
+    "INDIAN_PRIMARY",
+    0.0,
+    0.0
+   ],
+   [
+    "INDIAN_ADAPTED",
+    0.002,
+    0.181
+   ],
+   [
+    "GLOBAL_PROXY",
+    0.998,
+    89.93
+   ]
+  ],
+  "top": [
+   [
+    "X13",
+    "Electricity, cell manufacturing \u2014 China grid (imported cells)",
+    21.8,
+    "GLOBAL_PROXY"
+   ],
+   [
+    "X01",
+    "Graphite anode active material (75/25 synthetic/natural)",
+    20.47,
+    "GLOBAL_PROXY"
+   ],
+   [
+    "X06",
+    "LFP cathode active material",
+    14.39,
+    "GLOBAL_PROXY"
+   ],
+   [
+    "X12",
+    "Cell housing (aluminium prismatic can)",
+    11.88,
+    "GLOBAL_PROXY"
+   ],
+   [
+    "X10",
+    "Electrolyte (LiPF6 in carbonate solvents)",
+    5.06,
+    "GLOBAL_PROXY"
+   ],
+   [
+    "X05",
+    "Copper current-collector foil",
+    3.57,
+    "GLOBAL_PROXY"
+   ],
+   [
+    "X16",
+    "Stainless-steel parts",
+    3.03,
+    "GLOBAL_PROXY"
+   ],
+   [
+    "X07",
+    "PVDF binder (cathode)",
+    2.41,
+    "GLOBAL_PROXY"
+   ]
+  ],
+  "flowcat": [
+   [
+    "MATERIAL",
+    66.29
+   ],
+   [
+    "ELECTRICITY",
+    21.8
+   ],
+   [
+    "COMPONENT",
+    1.54
+   ],
+   [
+    "TRANSPORT",
+    0.48
+   ]
+  ]
+ },
+ "domestic_prov": [
+  [
+   "INDIAN_PRIMARY",
+   0.0,
+   0.0
+  ],
+  [
+   "INDIAN_ADAPTED",
+   0.3061,
+   31.12
+  ],
+  [
+   "GLOBAL_PROXY",
+   0.6939,
+   70.555
+  ]
+ ],
+ "mc": {
+  "median": 91.68646755181933,
+  "p5": 85.34290007524375,
+  "p95": 98.99103092467965,
+  "cv": 0.04546062415372695,
+  "runs": 10000,
+  "seed": 20261216,
+  "hist": {
+   "bin_edges": [
+    74.61190717469333,
+    75.54199394684498,
+    76.47208071899665,
+    77.4021674911483,
+    78.33225426329997,
+    79.26234103545163,
+    80.1924278076033,
+    81.12251457975495,
+    82.05260135190662,
+    82.98268812405827,
+    83.91277489620992,
+    84.84286166836159,
+    85.77294844051326,
+    86.70303521266491,
+    87.63312198481657,
+    88.56320875696824,
+    89.49329552911989,
+    90.42338230127156,
+    91.35346907342321,
+    92.28355584557488,
+    93.21364261772653,
+    94.14372938987819,
+    95.07381616202986,
+    96.00390293418153,
+    96.93398970633318,
+    97.86407647848483,
+    98.7941632506365,
+    99.72425002278815,
+    100.65433679493982,
+    101.58442356709148,
+    102.51451033924315,
+    103.4445971113948,
+    104.37468388354645,
+    105.30477065569812,
+    106.23485742784979,
+    107.16494420000144,
+    108.0950309721531,
+    109.02511774430477,
+    109.95520451645642,
+    110.88529128860807,
+    111.81537806075974
+   ],
+   "counts": [
+    1,
+    0,
+    0,
+    0,
+    3,
+    4,
+    10,
+    23,
+    62,
+    94,
+    167,
+    279,
+    408,
+    518,
+    664,
+    782,
+    832,
+    867,
+    805,
+    861,
+    730,
+    637,
+    592,
+    443,
+    385,
+    281,
+    201,
+    142,
+    88,
+    57,
+    38,
+    12,
+    8,
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+   ]
+  },
+  "drivers": [
+   [
+    "Cell production energy (modelled as electricity)",
+    0.733,
+    0.565
+   ],
+   [
+    "LFP cathode active material, cradle-to-gate \u2014 LFP CAM",
+    0.336,
+    0.119
+   ],
+   [
+    "Graphite anode active material (75/25 synthetic/natural) \u2014 quantity",
+    0.238,
+    0.06
+   ],
+   [
+    "Graphite anode active material (synthetic/natural blend) \u2014 Synthetic graphite share",
+    0.177,
+    0.033
+   ],
+   [
+    "LFP cathode active material \u2014 quantity",
+    0.173,
+    0.032
+   ],
+   [
+    "China national average grid CO2 factor (2022)",
+    0.16,
+    0.027
+   ],
+   [
+    "Aluminium, cell housing (primary/recycled mix) \u2014 Primary aluminium share",
+    0.159,
+    0.027
+   ]
+  ]
+ },
+ "validation": {
+  "overall": "WARN",
+  "counts": {
+   "PASS": 12,
+   "WARN": 5,
+   "FAIL": 0,
+   "INFO": 0
+  },
+  "checks": [
+   [
+    "UNITS",
+    "PASS"
+   ],
+   [
+    "MASS_BALANCE",
+    "PASS"
+   ],
+   [
+    "QUANTITIES",
+    "PASS"
+   ],
+   [
+    "PROVENANCE",
+    "PASS"
+   ],
+   [
+    "UNRESOLVED",
+    "WARN"
+   ],
+   [
+    "CUT_OFF",
+    "WARN"
+   ],
+   [
+    "GRID_DIRECTION",
+    "PASS"
+   ],
+   [
+    "MONOTONICITY",
+    "PASS"
+   ],
+   [
+    "ELECTRICITY_ACCOUNTING",
+    "PASS"
+   ],
+   [
+    "CHARACTERISATION_BASIS",
+    "WARN"
+   ],
+   [
+    "SYNTHETIC",
+    "PASS"
+   ],
+   [
+    "SOURCES",
+    "PASS"
+   ],
+   [
+    "PLAUSIBILITY",
+    "WARN"
+   ],
+   [
+    "RECONCILIATION",
+    "PASS"
+   ],
+   [
+    "EOL_SEPARATION",
+    "PASS"
+   ],
+   [
+    "BENCHMARK",
+    "WARN"
+   ],
+   [
+    "REGRESSION",
+    "PASS"
+   ]
+  ]
+ },
+ "benchmark": {
+  "benchmark_id": "BM-EES-2025-LFP-CELL",
+  "label": "EES 2025 LFP prismatic cell (DE production, 75/25 graphite blend)",
+  "status": "GAP_EXPLAINED",
+  "benchmark_total": 71.2,
+  "our_total": 78.6891745096505,
+  "gap": 7.489174509650496,
+  "relative_gap": 0.10518503524790022,
+  "components": [
+   {
+    "component": "anode_composite",
+    "benchmark": 20.6,
+    "ours": 20.613015127803866,
+    "gap": 0.013015127803864601,
+    "relative_gap": 0.0006318023205759515,
+    "material_keys": [
+     "graphite",
+     "cmc",
+     "sbr"
+    ],
+    "note": null
+   },
+   {
+    "component": "cathode_composite",
+    "benchmark": 17.0,
+    "ours": 16.797626499739174,
+    "gap": -0.20237350026082623,
+    "relative_gap": -0.011904323544754484,
+    "material_keys": [
+     "cam_lfp",
+     "pvdf"
+    ],
+    "note": null
+   },
+   {
+    "component": "cell_production",
+    "benchmark": 9.8,
+    "ours": 17.662499999999998,
+    "gap": 7.862499999999997,
+    "relative_gap": 0.8022959183673466,
+    "material_keys": [
+     "electricity"
+    ],
+    "note": null
+   },
+   {
+    "component": "other_derived",
+    "benchmark": 23.8,
+    "ours": 23.61603288210746,
+    "gap": -0.18396711789253928,
+    "relative_gap": -0.007729710835820977,
+    "material_keys": [
+     "copper_foil",
+     "aluminium_foil",
+     "electrolyte",
+     "separator",
+     "aluminium"
+    ],
+    "note": "Derived by subtraction (total \u2212 anode \u2212 cathode \u2212 production): foils, electrolyte, separator, housing."
+   }
+  ],
+  "explanation": [
+   "anode composite: reproduced within 0.1%.",
+   "cathode composite: reproduced within 1.2%.",
+   "other derived: reproduced within 0.8%.",
+   "Cell production drives the gap (+7.9 kgCO2e/kWh): this model uses 37.5 kWh/kWh_cell (Degen et al. 2023, all treated as electricity) whereas the benchmark's 9.8 kgCO2e/kWh at 0.471 kgCO2e/kWh implies \u224820.8 kWh/kWh_cell if all-electric (it also uses natural gas). The input is NOT tuned to close the gap (features \u00a79.5)."
+  ],
+  "matching": {
+   "benchmark_id": "BM-EES-2025-LFP-CELL",
+   "status": "MATCHED",
+   "checks": [
+    {
+     "dimension": "chemistry",
+     "ours": "LFP",
+     "benchmark": "LFP",
+     "match": true
+    },
+    {
+     "dimension": "level / boundary",
+     "ours": "cell-level subtotal (cell materials + cell manufacturing)",
+     "benchmark": "CELL \u2014 cradle-to-gate (cell)",
+     "match": true
+    },
+    {
+     "dimension": "functional unit",
+     "ours": "per kWh (1 kWh_cell per kWh_pack)",
+     "benchmark": "1 kWh cell energy",
+     "match": true
+    },
+    {
+     "dimension": "geography (electricity)",
+     "ours": "CN:DE_BENCHMARK,IN:DE_BENCHMARK",
+     "benchmark": "DE",
+     "match": true,
+     "note": null
+    },
+    {
+     "dimension": "impact method",
+     "ours": "IPCC AR6 GWP100 (literature CO2e factors as reported)",
+     "benchmark": "ecoinvent 3.9.1 background; GWP as reported",
+     "match": false,
+     "note": "Characterisation bases differ in detail (flagged)."
+    }
+   ],
+   "blocking": []
+  },
+  "scenario_used": {
+   "scenario_id": "SC-BASELINE__BM-EES-2025-LFP-CELL",
+   "name": "Benchmark reproduction \u2014 EES 2025 LFP prismatic cell (DE production, 75/25 graphite blend)",
+   "description": "Abstract scenario A: cells imported from China, pack assembled in India; CEA v22.0 FY2025-26 with delivered-electricity corrections.",
+   "kind": "SENSITIVITY",
+   "settings": {
+    "cell_origin": "IMPORTED_CHINA",
+    "cea_edition": "CEA_V22_FY2025_26",
+    "td_loss_option": "ALL_INDIA_TD_2022_23",
+    "include_non_co2": true,
+    "include_upstream": true,
+    "user_low_carbon_factor": null,
+    "user_low_carbon_justification": null,
+    "domestic_leg_mode": "ROAD",
+    "eol_enabled": false,
+    "eol_recovery_option": "BWMR_2026_27_90",
+    "electricity_location_override": "DE_BENCHMARK",
+    "scope_level_filter": "CELL"
+   },
+   "parameter_overrides": {
+    "graphite_synthetic_share": 0.75
+   },
+   "assumption_owner": "Team HaritVahan",
+   "confidence": "MEDIUM",
+   "source_ids": [],
+   "template_id": "TPL-BASELINE",
+   "notes": null
+  },
+  "source_ids": [
+   "SRC-EES-2025-LFP"
+  ],
+  "result_input_hash": "3aaa25fd8a57c7ebfd5f8e34c634637a3c6f5047a9032b722af9460da8837dbc"
+ },
+ "eol": {
+  "process": 6.758319001823178,
+  "credits": -13.163600468244827,
+  "net": -6.405281466421648
+ },
+ "nmc": {
+  "total": 97.71421988461886,
+  "cell": 91.38944056166794
+ },
+ "cea_series": [
+  {
+   "fy": "2013-14",
+   "value": 0.774,
+   "edition": "v22.0 restated",
+   "source_id": "SRC-CEA-V22"
+  },
+  {
+   "fy": "2023-24",
+   "value": 0.727,
+   "edition": "v20.0",
+   "source_id": "SRC-CEA-V20"
+  },
+  {
+   "fy": "2024-25",
+   "value": 0.71,
+   "edition": "v21.0",
+   "source_id": "SRC-CEA-V21"
+  },
+  {
+   "fy": "2025-26",
+   "value": 0.675,
+   "edition": "v22.0",
+   "source_id": "SRC-CEA-V22"
+  }
+ ]
+}
