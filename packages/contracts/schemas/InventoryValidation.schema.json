@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/InventoryValidation.schema.json",
+  "title": "InventoryValidation",
+  "description": "Result of checking an inventory file without storing it (POST /api/v1/ingest/validate).",
+  "x-contract-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "status",
+    "filename",
+    "mode",
+    "stored",
+    "report",
+    "preview"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "SUCCEEDED",
+        "PARTIAL",
+        "FAILED"
+      ]
+    },
+    "filename": {
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "append",
+        "replace"
+      ]
+    },
+    "stored": {
+      "const": false
+    },
+    "report": {
+      "type": "object",
+      "required": [
+        "status",
+        "rows_total",
+        "rows_valid",
+        "errors",
+        "warnings"
+      ]
+    },
+    "preview": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": [
+          "exchange_id",
+          "flow_name"
+        ]
+      }
+    }
+  }
+}

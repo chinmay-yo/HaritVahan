@@ -57,3 +57,13 @@ def test_openapi_lists_all_registered_routes(api):
     assert spec["openapi"].startswith("3.1")
     assert "/api/v1/studies/{study_id}/calculate" in spec["paths"]
     assert spec["paths"]["/api/v1/studies/{study_id}/calculate"]["post"]["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].endswith("RunEnvelope")
+
+
+def test_supply_chain_and_inventory_validation_contracts(api):
+    for scenario in ("SC-BASELINE", "SC-DOMESTIC-CELLS"):
+        net = api.get(f"/api/v1/studies/ST-LFP-CASE/supply-chain?scenario_id={scenario}").json()
+        jsonschema.validate(net, schema("SupplyChain"))
+        assert net["reconciles"]
+    tpl = api.get("/api/v1/reference/import-schema").json()["template_csv"].encode()
+    v = api.post("/api/v1/ingest/validate", files={"file": ("tpl.csv", tpl, "text/csv")}).json()
+    jsonschema.validate(v, schema("InventoryValidation"))

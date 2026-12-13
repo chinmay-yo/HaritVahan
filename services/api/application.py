@@ -16,7 +16,7 @@ from lca_core.hashing import sha256_bytes
 from lca_core.inventory import parse_inventory_file
 from lca_core.provenance.pedigree import BASIC_VARIANCE, CRITERIA, PEDIGREE_TABLE, describe
 from lca_core.provenance.rules import PROVENANCE_DEFINITIONS
-from lca_core.reporting import build_narrative, build_package, export_csv_bundle, export_html, export_pdf, export_xlsx, export_zip
+from lca_core.reporting import build_narrative, build_package, build_supply_chain, export_csv_bundle, export_html, export_pdf, export_xlsx, export_zip
 from lca_core.scenarios import diff_resolved, resolve
 from lca_core.scenarios.electricity import list_options
 from lca_core.study import PatchError, apply_patch, content_hash, validate_payload
@@ -299,6 +299,17 @@ class Workbench:
                 "filtered": filtered, "filtered_total": filtered_total,
                 "filtered_share": (filtered_total / res["total"]["value"]) if res["total"]["value"] else None,
                 "declared_masses": ps.declared_masses.model_dump(), "functional_unit": ps.functional_unit.model_dump()}
+
+    def supply_chain(self, sid: str, vid: str | None, scid: str | None) -> dict:
+        """Supply-chain network for one scenario (ADR-0013): nodes, links and the embodied CO2e each link carries."""
+        st, v, ps, scs = self.load(sid, vid)
+        sc = self.scenario(scs, scid, v["payload"]["baseline_scenario_id"])
+        inv = resolve(ps, sc)
+        res = calculate(inv)
+        net = build_supply_chain(inv, res)
+        return {"study_id": sid, "version_id": v["version_id"], "scenario_id": sc.scenario_id, "scenario_name": sc.name,
+                "functional_unit": ps.functional_unit.model_dump(), "unit": f"kg CO2e per {ps.functional_unit.description}",
+                "synthetic": bool(ps.synthetic), **net}
 
     def exchange_detail(self, sid: str, eid: str, vid: str | None, scid: str | None) -> dict:
         st, v, ps, scs = self.load(sid, vid)
@@ -633,6 +644,24 @@ class Workbench:
         iid = self.db.insert_ingestion(sid, aid, status, report, v["version_id"], promoted)
         self.db.audit("INGEST", "study", sid, {"ingestion_id": iid, "status": status, "artifact_id": aid})
         return {"ingestion_id": iid, "artifact_id": aid, "status": status, "promoted_version_id": promoted, "report": report}
+
+    def validate_inventory_file(self, filename: str, data: bytes, base_product_system_id: str | None, mode: str) -> dict:
+        """Check an inventory file exactly as an import would, without storing it or changing any study (ADR-0013)."""
+        if mode not in ("append", "replace"):
+            raise BadRequest("mode must be 'append' or 'replace'")
+        existing: set[str] = set()
+        if mode == "append":
+            base = base_product_system_id or "PS-LFP-E2W3W-PACK"
+            if base not in reference.CASE_STUDY_FILES:
+                raise BadRequest(f"Unknown base product system '{base}'")
+            existing = {e["exchange_id"] for e in reference.case_study_raw(base)["exchanges"]}
+        rep = parse_inventory_file(filename, data, existing)
+        report = rep.as_dict()
+        preview = [{k: e.get(k) for k in ("exchange_id", "flow_name", "stage", "flow_category", "provenance_class", "data_status")}
+                   for e in rep.exchanges[:50]]
+        report["note"] = ("Every row is valid; the file can be imported." if rep.status == "SUCCEEDED" else
+                          "Fix the listed rows before importing: partial or failed files are never imported.")
+        return {"status": rep.status, "filename": filename, "mode": mode, "stored": False, "report": report, "preview": preview}
 
     def ingestions(self, sid: str) -> list[dict]:
         self._study_or_404(sid)

@@ -157,3 +157,27 @@ def test_inactive_reason_is_readable(api):
     d = api.get("/api/v1/studies/ST-LFP-CASE/exchanges/X14").json()
     assert d["status"] == "INACTIVE"
     assert d["status_reason"] == "Inactive in this scenario: applies only when cell origin = DOMESTIC_INDIA"
+
+
+def test_supply_chain_reconciles_and_moves_the_cell_plant(api):
+    base = api.get("/api/v1/studies/ST-LFP-CASE/supply-chain?scenario_id=SC-BASELINE")
+    assert base.status_code == 200
+    b = base.json()
+    calc = api.post("/api/v1/studies/ST-LFP-CASE/calculate", json={"scenario_id": "SC-BASELINE"}).json()["result"]
+    assert b["reconciles"] and abs(b["gate_throughput"] - calc["total"]["value"]) < 1e-9
+    cell = lambda net: next(n for n in net["nodes"] if n["id"] == "HUB:cell")  # noqa: E731
+    dom = api.get("/api/v1/studies/ST-LFP-CASE/supply-chain?scenario_id=SC-DOMESTIC-CELLS").json()
+    assert cell(b)["region"] == "CN" and cell(dom)["region"].startswith("IN")
+    assert {i["exchange_id"] for i in b["inactive"]} == {"X14", "X23", "X24", "X25"}
+    assert api.get("/api/v1/studies/NOPE/supply-chain").status_code == 404
+
+
+def test_inventory_validation_checks_without_side_effects(api):
+    before = api.get("/api/v1/studies/ST-LFP-CASE/ingestions").json()["ingestions"]
+    good = api.post("/api/v1/ingest/validate", files={"file": ("good.csv", TEMPLATE, "text/csv")})
+    assert good.status_code == 200 and good.json()["status"] == "SUCCEEDED" and good.json()["stored"] is False
+    assert good.json()["preview"] and good.json()["report"]["rows_valid"] == good.json()["report"]["rows_total"]
+    bad = api.post("/api/v1/ingest/validate", files={"file": ("bad.csv", b"exchange_id\nX\n", "text/csv")})
+    assert bad.json()["status"] == "FAILED" and bad.json()["report"]["errors"]
+    assert api.post("/api/v1/ingest/validate?mode=sideways", files={"file": ("g.csv", TEMPLATE, "text/csv")}).status_code == 400
+    assert api.get("/api/v1/studies/ST-LFP-CASE/ingestions").json()["ingestions"] == before

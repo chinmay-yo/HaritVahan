@@ -30,6 +30,8 @@ RESPONSE_REFS = {
     ("GET", "/api/v1/jobs/{job_id}"): "Job",
     ("POST", "/api/v1/studies/{study_id}/montecarlo"): "Job",
     ("POST", "/api/v1/studies/{study_id}/ingest"): "IngestionResult",
+    ("GET", "/api/v1/studies/{study_id}/supply-chain"): "SupplyChain",
+    ("POST", "/api/v1/ingest/validate"): "InventoryValidation",
 }
 
 

@@ -253,6 +253,11 @@ def build_routes(wb: Workbench) -> list[Route]:
         b = await parse(r, S.SpreadRequest)
         return ok(wb.spread(r.path_params["study_id"], b.version_id, b.scenario_ids))
 
+    @reg("GET", "/api/v1/studies/{study_id}/supply-chain", "Supply-chain network: nodes, links and the embodied CO2e each link carries",
+         "results", query=(("scenario_id", ""), ("version_id", "")))
+    async def supply_chain(r):
+        return ok(wb.supply_chain(r.path_params["study_id"], qp(r, "version_id"), qp(r, "scenario_id")))
+
     @reg("POST", "/api/v1/studies/{study_id}/montecarlo", "Start a fixed-seed Monte Carlo job", "uncertainty", S.MonteCarloRequest)
     async def mc(r):
         b = await parse(r, S.MonteCarloRequest)
@@ -307,6 +312,24 @@ def build_routes(wb: Workbench) -> list[Route]:
         mode = form.get("mode") or qp(r, "mode", "append")
         base = form.get("base_version_id") or qp(r, "base_version_id")
         return ok(wb.ingest(r.path_params["study_id"], name, getattr(f, "content_type", None), data, str(mode), base), 201)
+
+    @reg("POST", "/api/v1/ingest/validate", "Check a CSV/JSON inventory file without storing it or changing any study", "ingestion",
+         query=(("mode", "append|replace"), ("base_product_system_id", "")))
+    async def ingest_validate(r):
+        ctype = r.headers.get("content-type", "")
+        if not ctype.startswith("multipart/form-data"):
+            raise BadRequest("Use multipart/form-data with a 'file' field")
+        form = await r.form(max_files=1, max_fields=10)
+        f = form.get("file")
+        if f is None or not hasattr(f, "read"):
+            raise BadRequest("Missing 'file' field")
+        data = await f.read()
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise BadRequest(f"File exceeds {MAX_UPLOAD_BYTES // 1024} KiB")
+        name = (f.filename or "upload").replace("/", "_").replace("\\", "_")[:120]
+        mode = form.get("mode") or qp(r, "mode", "replace")
+        base = form.get("base_product_system_id") or qp(r, "base_product_system_id")
+        return ok(wb.validate_inventory_file(name, data, base, str(mode)))
 
     @reg("GET", "/api/v1/studies/{study_id}/ingestions", "Ingestion history with reports", "ingestion")
     async def ingestions(r):

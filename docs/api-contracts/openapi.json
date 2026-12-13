@@ -1597,6 +1597,61 @@
         }
       }
     },
+    "/api/v1/studies/{study_id}/supply-chain": {
+      "get": {
+        "summary": "Supply-chain network: nodes, links and the embodied CO2e each link carries",
+        "tags": [
+          "results"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_supply_chain",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyChain"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
     "/api/v1/studies/{study_id}/montecarlo": {
       "post": {
         "summary": "Start a fixed-seed Monte Carlo job",
@@ -2014,6 +2069,53 @@
           },
           {}
         ]
+      }
+    },
+    "/api/v1/ingest/validate": {
+      "post": {
+        "summary": "Check a CSV/JSON inventory file without storing it or changing any study",
+        "tags": [
+          "ingestion"
+        ],
+        "operationId": "POST_api_v1_ingest_validate",
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "description": "append|replace",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "base_product_system_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryValidation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
       }
     },
     "/api/v1/studies/{study_id}/ingestions": {
@@ -3790,6 +3892,64 @@
               "PARTIAL",
               "FAILED"
             ]
+          }
+        }
+      },
+      "InventoryValidation": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/InventoryValidation.schema.json",
+        "title": "InventoryValidation",
+        "description": "Result of checking an inventory file without storing it (POST /api/v1/ingest/validate).",
+        "x-contract-version": "1.0.0",
+        "type": "object",
+        "required": [
+          "status",
+          "filename",
+          "mode",
+          "stored",
+          "report",
+          "preview"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "SUCCEEDED",
+              "PARTIAL",
+              "FAILED"
+            ]
+          },
+          "filename": {
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "append",
+              "replace"
+            ]
+          },
+          "stored": {
+            "const": false
+          },
+          "report": {
+            "type": "object",
+            "required": [
+              "status",
+              "rows_total",
+              "rows_valid",
+              "errors",
+              "warnings"
+            ]
+          },
+          "preview": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": [
+                "exchange_id",
+                "flow_name"
+              ]
+            }
           }
         }
       },
@@ -6018,6 +6178,264 @@
         "type": "object",
         "$id": "https://haritvahan.local/contracts/1.0.0/SourceRecord.schema.json",
         "x-contract-version": "1.0.0"
+      },
+      "SupplyChain": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/SupplyChain.schema.json",
+        "title": "SupplyChain",
+        "description": "Supply-chain network for one scenario (ADR-0013). An in-tree rooted at the factory gate: each link carries the embodied CO2e of its source node, so gate_throughput reconciles to total.",
+        "x-contract-version": "1.0.0",
+        "type": "object",
+        "required": [
+          "study_id",
+          "version_id",
+          "scenario_id",
+          "unit",
+          "nodes",
+          "edges",
+          "inactive",
+          "total",
+          "gate_throughput",
+          "reconciles"
+        ],
+        "properties": {
+          "study_id": {
+            "type": "string"
+          },
+          "version_id": {
+            "type": "string"
+          },
+          "scenario_id": {
+            "type": "string"
+          },
+          "scenario_name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "functional_unit": {
+            "type": "object"
+          },
+          "synthetic": {
+            "type": "boolean"
+          },
+          "product_system_type": {
+            "enum": [
+              "BATTERY_PACK",
+              "ELECTRIC_POWERTRAIN"
+            ]
+          },
+          "cell_origin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "type": "number"
+          },
+          "gate_throughput": {
+            "type": "number"
+          },
+          "reconciles": {
+            "type": "boolean"
+          },
+          "method_note": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "kind",
+                "label",
+                "exchange_id",
+                "stage",
+                "status",
+                "value",
+                "throughput",
+                "share",
+                "provenance_class",
+                "data_status",
+                "region",
+                "region_label",
+                "mode",
+                "route",
+                "reason",
+                "source_ids",
+                "target",
+                "n_inputs"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "material",
+                    "component",
+                    "energy",
+                    "freight",
+                    "hub",
+                    "gate"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "exchange_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "stage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "INCLUDED",
+                    "EXCLUDED",
+                    "UNRESOLVED",
+                    "HUB"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "Own characterised contribution; null for ghost (excluded or unresolved) nodes, never zero"
+                },
+                "throughput": {
+                  "type": "number",
+                  "description": "Own contribution plus everything flowing in"
+                },
+                "share": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "provenance_class": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "data_status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "region": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "region_label": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "sea",
+                    "rail",
+                    "road",
+                    "air",
+                    null
+                  ]
+                },
+                "route": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "target": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "n_inputs": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source",
+                "target",
+                "value",
+                "kind",
+                "ghost"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "kind": {
+                  "enum": [
+                    "material",
+                    "energy",
+                    "freight",
+                    "product"
+                  ]
+                },
+                "ghost": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "inactive": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "exchange_id",
+                "label",
+                "reason"
+              ]
+            }
+          }
+        }
       },
       "UncertaintySpec": {
         "$defs": {
