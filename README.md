@@ -90,6 +90,8 @@ api/, vercel.json, netlify.toml, Dockerfile, docker-compose.yml, .github/workflo
 
 Pushing a tag `v*` runs `.github/workflows/release.yml`: it builds and smoke-tests the image, pushes `ghcr.io/<owner>/haritvahan:<version>`, and attaches a `docker save` archive (loadable by Docker and Podman), a source zip and checksums to the GitHub Release.
 
+To publish v1.0.0 from a clone of this repository: `git push origin main && git push origin v1.0.0`. The workflow needs no secrets beyond the built-in `GITHUB_TOKEN` (it requests `contents: write` and `packages: write`). An image archive built without a base image (for environments that cannot pull from Docker Hub) can also be attached to the Release by hand; it loads and runs the same way.
+
 ## Data and licences
 
 Source documents are cited with attribution and are not redistributed; exports include source metadata only. Fonts: Fira Sans, Bitter and a Noto Sans Devanagari subset, all under the SIL Open Font License (licence texts in `apps/web/public/fonts/`). A licence for the code has not been chosen by the team yet.

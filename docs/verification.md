@@ -39,6 +39,27 @@ Manual verification against the running application (agents.md §8.4), with the 
 - Provenance uses colour plus texture plus a code (IP solid, IA hatched, GP dotted, SYN cross-hatched); statuses are stamps with glyph, border style and word. Token contrast is tested (text ≥ 4.5:1, marks ≥ 3:1).
 - Layout checked at 1920×1080, 1440×900, 1280×720 and 390×844 without horizontal page overflow; keyboard reaches the skip link first; accessibility basics (names, labels, unique ids, one h1) pass on every section.
 
+## Release checklist v1.0.0 (agents.md §10)
+
+| Check | Evidence |
+|---|---|
+| Describes itself as an India-adjusted LCA workbench, not an EV infrastructure terminal | Page title, Overview header and README; no charging or fleet features |
+| Product system, functional unit, boundary, method and scenario are obvious | Two-row context bar on every page (screenshots 01, 15) |
+| One complete case study runs end to end | Browser journeys A–E (`tests/e2e`), 15 passed |
+| Every exchange has source and provenance status or a documented gap | Importer rules (`MISSING_CLASS`, `MISSING_SOURCE`, `PROXY_WITHOUT_REASON`, `UNRESOLVED_NO_REASON`); X20 listed as unresolved with a first data target |
+| CEA edition, FY, unit and delivery adjustment are visible | Context bar grid factor, electricity panel, Methodology page |
+| Cell origin and freight assumptions are explicit | Scenario builder settings; assumed distances and the unresolved rail factor labelled |
+| Core totals kept separate from use phase and EOL | EOL extension panel; validation check `EOL_SEPARATION`; engine tests |
+| Monte Carlo runs, seed, median, P5–P95 and drivers available | Uncertainty and Sensitivity tabs; 10,000 runs, seed 20261216 |
+| Provenance shares shown and method-defined | Provenance page, ADR-0007, methodology §5 |
+| Benchmark comparisons disclose scope and functional-unit alignment | Benchmark matching table (chemistry, level, functional unit, geography, method) |
+| Synthetic data clearly labelled | Synthetic notice and SYN texture on the powertrain study |
+| Exports reconcile to on-screen results | `reproduce.py` prints `MATCH`; export reconciliation tests |
+| All P0 tests pass; no regression waived | Automated evidence above, re-run at the release commit |
+| Limitations, gaps, licences and AI/software disclosures included | Methodology §8–9, source register, deck slides 17 and 20 |
+
+**Container image.** The release image was smoke-tested on 14 Dec 2026: health endpoint and healthcheck command pass, the workbench UI and assets are served, the baseline total is 90.11, Monte Carlo reproduces the golden statistics (baseline median 91.69, P5 85.34, P95 98.99), all six export formats download, the exported package prints `MATCH`, and the server runs as uid 10001.
+
 ## Known limitations at this record
 
 - Pack-assembly electricity (X20) is unresolved and excluded.
