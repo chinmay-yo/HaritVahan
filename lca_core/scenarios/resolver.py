@@ -250,7 +250,7 @@ def resolve(ps: ProductSystem, scenario: Scenario, extra_param_overrides: dict[s
     out: list[ResolvedExchange] = []
     for e in ps.exchanges:
         if not _active(e, settings):
-            out.append(ResolvedExchange(e, "INACTIVE", f"Inactive in this scenario ({e.active_when})", None, e.quantity.canonical_unit, None,
+            out.append(ResolvedExchange(e, "INACTIVE", "Inactive in this scenario: applies only when " + "; ".join(f"{k.replace('_', ' ')} = {v}" for k, v in (e.active_when or {}).items()), None, e.quantity.canonical_unit, None,
                                         e.provenance_class.value if e.provenance_class else None))
             continue
         if settings.scope_level_filter is not None and e.scope_level != ScopeLevel(settings.scope_level_filter):

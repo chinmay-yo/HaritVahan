@@ -76,3 +76,17 @@ def test_invalid_patches_rejected(ps_lfp):
         apply_patch(p0, [{"op": "frobnicate"}])
     with pytest.raises(PatchError):
         apply_patch(p0, [{"op": "update_exchange", "exchange_id": "X06", "changes": {"provenance_class": "NOT_A_CLASS"}}])
+
+
+def test_pedigree_lognormal_without_scores_is_rejected():
+    """A pedigree-based distribution needs the five scores; otherwise it would be invented (P0.6)."""
+    lines = TEMPLATE.decode().splitlines()
+    hdr = lines[0].split(",")
+    row = lines[1].split(",")
+    vals = dict(zip(hdr, row))
+    vals.update({"uncertainty_kind": "LOGNORMAL_PEDIGREE", "pedigree_reliability": "", "pedigree_completeness": "", "pedigree_temporal": "",
+                 "pedigree_geographical": "", "pedigree_technological": "", "data_status": "SOURCED", "source_ids": "SRC-ICA-2023"})
+    data = "\n".join([lines[0], ",".join(vals[h] for h in hdr)]).encode()
+    r = parse_inventory_file("t.csv", data)
+    assert r.status == "FAILED"
+    assert any(e["code"] == "PEDIGREE_REQUIRED" for e in r.errors)

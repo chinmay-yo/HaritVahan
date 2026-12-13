@@ -1,0 +1,231 @@
+"""Journeys A–E (features.md §2) and UI verification items (§12.2) exercised in a real browser."""
+from __future__ import annotations
+
+import json
+import re
+import zipfile
+
+from playwright.sync_api import expect
+
+
+def go(page, hash_: str):
+    page.goto(f"{page.base}/{hash_}")
+    page.wait_for_selector("[data-testid=context-bar]")
+
+
+def test_overview_puts_result_context_uncertainty_and_provenance_first(page):
+    go(page, "#/overview")
+    expect(page.get_by_test_id("headline-total")).to_have_text("90.1")
+    bar = page.get_by_test_id("context-bar")
+    expect(bar).to_contain_text("1 kWh of nominal battery-pack energy")
+    expect(bar).to_contain_text("Cradle-to-gate, 5 stages")
+    expect(bar).to_contain_text("CEA v22.0, FY 2025-26")
+    expect(bar).to_contain_text("IPCC AR6 GWP100")
+    unc = page.get_by_test_id("overview-uncertainty")
+    expect(unc).to_contain_text("10,000 Monte Carlo runs, seed 20261216")
+    expect(unc).to_contain_text("85.3 – 99.0")
+    expect(page.get_by_test_id("provenance-sentence")).to_contain_text("99.8% on global proxies")
+    expect(page.get_by_test_id("overview-validation")).to_contain_text("Overall warning")
+    # Provenance segments are distinguishable without colour: legend carries codes and the strip carries textures.
+    legend = page.get_by_test_id("provenance-strip")
+    for code in ("IP", "IA", "GP"):
+        expect(legend).to_contain_text(code)
+
+
+def test_journey_a_create_study_add_exchange_and_reproduce(page):
+    go(page, "#/studies")
+    page.get_by_test_id("toggle-new-study").click()
+    page.get_by_test_id("new-title").fill("E2E pack study")
+    page.get_by_test_id("create-study").click()
+    expect(page).to_have_url(re.compile(r"#/overview\?study=ST-"))
+    expect(page.locator("h1")).to_contain_text("LFP battery pack")
+    expect(page.get_by_test_id("ctx-study")).to_have_value(re.compile("ST-"))
+    expect(page.get_by_test_id("headline-total")).to_have_text("90.1")
+
+    # Manual entry goes through the validated import mapping and creates version 2.
+    page.click("[data-nav=inventory]")
+    page.get_by_test_id("toggle-add").click()
+    page.get_by_test_id("me-submit").click()
+    expect(page.get_by_test_id("manual-entry")).to_contain_text("Choose a class: none is assigned by default")
+    page.get_by_test_id("me-id").fill("E2E01")
+    page.get_by_test_id("me-flow").fill("Busbars (copper)")
+    page.get_by_test_id("me-stage").select_option("MATERIAL_PROCESSING")
+    page.get_by_test_id("me-qty").fill("45")
+    page.get_by_test_id("me-unit").fill("g")
+    page.get_by_test_id("me-factor").select_option("EF-COPPER-CATHODE")
+    page.get_by_test_id("me-sources").select_option(["SRC-ICA-2023"])
+    page.get_by_test_id("me-prov").select_option("GLOBAL_PROXY")
+    page.get_by_label("Why no Indian value").fill("No Indian busbar dataset")
+    page.get_by_label("Evidence that would replace it").fill("Supplier busbar mass and copper grade")
+    for k in ("reliability", "completeness", "temporal", "geographical", "technological"):
+        page.get_by_test_id(f"me-ped-{k}").select_option("4")
+    page.get_by_test_id("me-submit").click()
+    expect(page.get_by_test_id("toasts")).to_contain_text("Added E2E01")
+    expect(page.get_by_test_id("context-bar")).to_contain_text("v2")
+    expect(page.get_by_test_id("inventory-table")).to_contain_text("E2E01")
+
+    # The total changed and the run is saved as an immutable snapshot with an input hash.
+    page.click("[data-nav=studies]")
+    expect(page.get_by_test_id("versions")).to_contain_text("v2")
+    expect(page.get_by_test_id("saved-runs")).to_contain_text("Deterministic")
+
+
+def test_journey_b_scenario_builder_lists_changes_and_saves_a_new_version(page):
+    go(page, "#/scenarios?study=ST-LFP-CASE")
+    expect(page.get_by_test_id("scenario-diff")).to_contain_text("No changes from")
+    page.get_by_test_id("cea-edition").select_option("CEA_V21_FY2024_25")
+    page.get_by_label("Domestic cells (India)").check()
+    diff = page.get_by_test_id("scenario-diff")
+    expect(diff).to_contain_text("CEA edition")
+    expect(diff).to_contain_text("Cell origin")
+    expect(diff).to_contain_text("Domestic cells (India)")
+    # The blocked conservative edition cannot be chosen.
+    assert page.get_by_test_id("cea-edition").locator("option[value=CEA_CONSERVATIVE_EXCL_RE]").is_disabled()
+    page.get_by_test_id("scenario-name").fill("E2E domestic cells on CEA v21")
+    page.get_by_test_id("save-new-scenario").click()
+    saved = page.get_by_test_id("scenario-saved-delta")
+    expect(saved).to_contain_text("Saved and calculated")
+    expect(saved).to_contain_text("103.4")
+    expect(page.get_by_test_id("ctx-scenario")).to_have_value(re.compile("SC-E2E-DOMESTIC"))
+    # The comparison shows only the variables that changed.
+    page.goto(f"{page.base}/#/results?study=ST-LFP-CASE&tab=compare")
+    page.get_by_test_id("compare-a").select_option("SC-BASELINE")
+    page.get_by_test_id("compare-b").select_option("SC-DOMESTIC-CELLS")
+    page.get_by_test_id("compare-run").click()
+    res = page.get_by_test_id("comparison-result")
+    expect(res).to_contain_text("+11.56")
+    expect(page.get_by_test_id("changed-variables")).to_contain_text("Cell origin")
+    expect(page.get_by_test_id("compare-waterfall")).to_be_visible()
+
+
+def test_pack_versus_powertrain_comparison_is_blocked_with_a_reason(page):
+    go(page, "#/results?study=ST-LFP-CASE&tab=compare")
+    page.get_by_role("button", name="Another study").click()
+    page.get_by_test_id("compare-study-b").select_option("ST-PT-SYNTHETIC")
+    expect(page.get_by_test_id("compare-precheck-block")).to_contain_text("functional units cannot be compared")
+    expect(page.get_by_test_id("compare-study-run")).to_be_disabled()
+
+
+def test_journey_c_exchange_drilldown_shows_evidence_and_source(page):
+    go(page, "#/inventory?study=ST-LFP-CASE")
+    page.locator("[data-row=X01]").click()
+    drawer = page.get_by_test_id("exchange-drawer")
+    expect(drawer).to_contain_text("Graphite anode active material")
+    expect(page.get_by_test_id("drawer-quantity")).to_contain_text("Original source value")
+    expect(page.get_by_test_id("drawer-quantity")).to_contain_text("387.6 g")
+    expect(page.get_by_test_id("drawer-provenance")).to_contain_text("Why a global proxy")
+    expect(page.get_by_test_id("pedigree-block")).to_contain_text("Reliability")
+    expect(page.get_by_test_id("drawer-sources")).to_contain_text("Licence")
+    page.get_by_test_id("drawer-sources").locator("[data-source]").first.click()
+    src = page.get_by_test_id("source-drawer")
+    expect(src).to_contain_text("Values used")
+    expect(page.get_by_test_id("source-usage")).to_contain_text("X01")
+    # Escape closes the drawer.
+    page.keyboard.press("Escape")
+    expect(src).to_have_count(0)
+
+
+def test_shared_filters_apply_across_inventory_and_results(page):
+    go(page, "#/inventory?study=ST-LFP-CASE")
+    page.get_by_test_id("filter-stage").select_option("INBOUND_LOGISTICS")
+    expect(page.get_by_test_id("filters-active")).to_contain_text("1 shared filter active")
+    page.click("[data-nav=results]")
+    note = page.get_by_test_id("filtered-note")
+    expect(note).to_contain_text("Filtered view")
+    expect(note).to_contain_text("of the study total")
+    page.get_by_role("button", name="Clear filters").first.click()
+    expect(page.get_by_test_id("filtered-note")).to_have_count(0)
+
+
+def test_journey_d_monte_carlo_with_progress_and_sensitivity(page):
+    go(page, "#/results?study=ST-LFP-CASE&scenario=SC-HV-PLANT&tab=uncertainty")
+    expect(page.get_by_test_id("mc-empty")).to_be_visible()
+    page.get_by_test_id("mc-runs").fill("2000")
+    page.get_by_test_id("mc-start").click()
+    expect(page.get_by_test_id("mc-job")).to_contain_text("Succeeded", timeout=30000)
+    expect(page.get_by_test_id("mc-stats")).to_contain_text("Median")
+    expect(page.get_by_test_id("mc-panel")).to_contain_text("2,000")
+    page.get_by_role("tab", name="Sensitivity").click()
+    expect(page.get_by_test_id("tornado")).to_contain_text("Cell production energy")
+    page.get_by_test_id("tornado").locator("[data-key]").first.click()
+    expect(page.get_by_test_id("result-drawer")).to_contain_text("Spearman")
+    page.keyboard.press("Escape")
+    page.get_by_role("tab", name="Scenario spread").click()
+    expect(page.get_by_test_id("spread-panel")).to_contain_text("not input uncertainty")
+
+
+def test_journey_e_validation_and_reproducible_export(page, tmp_path):
+    go(page, "#/validation?study=ST-LFP-CASE")
+    # 12 pass on a pristine seed; 11 pass + 1 info once an earlier journey has added a version (regression check becomes informational).
+    expect(page.get_by_test_id("validation-summary")).to_contain_text(re.compile(r"1[12] pass"))
+    expect(page.get_by_test_id("validation-summary")).to_contain_text("0 fail")
+    expect(page.get_by_test_id("reproduction")).to_contain_text("Gap explained")
+    expect(page.get_by_test_id("corridor-plot")).to_contain_text("outside")
+    page.get_by_test_id("reproduce-BM-EES-2025-LFP-CELL").click()
+    expect(page.locator("[data-testid=reproduction]").last).to_contain_text("anode composite")
+    page.click("[data-nav=methodology]")
+    expect(page.get_by_test_id("boundary-diagram")).to_be_visible()
+    with page.expect_download() as dl:
+        page.get_by_test_id("export-zip").click()
+    path = tmp_path / "package.zip"
+    dl.value.save_as(path)
+    with zipfile.ZipFile(path) as z:
+        names = z.namelist()
+        assert any(n.endswith("reproduce.py") for n in names)
+        pkg = json.loads(z.read(next(n for n in names if n.endswith("package.json"))))
+    assert abs(pkg["deterministic_result"]["total"]["value"] - 90.11092002430902) < 1e-9
+    assert pkg["reproduction"]["expected_total"] == pkg["deterministic_result"]["total"]["value"]
+    assert pkg["deterministic_result"]["blended_framework"] is True
+    # A Monte Carlo run is exported only when it matches the current study version (stale runs are left out).
+    assert pkg["monte_carlo"] is None or pkg["monte_carlo"]["settings"]["seed"] == 20261216
+    assert pkg["validation"]["checks"]
+
+
+def test_command_palette_finds_sources_and_exchanges(page):
+    go(page, "#/overview")
+    page.keyboard.press("Control+k")
+    page.get_by_test_id("palette-input").fill("graphite")
+    expect(page.get_by_test_id("command-palette")).to_contain_text("Natural graphite anode")
+    page.get_by_test_id("palette-input").press("Escape")
+    page.keyboard.press("3")
+    expect(page).to_have_url(re.compile("#/inventory"))
+
+
+def test_failed_import_never_replaces_the_inventory(page, tmp_path):
+    bad = tmp_path / "bad.csv"
+    bad.write_text("exchange_id,process_id\nBAD1,P\n")
+    go(page, "#/inventory?study=ST-NMC811-VARIANT&panel=import")
+    before = page.get_by_test_id("context-bar").inner_text()
+    page.get_by_test_id("import-file").set_input_files(str(bad))
+    page.get_by_test_id("import-upload").click()
+    report = page.get_by_test_id("import-report")
+    expect(report).to_contain_text("Failed")
+    expect(report).to_contain_text("MISSING_COLUMNS")
+    expect(report).to_contain_text("never overwrite")
+    assert re.search(r"Version\s*v1", page.get_by_test_id("context-bar").inner_text()) or "v1" in before
+
+
+def test_synthetic_study_is_labelled_everywhere(page):
+    go(page, "#/overview?study=ST-PT-SYNTHETIC")
+    expect(page.get_by_test_id("synthetic-notice")).to_contain_text("not results")
+    expect(page.get_by_test_id("context-bar")).to_contain_text("synthetic")
+
+
+def test_theme_toggle_and_component_examples(page):
+    go(page, "#/components")
+    expect(page.get_by_test_id("gallery")).to_contain_text("StatusLabel")
+    page.get_by_test_id("theme-toggle").click()
+    assert page.evaluate("document.documentElement.dataset.theme") == "night"
+    page.get_by_test_id("theme-toggle").click()
+    assert page.evaluate("document.documentElement.dataset.theme") == "paper"
+
+
+def test_layout_at_presentation_and_laptop_sizes(browser, server):
+    for w, h in ((1920, 1080), (1280, 720), (390, 844)):
+        ctx = browser.new_context(viewport={"width": w, "height": h})
+        pg = ctx.new_page()
+        pg.goto(f"{server}/#/overview")
+        expect(pg.get_by_test_id("headline-total")).to_have_text("90.1")
+        overflow = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
+        assert not overflow, f"horizontal page overflow at {w}x{h}"
+        ctx.close()

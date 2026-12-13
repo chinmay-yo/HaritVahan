@@ -1,0 +1,46 @@
+/* Provenance chips carry colour + texture + code. Status labels are "inspection stamps": glyph + word + border style. */
+.prov {
+  font-family: var(--font-ui); font-weight: 400;
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  padding: 1px 7px 1px 3px; border: 1px solid var(--rule); border-radius: var(--r-stamp);
+  background: var(--sheet); font-size: var(--fs-12); line-height: 18px; white-space: nowrap; color: var(--ink);
+}
+.swatch { flex: none; width: 14px; height: 14px; border-radius: 1px; border: 1px solid currentColor; }
+.code { font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.label { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+.ip .swatch { color: var(--dye-ip); background: var(--dye-ip); }
+.ia .swatch { color: var(--dye-ia); background: repeating-linear-gradient(135deg, var(--dye-ia) 0 2px, var(--dye-ia-tint) 2px 4px); }
+.gp .swatch { color: var(--dye-gp); background: radial-gradient(circle, var(--dye-gp) 1.1px, var(--dye-gp-tint) 1.4px) 0 0 / 4px 4px; }
+.syn .swatch { color: var(--dye-syn); background: repeating-linear-gradient(45deg, var(--dye-syn) 0 1.5px, transparent 1.5px 4px), repeating-linear-gradient(-45deg, var(--dye-syn) 0 1.5px, var(--dye-syn-tint) 1.5px 4px); }
+.unresolved .swatch { color: var(--st-fail); background: var(--sheet); border-style: dashed; }
+.ip .code { color: var(--dye-ip); }
+.ia .code { color: color-mix(in srgb, var(--dye-ia) 70%, var(--ink)); }
+.gp .code { color: var(--dye-gp); }
+.syn .code { color: var(--dye-syn); }
+
+.source {
+  font-family: var(--font-ui);
+  display: inline-flex; align-items: center; gap: 4px; max-width: 100%;
+  padding: 0 6px; border: 1px solid var(--rule); border-radius: var(--r-stamp); background: var(--sheet-sunk);
+  font-size: var(--fs-12); line-height: 20px; color: var(--ink-2); white-space: nowrap; cursor: pointer; text-decoration: none;
+}
+.source:hover { border-color: var(--ink-2); color: var(--ink); }
+.source svg { flex: none; }
+.sourceUser { border-style: dashed; }
+
+.stamp {
+  font-family: var(--font-ui);
+  display: inline-flex; align-items: center; gap: 5px; padding: 0 7px 0 4px;
+  border: 1.5px solid currentColor; border-radius: var(--r-stamp);
+  font-size: var(--fs-12); font-weight: 600; line-height: 19px; white-space: nowrap; background: var(--sheet);
+}
+.glyph { display: inline-grid; place-items: center; width: 14px; height: 14px; font-size: 10px; font-weight: 700; line-height: 1; border-radius: 50%; background: currentColor; }
+.glyph > span { color: var(--sheet); }
+.pass { color: var(--st-pass); background: var(--st-pass-tint); }
+.warn { color: var(--st-warn); background: var(--st-warn-tint); border-style: dashed; }
+.fail { color: var(--st-fail); background: var(--st-fail-tint); border-style: double; border-width: 3px; line-height: 15px; }
+.info { color: var(--st-info); background: var(--st-info-tint); }
+.stale { color: var(--st-warn); background: var(--sheet); border-style: dotted; }
+.neutral { color: var(--ink-2); background: var(--sheet); border-width: 1px; }
+.lg { font-size: var(--fs-14); line-height: 24px; padding: 0 10px 0 6px; }
+.lg .glyph { width: 17px; height: 17px; font-size: 11px; }

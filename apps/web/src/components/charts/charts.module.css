@@ -1,0 +1,109 @@
+/* Chart primitives. Textures: IP solid, IA hatched, GP dotted, SYN cross-hatched; neutral/neg/pos for non-provenance series. */
+.tIP { background: var(--dye-ip); border: 1px solid var(--dye-ip); }
+.tIA { background: repeating-linear-gradient(135deg, var(--dye-ia) 0 3px, var(--dye-ia-tint) 3px 6px); border: 1px solid var(--dye-ia); }
+.tGP { background: radial-gradient(circle, var(--dye-gp) 1.25px, var(--dye-gp-tint) 1.55px) 0 0 / 4px 4px; border: 1px solid var(--dye-gp); }
+.tSYN { background: repeating-linear-gradient(45deg, var(--dye-syn) 0 1.5px, transparent 1.5px 5px), repeating-linear-gradient(-45deg, var(--dye-syn) 0 1.5px, var(--dye-syn-tint) 1.5px 5px); border: 1px solid var(--dye-syn); }
+.tneutral { background: var(--chart-bar); border: 1px solid var(--chart-bar); }
+.tmuted { background: var(--chart-bar-2); border: 1px solid var(--chart-bar-2); }
+.tneg { background: repeating-linear-gradient(90deg, var(--harit) 0 2px, transparent 2px 4px); border: 1px solid var(--harit); }
+.tpos { background: var(--st-warn); border: 1px solid var(--st-warn); }
+.tnone { background: transparent; border: 1px dashed var(--rule-strong); }
+
+/* BarList */
+.barList { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.barRow { display: grid; grid-template-columns: minmax(120px, 34%) 1fr minmax(64px, auto); align-items: center; gap: var(--s-3); padding: 4px 6px; border-radius: var(--r-control); width: 100%; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
+button.barRow { cursor: pointer; }
+button.barRow:hover { background: var(--sheet-sunk); }
+.barRowSelected { background: var(--dye-ip-tint) !important; }
+.barLabel { font-size: var(--fs-13); line-height: 1.25; min-width: 0; }
+.barLabel small { display: block; color: var(--muted); font-size: var(--fs-11); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barTrack { position: relative; height: 16px; }
+.barFill { position: absolute; top: 1px; bottom: 1px; border-radius: 1px; min-width: 2px; }
+.barZero { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--rule-strong); }
+.barValue { font-size: var(--fs-13); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.barValue small { display: block; font-size: var(--fs-11); color: var(--muted); }
+
+/* ShareBar (provenance strip) */
+.share { display: grid; gap: var(--s-2); }
+.shareTrack { display: flex; height: 22px; gap: 2px; }
+.shareTall .shareTrack { height: 34px; }
+.shareSeg { position: relative; height: 100%; min-width: 3px; border-radius: 1px; padding: 0; cursor: default; }
+button.shareSeg { cursor: pointer; }
+button.shareSeg:hover { filter: brightness(1.06) saturate(1.1); }
+.shareSeg:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.soak { animation: soak var(--dur-dye) var(--ease-out) both; transform-origin: left center; }
+@keyframes soak { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: 0; padding: 0; list-style: none; font-size: var(--fs-12); }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legendSwatch { width: 12px; height: 12px; border-radius: 1px; flex: none; }
+.legendPct { font-weight: 600; font-variant-numeric: tabular-nums; }
+.legendCode { font-weight: 600; letter-spacing: 0.02em; }
+
+/* Diverging (tornado) */
+.div { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.divRow { display: grid; grid-template-columns: minmax(140px, 38%) 1fr minmax(92px, auto); align-items: center; gap: var(--s-3); padding: 3px 6px; border-radius: var(--r-control); border: 0; background: none; text-align: left; font: inherit; color: inherit; width: 100%; }
+button.divRow { cursor: pointer; }
+button.divRow:hover { background: var(--sheet-sunk); }
+.divTrack { position: relative; height: 14px; }
+.divAxis { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--ink-2); }
+.divFill { position: absolute; top: 1px; bottom: 1px; }
+.divInc { background: var(--chart-bar); border: 1px solid var(--chart-bar); }
+.divDec { background: repeating-linear-gradient(90deg, var(--chart-bar) 0 2px, transparent 2px 4px); border: 1px solid var(--chart-bar); }
+.divValue { font-size: var(--fs-12); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.divScale { display: grid; grid-template-columns: minmax(140px, 38%) 1fr minmax(92px, auto); gap: var(--s-3); padding: 0 6px; font-size: var(--fs-11); color: var(--muted); }
+.divScale > div { display: flex; justify-content: space-between; }
+
+/* Range plot (scenario spread / corridors) and waterfall share the scale grid */
+.range { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.rangeRow { display: grid; grid-template-columns: minmax(150px, 36%) 1fr minmax(84px, auto); align-items: center; gap: var(--s-3); padding: 5px 6px; border: 0; background: none; text-align: left; font: inherit; color: inherit; width: 100%; border-radius: var(--r-control); }
+button.rangeRow { cursor: pointer; }
+button.rangeRow:hover { background: var(--sheet-sunk); }
+.rangeRowSelected { background: var(--dye-ip-tint); }
+.rangeTrack { position: relative; height: 18px; }
+.rangeBand { position: absolute; top: -6px; bottom: -6px; background: repeating-linear-gradient(90deg, var(--st-pass-tint) 0 6px, transparent 6px 8px); border-left: 1px dashed var(--st-pass); border-right: 1px dashed var(--st-pass); }
+.rangeWhisker { position: absolute; top: 8px; height: 2px; background: var(--ink-2); }
+.rangeWhisker::before, .rangeWhisker::after { content: ""; position: absolute; top: -4px; width: 1px; height: 10px; background: var(--ink-2); }
+.rangeWhisker::before { left: 0; }
+.rangeWhisker::after { right: 0; }
+.rangeDot { position: absolute; top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); border: 2px solid var(--sheet); box-shadow: 0 0 0 1px var(--ink); }
+.rangeDotHollow { background: var(--sheet); }
+.rangeDiamond { position: absolute; top: 4px; width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg); background: var(--sheet); border: 2px solid var(--ink-2); }
+.rangeGrid { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--chart-grid); }
+.axis { display: grid; grid-template-columns: minmax(150px, 36%) 1fr minmax(84px, auto); gap: var(--s-3); padding: 2px 6px 0; }
+.axisTrack { position: relative; height: 18px; border-top: 1px solid var(--rule-strong); }
+.axisTick { position: absolute; top: 2px; transform: translateX(-50%); font-size: var(--fs-11); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.axisTitle { font-size: var(--fs-11); color: var(--muted); text-align: right; align-self: start; padding-top: 2px; }
+.wfBar { position: absolute; top: 2px; bottom: 2px; min-width: 2px; }
+.wfTotal { background: var(--ink-2); border: 1px solid var(--ink-2); }
+.wfConnector { position: absolute; top: 100%; width: 1px; height: 12px; background: var(--rule-strong); }
+
+/* Histogram / trend (SVG) */
+.svgText { font-family: var(--font-ui); font-size: 11px; fill: var(--muted); }
+.svgLabel { font-family: var(--font-ui); font-size: 11px; fill: var(--ink-2); font-weight: 500; }
+.svgGrid { stroke: var(--chart-grid); stroke-width: 1; }
+.svgAxis { stroke: var(--rule-strong); stroke-width: 1; }
+.svgBar { fill: var(--chart-bar-2); }
+.svgBarIn { fill: var(--chart-bar); }
+.svgMarker { stroke: var(--ink); stroke-width: 1.5; }
+.svgMarkerDash { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.svgLine { fill: none; stroke: var(--ink); stroke-width: 2; }
+.svgPoint { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.svgPointHi { fill: var(--dye-ip); stroke: var(--dye-ip); stroke-width: 2; }
+
+/* Heatmap */
+.heat { border-collapse: separate; border-spacing: 2px; font-size: var(--fs-12); font-variant-numeric: tabular-nums; width: 100%; }
+.heat th { font-weight: 500; color: var(--ink-2); text-align: left; padding: 2px 6px; white-space: nowrap; }
+.heat thead th { text-align: center; font-size: var(--fs-11); color: var(--muted); }
+.heat td { width: 44px; height: 26px; text-align: center; border-radius: 2px; font-weight: 600; }
+.heatRow { cursor: pointer; }
+.heatRow:hover th { color: var(--ink); text-decoration: underline; }
+.heatRow:focus-visible { outline: 2px solid var(--focus); }
+.h1 { background: var(--sheet-sunk); color: var(--ink); border: 1px solid var(--rule); }
+.h2 { background: color-mix(in srgb, var(--chart-bar-2) 28%, var(--sheet)); color: var(--ink); }
+.h3 { background: color-mix(in srgb, var(--chart-bar-2) 55%, var(--sheet)); color: var(--ink); }
+.h4 { background: color-mix(in srgb, var(--ink-2) 75%, var(--sheet)); color: var(--sheet); }
+.h5 { background: var(--ink); color: var(--sheet); }
+.hnull { background: transparent; color: var(--muted); border: 1px dashed var(--rule); font-weight: 400; }
+
+.halo { paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
+.divNote { margin: 4px 0 0; font-size: var(--fs-11); color: var(--muted); }

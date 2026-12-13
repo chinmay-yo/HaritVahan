@@ -100,6 +100,10 @@ def _row_to_exchange(row: dict[str, str]) -> dict:
 
 def _semantic_checks(ex: Exchange, idx: int) -> tuple[list[dict], list[dict]]:
     errs, warns = [], []
+    if ex.quantity.uncertainty.kind.value == "LOGNORMAL_PEDIGREE" and ex.pedigree is None and ex.data_status.value != "UNRESOLVED":
+        # A pedigree-based lognormal needs the five scores; otherwise the distribution would be invented.
+        errs.append({"row": idx, "exchange_id": ex.exchange_id, "code": "PEDIGREE_REQUIRED",
+                     "message": "Pedigree-based uncertainty needs all five pedigree scores; score them or set uncertainty_kind to NOT_QUANTIFIED with a reason"})
     reg = reference.sources()
     lib = reference.factors()
     for sid in ex.source_ids:

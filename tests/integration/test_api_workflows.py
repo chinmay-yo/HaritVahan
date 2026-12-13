@@ -132,3 +132,28 @@ def test_saved_template_and_search(api):
     assert any(x.get("template_id") == t.json()["template_id"] for x in api.get("/api/v1/reference/templates").json()["templates"])
     res = api.get("/api/v1/search", params={"q": "CEA"}).json()["results"]
     assert any(x["type"] == "source" for x in res)
+
+
+def test_filtered_inventory_subtotal_is_computed_server_side(api):
+    full = api.get("/api/v1/studies/ST-LFP-CASE/inventory").json()
+    assert full["filtered"] is False and full["filtered_total"] == pytest.approx(full["core_total"])
+    log = api.get("/api/v1/studies/ST-LFP-CASE/inventory", params={"stage": "INBOUND_LOGISTICS"}).json()
+    assert log["filtered"] is True
+    assert log["filtered_total"] == pytest.approx(sum(r["value"] for r in log["rows"] if r["value"] is not None))
+    assert 0 < log["filtered_share"] < 0.02
+    gp = api.get("/api/v1/studies/ST-LFP-CASE/inventory", params={"provenance": "GLOBAL_PROXY"}).json()
+    assert all(r["global_proxy_reason"] and r["future_data_target"] for r in gp["rows"] if r["status"] != "UNRESOLVED")
+
+
+def test_resolved_scenario_exposes_override_bounds(api):
+    res = api.get("/api/v1/studies/ST-LFP-CASE/scenarios/SC-BASELINE/resolved").json()
+    params = {p["param_id"]: p for p in res["parameters"]}
+    assert params["sea_distance_km"]["overridable"] is True
+    assert params["grid_ef_gen_IN"]["overridable"] is False  # electricity parameters are set through scenario settings
+    assert "min_value" in params["sea_distance_km"] and "max_value" in params["sea_distance_km"]
+
+
+def test_inactive_reason_is_readable(api):
+    d = api.get("/api/v1/studies/ST-LFP-CASE/exchanges/X14").json()
+    assert d["status"] == "INACTIVE"
+    assert d["status_reason"] == "Inactive in this scenario: applies only when cell origin = DOMESTIC_INDIA"

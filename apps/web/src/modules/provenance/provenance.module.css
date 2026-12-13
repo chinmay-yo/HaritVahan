@@ -1,0 +1,25 @@
+.stack { display: grid; gap: var(--s-4); }
+.tabPanel { padding-top: var(--s-4); display: grid; gap: var(--s-4); }
+.classes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+@media (max-width: 1100px) { .classes { grid-template-columns: 1fr; } }
+.classCard { display: grid; gap: var(--s-2); align-content: start; padding: var(--s-4); border: 1px solid var(--rule); border-top: 4px solid var(--rule-strong); border-radius: var(--r-sheet); background: var(--sheet); }
+.cIP { border-top-color: var(--dye-ip); }
+.cIA { border-top-color: var(--dye-ia); border-top-style: dashed; }
+.cGP { border-top-color: var(--dye-gp); border-top-style: dotted; }
+.classShare { font-family: var(--font-display); font-size: var(--fs-34); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.classMeta { font-size: var(--fs-12); color: var(--muted); }
+.classDef { font-size: var(--fs-13); margin: 0; }
+.classReq { font-size: var(--fs-12); color: var(--ink-2); margin: 0; }
+.plan { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.planItem { display: grid; grid-template-columns: 72px minmax(160px, 1fr) minmax(200px, 1.3fr) minmax(200px, 1.3fr) 90px; gap: var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); font-size: var(--fs-13); align-items: start; }
+.planHead { font-size: var(--fs-12); color: var(--muted); }
+@media (max-width: 1100px) { .planItem { grid-template-columns: 60px 1fr; } .planItem > :nth-child(n+3) { grid-column: 2; } }
+.vtable { border-collapse: collapse; font-size: var(--fs-12); font-variant-numeric: tabular-nums; width: 100%; }
+.vtable th, .vtable td { padding: 4px 8px; border-bottom: 1px solid var(--rule); text-align: right; }
+.vtable th:first-child, .vtable td:first-child { text-align: left; }
+.vtable thead th { color: var(--muted); font-weight: 500; }
+.formGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s-3); }
+.formWide { grid-column: 1 / -1; }
+.values { width: 100%; border-collapse: collapse; font-size: var(--fs-12); }
+.values th, .values td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.values th { color: var(--muted); font-weight: 500; }

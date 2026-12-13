@@ -8,7 +8,7 @@ htmlcov/
 var/
 data/raw/*
 !data/raw/.gitkeep
-node_modules/
+node_modules
 apps/web/dist/
 apps/web/.tsbuild/
 dist/

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import concurrent.futures as cf
 import json
+import math
 import os
 import re
 from typing import Any
@@ -270,7 +271,10 @@ class Workbench:
                          "uncertainty_kind": e.quantity.uncertainty.kind.value, "excluded": e.excluded,
                          "exclusion_type": e.exclusion.type.value if e.exclusion else None,
                          "value": c["value"] if c else None, "share": (c["value"] / res["total"]["value"]) if c and res["total"]["value"] else None,
-                         "active_when": e.active_when})
+                         "active_when": e.active_when,
+                         "adaptation_method": e.adaptation.method if e.adaptation else None,
+                         "global_proxy_reason": e.global_proxy.reason if e.global_proxy else None,
+                         "future_data_target": e.global_proxy.future_data_target if e.global_proxy else None})
         if q:
             ql = q.lower()
             rows = [r for r in rows if ql in (r["flow_name"] + " " + r["exchange_id"] + " " + " ".join(r["source_ids"]) + " " + (r["material_key"] or "")).lower()]
@@ -287,8 +291,13 @@ class Workbench:
         total = len(rows)
         page_size = max(1, min(page_size, 500))
         start = (max(page, 1) - 1) * page_size
+        filtered = any((q, stage, provenance, status, scope))
+        filtered_total = math.fsum(r["value"] for r in rows if r["value"] is not None)
         return {"study_id": sid, "version_id": v["version_id"], "scenario_id": sc.scenario_id, "total_rows": total, "page": page,
                 "page_size": page_size, "rows": rows[start:start + page_size], "core_total": res["total"]["value"],
+                # Subtotal of the filtered rows, computed here so the UI never sums contributions itself.
+                "filtered": filtered, "filtered_total": filtered_total,
+                "filtered_share": (filtered_total / res["total"]["value"]) if res["total"]["value"] else None,
                 "declared_masses": ps.declared_masses.model_dump(), "functional_unit": ps.functional_unit.model_dump()}
 
     def exchange_detail(self, sid: str, eid: str, vid: str | None, scid: str | None) -> dict:
@@ -350,10 +359,16 @@ class Workbench:
         base = self.scenario(scs, None, v["payload"]["baseline_scenario_id"])
         sc = self.scenario(scs, scid, v["payload"]["baseline_scenario_id"])
         inv_b, inv_s = resolve(ps, base), resolve(ps, sc)
+        # Only product-system parameters are scenario-overridable; electricity-model parameters are driven by settings.
+        ps_params = {p.param_id: p for p in ps.parameters}
         return {"scenario": sc.model_dump(mode="json"), "baseline_scenario_id": base.scenario_id,
                 "parameters": [{"param_id": p.param_id, "label": p.label, "value": p.value, "unit": p.unit, "data_status": p.data_status,
                                 "origin": p.origin, "baseline_value": p.baseline_value, "source_ids": p.source_ids,
-                                "uncertainty": p.uncertainty.model_dump(mode="json", exclude_none=True)} for p in inv_s.params.values()],
+                                "uncertainty": p.uncertainty.model_dump(mode="json", exclude_none=True),
+                                "overridable": bool(ps_params[p.param_id].scenario_overridable) if p.param_id in ps_params else False,
+                                "min_value": ps_params[p.param_id].min_value if p.param_id in ps_params else None,
+                                "max_value": ps_params[p.param_id].max_value if p.param_id in ps_params else None,
+                                "notes": p.notes} for p in inv_s.params.values()],
                 "electricity": inv_s.electricity, "changes_vs_baseline": diff_resolved(inv_b, inv_s),
                 "active_exchanges": [e.exchange_id for e in inv_s.exchanges if e.status == "INCLUDED"],
                 "inactive_exchanges": [e.exchange_id for e in inv_s.exchanges if e.status == "INACTIVE"]}

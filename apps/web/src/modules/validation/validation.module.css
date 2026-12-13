@@ -1,0 +1,23 @@
+.stack { display: grid; gap: var(--s-4); }
+.summary { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: center; padding: var(--s-3) var(--s-4); border: 1px solid var(--rule); border-radius: var(--r-sheet); background: var(--sheet); font-size: var(--fs-13); }
+.summary code { font-family: var(--font-code); font-size: var(--fs-12); }
+.two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+@media (max-width: 1180px) { .two { grid-template-columns: 1fr; } }
+.groupTitle { font-size: var(--fs-13); font-weight: 600; color: var(--ink-2); margin: var(--s-2) 0 var(--s-1); }
+.checks { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.check { border-bottom: 1px solid var(--rule); }
+.checkBtn { display: grid; grid-template-columns: 96px 1fr auto; gap: var(--s-3); align-items: start; width: 100%; padding: var(--s-2) var(--s-1); border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.checkBtn:hover { background: var(--sheet-sunk); }
+.checkBtn > :first-child { justify-self: start; }
+.checkName { font-size: var(--fs-13); font-weight: 500; }
+.checkSummary { display: block; font-size: var(--fs-12); color: var(--ink-2); margin-top: 2px; }
+.chev { font-size: var(--fs-12); color: var(--muted); padding-top: 2px; }
+.detail { padding: 0 var(--s-1) var(--s-3) calc(96px + var(--s-3) + var(--s-1)); display: grid; gap: var(--s-2); }
+@media (max-width: 700px) { .detail { padding-left: var(--s-1); } .checkBtn { grid-template-columns: 1fr auto; } }
+.affected { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: var(--fs-12); }
+.bmList { margin: 0; padding: 0; list-style: none; display: grid; }
+.bm { display: grid; grid-template-columns: 1fr auto; gap: var(--s-2); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); font-size: var(--fs-13); }
+.bm:last-child { border-bottom: 0; }
+.bmMeta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: var(--fs-12); color: var(--muted); }
+.explain { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: var(--fs-13); }
+.pre { font-family: var(--font-code); font-size: var(--fs-11); white-space: pre-wrap; word-break: break-word; background: var(--sheet-sunk); padding: var(--s-2); border-radius: var(--r-control); max-height: 220px; overflow: auto; margin: 0; }

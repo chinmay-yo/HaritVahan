@@ -1,0 +1,32 @@
+.empty, .error {
+  display: grid; justify-items: start; gap: var(--s-2);
+  padding: var(--s-5); border: 1px dashed var(--rule-strong); border-radius: var(--r-sheet); background: var(--sheet-sunk);
+}
+.empty h3, .error h3 { font-size: var(--fs-14); }
+.empty p, .error p { margin: 0; color: var(--ink-2); font-size: var(--fs-13); max-width: 64ch; }
+.error { border: 1px solid var(--st-fail); border-left-width: 4px; background: var(--st-fail-tint); }
+.errorCode { font-family: var(--font-code); font-size: var(--fs-11); color: var(--st-fail); }
+.compact { padding: var(--s-3); }
+
+.skeleton { display: grid; gap: 8px; }
+.bar {
+  height: 12px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--sheet-sunk) 0%, var(--rule) 50%, var(--sheet-sunk) 100%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+.notice {
+  display: grid; grid-template-columns: auto 1fr; gap: var(--s-2) var(--s-3); align-items: start;
+  padding: var(--s-2) var(--s-3); border-radius: var(--r-control); border: 1px solid var(--rule); background: var(--sheet-sunk);
+  font-size: var(--fs-13);
+}
+.notice p { margin: 0; }
+.noticeIcon { font-weight: 700; width: 18px; height: 18px; display: inline-grid; place-items: center; border-radius: 50%; font-size: 11px; color: var(--sheet); margin-top: 1px; }
+.nInfo .noticeIcon { background: var(--st-info); }
+.nWarn { border-color: var(--st-warn); background: var(--st-warn-tint); }
+.nWarn .noticeIcon { background: var(--st-warn); }
+.nFail { border-color: var(--st-fail); background: var(--st-fail-tint); }
+.nFail .noticeIcon { background: var(--st-fail); }
+.nSyn { border-color: var(--dye-syn); background: var(--dye-syn-tint); }
+.nSyn .noticeIcon { background: var(--dye-syn); }
