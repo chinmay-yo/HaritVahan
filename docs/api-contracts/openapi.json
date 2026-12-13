@@ -1,0 +1,6670 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HaritVahan LCA Workbench API",
+    "version": "1.0.0",
+    "description": "India-adjusted, auditable battery & electric-powertrain LCA. Engine 1.0.0. Every result is an immutable snapshot with an input hash; contributions reconcile to the headline."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "summary": "Liveness and version check",
+        "tags": [
+          "meta"
+        ],
+        "operationId": "GET_api_v1_health",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/meta": {
+      "get": {
+        "summary": "Product, engine, method and reference-data versions",
+        "tags": [
+          "meta"
+        ],
+        "operationId": "GET_api_v1_meta",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/reference/sources": {
+      "get": {
+        "summary": "Source register (incl. user-added sources)",
+        "tags": [
+          "reference"
+        ],
+        "operationId": "GET_api_v1_reference_sources",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "post": {
+        "summary": "Register a new source (starts PENDING_APPROVAL)",
+        "tags": [
+          "reference"
+        ],
+        "operationId": "POST_api_v1_reference_sources",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceRecord"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/reference/sources/{source_id}": {
+      "get": {
+        "summary": "One source with usage across studies and factors",
+        "tags": [
+          "reference"
+        ],
+        "operationId": "GET_api_v1_reference_sources_source_id",
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/reference/factors": {
+      "get": {
+        "summary": "Emission-factor library",
+        "tags": [
+          "reference"
+        ],
+        "operationId": "GET_api_v1_reference_factors",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/reference/factors/{factor_id}": {
+      "get": {
+        "summary": "One emission factor with pedigree description",
+        "tags": [
+          "reference"
+        ],
+        "operationId": "GET_api_v1_reference_factors_factor_id",
+        "parameters": [
+          {
+            "name": "factor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/reference/electricity": {
+      "get": {
+        "summary": "CEA editions, T&D options, non-CO2/upstream treatment",
+        "tags": [
+          "reference"
+        ],
+        "operationId": "GET_api_v1_reference_electricity",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/reference/benchmarks": {
+      "get": {
+        "summary": "Benchmarks and plausibility corridors",
+        "tags": [
+          "reference"
+        ],
+        "operationId": "GET_api_v1_reference_benchmarks",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/reference/templates": {
+      "get": {
+        "summary": "Scenario templates (reference + saved)",
+        "tags": [
+          "reference"
+        ],
+        "operationId": "GET_api_v1_reference_templates",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/reference/pedigree": {
+      "get": {
+        "summary": "Pedigree matrix definition and variance table",
+        "tags": [
+          "reference"
+        ],
+        "operationId": "GET_api_v1_reference_pedigree",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/reference/provenance-classes": {
+      "get": {
+        "summary": "Provenance class definitions",
+        "tags": [
+          "reference"
+        ],
+        "operationId": "GET_api_v1_reference_provenance_classes",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/reference/import-schema": {
+      "get": {
+        "summary": "CSV/JSON inventory import schema",
+        "tags": [
+          "reference"
+        ],
+        "operationId": "GET_api_v1_reference_import_schema",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "summary": "Global search across studies, exchanges, scenarios, sources, factors, benchmarks",
+        "tags": [
+          "meta"
+        ],
+        "operationId": "GET_api_v1_search",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "search text (≥2 characters)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies": {
+      "get": {
+        "summary": "List studies",
+        "tags": [
+          "studies"
+        ],
+        "operationId": "GET_api_v1_studies",
+        "parameters": [
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "description": "true|false",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a study from a base product system and scenario templates",
+        "tags": [
+          "studies"
+        ],
+        "operationId": "POST_api_v1_studies",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/studies/{study_id}": {
+      "get": {
+        "summary": "Study summary with version history",
+        "tags": [
+          "studies"
+        ],
+        "operationId": "GET_api_v1_studies_study_id",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update study title, description or review status",
+        "tags": [
+          "studies"
+        ],
+        "operationId": "PATCH_api_v1_studies_study_id",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/studies/{study_id}/duplicate": {
+      "post": {
+        "summary": "Duplicate a study (new study, version 1)",
+        "tags": [
+          "studies"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_duplicate",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/studies/{study_id}/archive": {
+      "post": {
+        "summary": "Archive a study",
+        "tags": [
+          "studies"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_archive",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/studies/{study_id}/unarchive": {
+      "post": {
+        "summary": "Restore an archived study",
+        "tags": [
+          "studies"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_unarchive",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/studies/{study_id}/versions": {
+      "get": {
+        "summary": "Immutable version history",
+        "tags": [
+          "studies"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_versions",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new version by applying edit operations (copy-on-write)",
+        "tags": [
+          "studies"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_versions",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewVersionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/studies/{study_id}/versions/{version_id}": {
+      "get": {
+        "summary": "One immutable version payload",
+        "tags": [
+          "studies"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_versions_version_id",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/versions/{version_id}/diff": {
+      "get": {
+        "summary": "Changes between two versions",
+        "tags": [
+          "studies"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_versions_version_id_diff",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "against",
+            "in": "query",
+            "required": false,
+            "description": "version id to compare against",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/inventory": {
+      "get": {
+        "summary": "Inventory table (search, filter, sort, paginate)",
+        "tags": [
+          "inventory"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_inventory",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "stage",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "provenance",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "value|share|quantity|flow_name|...",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "description": "asc|desc",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "1-based",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "description": "≤500",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/exchanges/{exchange_id}": {
+      "get": {
+        "summary": "Exchange evidence drill-down",
+        "tags": [
+          "inventory"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_exchanges_exchange_id",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exchange_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/scenarios": {
+      "get": {
+        "summary": "Scenario set, templates and electricity options",
+        "tags": [
+          "scenarios"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_scenarios",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/scenarios/{scenario_id}/resolved": {
+      "get": {
+        "summary": "Resolved parameters and changes vs baseline",
+        "tags": [
+          "scenarios"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_scenarios_scenario_id_resolved",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/templates": {
+      "post": {
+        "summary": "Save a scenario as a reusable template",
+        "tags": [
+          "scenarios"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_templates",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveTemplateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/studies/{study_id}/calculate": {
+      "post": {
+        "summary": "Deterministic cradle-to-gate GWP100 (immutable run snapshot)",
+        "tags": [
+          "results"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_calculate",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/runs": {
+      "get": {
+        "summary": "Run history",
+        "tags": [
+          "results"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_runs",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}": {
+      "get": {
+        "summary": "One immutable run snapshot",
+        "tags": [
+          "results"
+        ],
+        "operationId": "GET_api_v1_runs_run_id",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/compare": {
+      "post": {
+        "summary": "Compare two scenarios (blocked if not comparable)",
+        "tags": [
+          "results"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_compare",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/compare/runs": {
+      "post": {
+        "summary": "Compare any two runs (cross-study; FU/boundary checks enforced)",
+        "tags": [
+          "results"
+        ],
+        "operationId": "POST_api_v1_compare_runs",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRunsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/spread": {
+      "post": {
+        "summary": "Between-scenario spread (deterministic totals of named scenarios)",
+        "tags": [
+          "results"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_spread",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpreadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/montecarlo": {
+      "post": {
+        "summary": "Start a fixed-seed Monte Carlo job",
+        "tags": [
+          "uncertainty"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_montecarlo",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MonteCarloRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/jobs/{job_id}": {
+      "get": {
+        "summary": "Job status and result",
+        "tags": [
+          "uncertainty"
+        ],
+        "operationId": "GET_api_v1_jobs_job_id",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/validation": {
+      "get": {
+        "summary": "Run all validation checks for a scenario",
+        "tags": [
+          "validation"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_validation",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/benchmarks/{benchmark_id}/reproduce": {
+      "post": {
+        "summary": "Reproduce a published benchmark with matched scope",
+        "tags": [
+          "validation"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_benchmarks_benchmark_id_reproduce",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "benchmark_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReproduceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/export": {
+      "get": {
+        "summary": "Export a reproducible package",
+        "tags": [
+          "export"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_export",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "json|csv|xlsx|html|pdf|zip",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mc_run_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/narrative": {
+      "get": {
+        "summary": "Deterministic, citation-grounded evidence narrative",
+        "tags": [
+          "export"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_narrative",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "version_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/ingest": {
+      "post": {
+        "summary": "Upload a CSV/JSON inventory (raw snapshot kept; promoted only if fully valid)",
+        "tags": [
+          "ingestion"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_ingest",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "description": "append|replace",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "base_version_id",
+            "in": "query",
+            "required": false,
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "append",
+                      "replace"
+                    ]
+                  },
+                  "base_version_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngestionResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/studies/{study_id}/ingestions": {
+      "get": {
+        "summary": "Ingestion history with reports",
+        "tags": [
+          "ingestion"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_ingestions",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/studies/{study_id}/annotations": {
+      "get": {
+        "summary": "Reviewer annotations",
+        "tags": [
+          "review"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_annotations",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a reviewer annotation",
+        "tags": [
+          "review"
+        ],
+        "operationId": "POST_api_v1_studies_study_id_annotations",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnotationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/annotations/{annotation_id}": {
+      "patch": {
+        "summary": "Resolve or reopen an annotation",
+        "tags": [
+          "review"
+        ],
+        "operationId": "PATCH_api_v1_annotations_annotation_id",
+        "parameters": [
+          {
+            "name": "annotation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnotationStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
+      }
+    },
+    "/api/v1/studies/{study_id}/audit": {
+      "get": {
+        "summary": "Append-only audit log for a study",
+        "tags": [
+          "review"
+        ],
+        "operationId": "GET_api_v1_studies_study_id_audit",
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Comparison": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/Comparison.schema.json",
+        "title": "Comparison",
+        "x-contract-version": "1.0.0",
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "comparability"
+        ],
+        "properties": {
+          "comparability": {
+            "type": "object",
+            "required": [
+              "comparable",
+              "blocking",
+              "warnings"
+            ]
+          },
+          "deltas": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "changed_variables": {
+            "type": "object"
+          }
+        }
+      },
+      "DeterministicResult": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/DeterministicResult.schema.json",
+        "title": "DeterministicResult",
+        "x-contract-version": "1.0.0",
+        "type": "object",
+        "required": [
+          "kind",
+          "engine",
+          "method",
+          "input_hash",
+          "product_system",
+          "scenario",
+          "functional_unit",
+          "boundary",
+          "total",
+          "contributions",
+          "provenance_share_method",
+          "excluded",
+          "unresolved",
+          "reconciliation",
+          "warnings",
+          "parameters_used"
+        ],
+        "properties": {
+          "kind": {
+            "const": "DETERMINISTIC"
+          },
+          "engine": {
+            "type": "object",
+            "required": [
+              "name",
+              "version"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            }
+          },
+          "method": {
+            "type": "object",
+            "required": [
+              "id",
+              "label",
+              "gwp"
+            ]
+          },
+          "input_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "product_system": {
+            "type": "object",
+            "required": [
+              "id",
+              "type",
+              "name"
+            ]
+          },
+          "scenario": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "settings"
+            ]
+          },
+          "functional_unit": {
+            "type": "object",
+            "required": [
+              "description",
+              "unit",
+              "basis"
+            ]
+          },
+          "boundary": {
+            "type": "object",
+            "required": [
+              "type",
+              "included_stages",
+              "excluded_stages"
+            ]
+          },
+          "total": {
+            "type": "object",
+            "required": [
+              "value",
+              "unit",
+              "per"
+            ],
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "const": "kgCO2e"
+              },
+              "per": {
+                "type": "string"
+              }
+            }
+          },
+          "cell_level_subtotal": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "contributions": {
+            "type": "object",
+            "required": [
+              "by_exchange",
+              "by_stage",
+              "by_material",
+              "by_provenance",
+              "by_gas",
+              "by_data_status"
+            ],
+            "properties": {
+              "by_exchange": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "exchange_id",
+                    "flow_name",
+                    "stage",
+                    "provenance_class",
+                    "quantity",
+                    "unit",
+                    "factor_id",
+                    "value",
+                    "components",
+                    "source_ids"
+                  ]
+                }
+              },
+              "by_stage": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "key",
+                    "value",
+                    "share"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "share": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "by_provenance": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "key",
+                    "value",
+                    "share"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "share": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "reconciliation": {
+            "type": "object",
+            "required": [
+              "ok",
+              "abs_diff",
+              "tolerance"
+            ],
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            }
+          },
+          "eol_extension": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "excluded": {
+            "type": "array"
+          },
+          "unresolved": {
+            "type": "array"
+          },
+          "warnings": {
+            "type": "array"
+          },
+          "parameters_used": {
+            "type": "array"
+          }
+        }
+      },
+      "EmissionFactor": {
+        "$defs": {
+          "DataStatus": {
+            "enum": [
+              "SOURCED",
+              "ASSUMPTION",
+              "SYNTHETIC",
+              "UNRESOLVED"
+            ],
+            "title": "DataStatus",
+            "type": "string"
+          },
+          "DistributionKind": {
+            "enum": [
+              "FIXED",
+              "LOGNORMAL_PEDIGREE",
+              "LOGNORMAL",
+              "NORMAL",
+              "UNIFORM",
+              "TRIANGULAR",
+              "NOT_QUANTIFIED"
+            ],
+            "title": "DistributionKind",
+            "type": "string"
+          },
+          "ExpressionTerm": {
+            "additionalProperties": false,
+            "description": "value = const × Π mul / Π div / Π (1 − one_minus_div).",
+            "properties": {
+              "const": {
+                "default": 1.0,
+                "title": "Const",
+                "type": "number"
+              },
+              "mul": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Mul",
+                "type": "array"
+              },
+              "div": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Div",
+                "type": "array"
+              },
+              "one_minus_div": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "One Minus Div",
+                "type": "array"
+              }
+            },
+            "title": "ExpressionTerm",
+            "type": "object"
+          },
+          "FactorComponent": {
+            "additionalProperties": false,
+            "properties": {
+              "component_id": {
+                "title": "Component Id",
+                "type": "string"
+              },
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "gas": {
+                "$ref": "#/$defs/Gas"
+              },
+              "unit": {
+                "title": "Unit",
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/ExpressionTerm"
+              },
+              "weight": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/WeightExpr"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "uncertainty": {
+                "$ref": "#/$defs/UncertaintySpec"
+              },
+              "provenance_class": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ProvenanceClass"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "source_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Source Ids",
+                "type": "array"
+              },
+              "characterisation_basis": {
+                "default": "as reported by source",
+                "title": "Characterisation Basis",
+                "type": "string"
+              },
+              "notes": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Notes"
+              }
+            },
+            "required": [
+              "component_id",
+              "label",
+              "gas",
+              "unit",
+              "value"
+            ],
+            "title": "FactorComponent",
+            "type": "object"
+          },
+          "Gas": {
+            "enum": [
+              "CO2",
+              "CH4_FOSSIL",
+              "CH4_NON_FOSSIL",
+              "N2O",
+              "CO2E"
+            ],
+            "title": "Gas",
+            "type": "string"
+          },
+          "Pedigree": {
+            "additionalProperties": false,
+            "properties": {
+              "reliability": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Reliability",
+                "type": "integer"
+              },
+              "completeness": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Completeness",
+                "type": "integer"
+              },
+              "temporal": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Temporal",
+                "type": "integer"
+              },
+              "geographical": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Geographical",
+                "type": "integer"
+              },
+              "technological": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Technological",
+                "type": "integer"
+              },
+              "geographical_override_reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Geographical Override Reason"
+              },
+              "notes": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Notes"
+              }
+            },
+            "required": [
+              "reliability",
+              "completeness",
+              "temporal",
+              "geographical",
+              "technological"
+            ],
+            "title": "Pedigree",
+            "type": "object"
+          },
+          "ProvenanceClass": {
+            "description": "Origin/adaptation label for an exchange (abstract §4.3). Describes origin, not correctness.",
+            "enum": [
+              "INDIAN_PRIMARY",
+              "INDIAN_ADAPTED",
+              "GLOBAL_PROXY"
+            ],
+            "title": "ProvenanceClass",
+            "type": "string"
+          },
+          "UncertaintySpec": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/DistributionKind",
+                "default": "FIXED"
+              },
+              "basic_variance": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Basic Variance"
+              },
+              "sigma_ln": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Sigma Ln"
+              },
+              "sd": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Sd"
+              },
+              "low": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Low"
+              },
+              "mode": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Mode"
+              },
+              "high": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "High"
+              },
+              "justification": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Justification"
+              },
+              "source_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Source Ids",
+                "type": "array"
+              },
+              "reason_not_quantified": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Reason Not Quantified"
+              }
+            },
+            "title": "UncertaintySpec",
+            "type": "object"
+          },
+          "WeightExpr": {
+            "additionalProperties": false,
+            "properties": {
+              "param": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Param"
+              },
+              "complement_of": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Complement Of"
+              }
+            },
+            "title": "WeightExpr",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "factor_id": {
+            "title": "Factor Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "geography": {
+            "title": "Geography",
+            "type": "string"
+          },
+          "reference_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reference Year"
+          },
+          "data_status": {
+            "$ref": "#/$defs/DataStatus",
+            "default": "SOURCED"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/$defs/FactorComponent"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "pedigree": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Pedigree"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "provenance_hint": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ProvenanceClass"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "material_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Material Key"
+          },
+          "recycled_content_capable": {
+            "default": false,
+            "title": "Recycled Content Capable",
+            "type": "boolean"
+          },
+          "limitations": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limitations"
+          },
+          "licence_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Licence Note"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "factor_id",
+          "name",
+          "unit",
+          "geography",
+          "components"
+        ],
+        "title": "EmissionFactor",
+        "type": "object",
+        "$id": "https://haritvahan.local/contracts/1.0.0/EmissionFactor.schema.json",
+        "x-contract-version": "1.0.0"
+      },
+      "Exchange": {
+        "$defs": {
+          "Adaptation": {
+            "additionalProperties": false,
+            "properties": {
+              "method": {
+                "title": "Method",
+                "type": "string"
+              },
+              "parameters": {
+                "additionalProperties": true,
+                "title": "Parameters",
+                "type": "object"
+              },
+              "equation": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Equation"
+              },
+              "references": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "References",
+                "type": "array"
+              },
+              "original_value_note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Original Value Note"
+              }
+            },
+            "required": [
+              "method"
+            ],
+            "title": "Adaptation",
+            "type": "object"
+          },
+          "DataStatus": {
+            "enum": [
+              "SOURCED",
+              "ASSUMPTION",
+              "SYNTHETIC",
+              "UNRESOLVED"
+            ],
+            "title": "DataStatus",
+            "type": "string"
+          },
+          "DistributionKind": {
+            "enum": [
+              "FIXED",
+              "LOGNORMAL_PEDIGREE",
+              "LOGNORMAL",
+              "NORMAL",
+              "UNIFORM",
+              "TRIANGULAR",
+              "NOT_QUANTIFIED"
+            ],
+            "title": "DistributionKind",
+            "type": "string"
+          },
+          "Exclusion": {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "$ref": "#/$defs/ExclusionType"
+              },
+              "reason": {
+                "title": "Reason",
+                "type": "string"
+              },
+              "evidence_source_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Evidence Source Ids",
+                "type": "array"
+              },
+              "screening_note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Screening Note"
+              }
+            },
+            "required": [
+              "type",
+              "reason"
+            ],
+            "title": "Exclusion",
+            "type": "object"
+          },
+          "ExclusionType": {
+            "enum": [
+              "CUT_OFF",
+              "DESIGN",
+              "BOUNDARY"
+            ],
+            "title": "ExclusionType",
+            "type": "string"
+          },
+          "FlowCategory": {
+            "enum": [
+              "MATERIAL",
+              "COMPONENT",
+              "ELECTRICITY",
+              "HEAT",
+              "TRANSPORT",
+              "WASTE"
+            ],
+            "title": "FlowCategory",
+            "type": "string"
+          },
+          "GlobalProxyNote": {
+            "additionalProperties": false,
+            "properties": {
+              "reason": {
+                "title": "Reason",
+                "type": "string"
+              },
+              "future_data_target": {
+                "title": "Future Data Target",
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason",
+              "future_data_target"
+            ],
+            "title": "GlobalProxyNote",
+            "type": "object"
+          },
+          "Pedigree": {
+            "additionalProperties": false,
+            "properties": {
+              "reliability": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Reliability",
+                "type": "integer"
+              },
+              "completeness": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Completeness",
+                "type": "integer"
+              },
+              "temporal": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Temporal",
+                "type": "integer"
+              },
+              "geographical": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Geographical",
+                "type": "integer"
+              },
+              "technological": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Technological",
+                "type": "integer"
+              },
+              "geographical_override_reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Geographical Override Reason"
+              },
+              "notes": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Notes"
+              }
+            },
+            "required": [
+              "reliability",
+              "completeness",
+              "temporal",
+              "geographical",
+              "technological"
+            ],
+            "title": "Pedigree",
+            "type": "object"
+          },
+          "ProvenanceClass": {
+            "description": "Origin/adaptation label for an exchange (abstract §4.3). Describes origin, not correctness.",
+            "enum": [
+              "INDIAN_PRIMARY",
+              "INDIAN_ADAPTED",
+              "GLOBAL_PROXY"
+            ],
+            "title": "ProvenanceClass",
+            "type": "string"
+          },
+          "QuantitySpec": {
+            "additionalProperties": false,
+            "properties": {
+              "mode": {
+                "default": "LITERAL",
+                "enum": [
+                  "LITERAL",
+                  "PARAM",
+                  "TRANSPORT",
+                  "UNRESOLVED"
+                ],
+                "title": "Mode",
+                "type": "string"
+              },
+              "original_value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Original Value"
+              },
+              "original_unit": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Original Unit"
+              },
+              "conversion_method": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Conversion Method"
+              },
+              "conversion_factor": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Conversion Factor"
+              },
+              "canonical_value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Canonical Value"
+              },
+              "canonical_unit": {
+                "title": "Canonical Unit",
+                "type": "string"
+              },
+              "param": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Param"
+              },
+              "multiplier": {
+                "default": 1.0,
+                "title": "Multiplier",
+                "type": "number"
+              },
+              "mass_param": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Mass Param"
+              },
+              "distance_param": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Distance Param"
+              },
+              "uncertainty": {
+                "$ref": "#/$defs/UncertaintySpec"
+              }
+            },
+            "required": [
+              "canonical_unit"
+            ],
+            "title": "QuantitySpec",
+            "type": "object"
+          },
+          "ScopeLevel": {
+            "enum": [
+              "CELL",
+              "PACK",
+              "POWERTRAIN",
+              "LOGISTICS"
+            ],
+            "title": "ScopeLevel",
+            "type": "string"
+          },
+          "Stage": {
+            "enum": [
+              "RAW_MATERIAL_EXTRACTION",
+              "MATERIAL_PROCESSING",
+              "CELL_COMPONENT_MANUFACTURE",
+              "PACK_POWERTRAIN_ASSEMBLY",
+              "INBOUND_LOGISTICS",
+              "USE_PHASE",
+              "MAINTENANCE",
+              "END_OF_LIFE"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "UncertaintySpec": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/DistributionKind",
+                "default": "FIXED"
+              },
+              "basic_variance": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Basic Variance"
+              },
+              "sigma_ln": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Sigma Ln"
+              },
+              "sd": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Sd"
+              },
+              "low": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Low"
+              },
+              "mode": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Mode"
+              },
+              "high": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "High"
+              },
+              "justification": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Justification"
+              },
+              "source_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Source Ids",
+                "type": "array"
+              },
+              "reason_not_quantified": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Reason Not Quantified"
+              }
+            },
+            "title": "UncertaintySpec",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "exchange_id": {
+            "title": "Exchange Id",
+            "type": "string"
+          },
+          "process_id": {
+            "title": "Process Id",
+            "type": "string"
+          },
+          "process_name": {
+            "title": "Process Name",
+            "type": "string"
+          },
+          "stage": {
+            "$ref": "#/$defs/Stage"
+          },
+          "flow_name": {
+            "title": "Flow Name",
+            "type": "string"
+          },
+          "flow_category": {
+            "$ref": "#/$defs/FlowCategory"
+          },
+          "scope_level": {
+            "$ref": "#/$defs/ScopeLevel"
+          },
+          "component_group": {
+            "title": "Component Group",
+            "type": "string"
+          },
+          "material_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Material Key"
+          },
+          "quantity": {
+            "$ref": "#/$defs/QuantitySpec"
+          },
+          "factor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Factor Id"
+          },
+          "geography": {
+            "title": "Geography",
+            "type": "string"
+          },
+          "data_geography": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Data Geography"
+          },
+          "reference_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reference Year"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "source_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Version"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Retrieved At"
+          },
+          "provenance_class": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ProvenanceClass"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "adaptation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Adaptation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "global_proxy": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GlobalProxyNote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "pedigree": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Pedigree"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "data_status": {
+            "$ref": "#/$defs/DataStatus",
+            "default": "SOURCED"
+          },
+          "licence_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Licence Note"
+          },
+          "limitations": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limitations"
+          },
+          "excluded": {
+            "default": false,
+            "title": "Excluded",
+            "type": "boolean"
+          },
+          "exclusion": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Exclusion"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "aggregates_stages": {
+            "items": {
+              "$ref": "#/$defs/Stage"
+            },
+            "title": "Aggregates Stages",
+            "type": "array"
+          },
+          "active_when": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Active When"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "exchange_id",
+          "process_id",
+          "process_name",
+          "stage",
+          "flow_name",
+          "flow_category",
+          "scope_level",
+          "component_group",
+          "quantity",
+          "geography"
+        ],
+        "title": "Exchange",
+        "type": "object",
+        "$id": "https://haritvahan.local/contracts/1.0.0/Exchange.schema.json",
+        "x-contract-version": "1.0.0"
+      },
+      "IngestionResult": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/IngestionResult.schema.json",
+        "title": "IngestionResult",
+        "x-contract-version": "1.0.0",
+        "type": "object",
+        "required": [
+          "ingestion_id",
+          "artifact_id",
+          "status",
+          "report"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "SUCCEEDED",
+              "PARTIAL",
+              "FAILED"
+            ]
+          }
+        }
+      },
+      "Job": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/Job.schema.json",
+        "title": "Job",
+        "x-contract-version": "1.0.0",
+        "type": "object",
+        "required": [
+          "job_id",
+          "kind",
+          "status",
+          "progress"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "SUCCEEDED",
+              "FAILED"
+            ]
+          },
+          "progress": {
+            "type": "number"
+          }
+        }
+      },
+      "MonteCarloResult": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/MonteCarloResult.schema.json",
+        "title": "MonteCarloResult",
+        "x-contract-version": "1.0.0",
+        "type": "object",
+        "required": [
+          "kind",
+          "label",
+          "settings",
+          "input_hash",
+          "statistics",
+          "histogram",
+          "sensitivity",
+          "not_quantified"
+        ],
+        "properties": {
+          "kind": {
+            "const": "MONTE_CARLO"
+          },
+          "settings": {
+            "type": "object",
+            "required": [
+              "runs",
+              "seed",
+              "sampler"
+            ],
+            "properties": {
+              "runs": {
+                "type": "integer"
+              },
+              "seed": {
+                "type": "integer"
+              }
+            }
+          },
+          "statistics": {
+            "type": "object",
+            "required": [
+              "median",
+              "p5",
+              "p95",
+              "mean",
+              "std"
+            ]
+          },
+          "histogram": {
+            "type": "object",
+            "required": [
+              "bin_edges",
+              "counts"
+            ]
+          },
+          "sensitivity": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "input_id",
+                "input_type",
+                "label",
+                "spearman_rho",
+                "rho_squared_share"
+              ]
+            }
+          }
+        }
+      },
+      "Parameter": {
+        "$defs": {
+          "DataStatus": {
+            "enum": [
+              "SOURCED",
+              "ASSUMPTION",
+              "SYNTHETIC",
+              "UNRESOLVED"
+            ],
+            "title": "DataStatus",
+            "type": "string"
+          },
+          "DistributionKind": {
+            "enum": [
+              "FIXED",
+              "LOGNORMAL_PEDIGREE",
+              "LOGNORMAL",
+              "NORMAL",
+              "UNIFORM",
+              "TRIANGULAR",
+              "NOT_QUANTIFIED"
+            ],
+            "title": "DistributionKind",
+            "type": "string"
+          },
+          "Pedigree": {
+            "additionalProperties": false,
+            "properties": {
+              "reliability": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Reliability",
+                "type": "integer"
+              },
+              "completeness": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Completeness",
+                "type": "integer"
+              },
+              "temporal": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Temporal",
+                "type": "integer"
+              },
+              "geographical": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Geographical",
+                "type": "integer"
+              },
+              "technological": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Technological",
+                "type": "integer"
+              },
+              "geographical_override_reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Geographical Override Reason"
+              },
+              "notes": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Notes"
+              }
+            },
+            "required": [
+              "reliability",
+              "completeness",
+              "temporal",
+              "geographical",
+              "technological"
+            ],
+            "title": "Pedigree",
+            "type": "object"
+          },
+          "UncertaintySpec": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/DistributionKind",
+                "default": "FIXED"
+              },
+              "basic_variance": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Basic Variance"
+              },
+              "sigma_ln": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Sigma Ln"
+              },
+              "sd": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Sd"
+              },
+              "low": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Low"
+              },
+              "mode": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Mode"
+              },
+              "high": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "High"
+              },
+              "justification": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Justification"
+              },
+              "source_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Source Ids",
+                "type": "array"
+              },
+              "reason_not_quantified": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Reason Not Quantified"
+              }
+            },
+            "title": "UncertaintySpec",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "param_id": {
+            "title": "Param Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "data_status": {
+            "$ref": "#/$defs/DataStatus",
+            "default": "SOURCED"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "uncertainty": {
+            "$ref": "#/$defs/UncertaintySpec"
+          },
+          "pedigree": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Pedigree"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "scenario_overridable": {
+            "default": true,
+            "title": "Scenario Overridable",
+            "type": "boolean"
+          },
+          "min_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Min Value"
+          },
+          "max_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max Value"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "param_id",
+          "label",
+          "value",
+          "unit"
+        ],
+        "title": "Parameter",
+        "type": "object",
+        "$id": "https://haritvahan.local/contracts/1.0.0/Parameter.schema.json",
+        "x-contract-version": "1.0.0"
+      },
+      "Pedigree": {
+        "additionalProperties": false,
+        "properties": {
+          "reliability": {
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Reliability",
+            "type": "integer"
+          },
+          "completeness": {
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Completeness",
+            "type": "integer"
+          },
+          "temporal": {
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Temporal",
+            "type": "integer"
+          },
+          "geographical": {
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Geographical",
+            "type": "integer"
+          },
+          "technological": {
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Technological",
+            "type": "integer"
+          },
+          "geographical_override_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Geographical Override Reason"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "reliability",
+          "completeness",
+          "temporal",
+          "geographical",
+          "technological"
+        ],
+        "title": "Pedigree",
+        "type": "object",
+        "$id": "https://haritvahan.local/contracts/1.0.0/Pedigree.schema.json",
+        "x-contract-version": "1.0.0"
+      },
+      "ProductSystem": {
+        "$defs": {
+          "Adaptation": {
+            "additionalProperties": false,
+            "properties": {
+              "method": {
+                "title": "Method",
+                "type": "string"
+              },
+              "parameters": {
+                "additionalProperties": true,
+                "title": "Parameters",
+                "type": "object"
+              },
+              "equation": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Equation"
+              },
+              "references": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "References",
+                "type": "array"
+              },
+              "original_value_note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Original Value Note"
+              }
+            },
+            "required": [
+              "method"
+            ],
+            "title": "Adaptation",
+            "type": "object"
+          },
+          "Boundary": {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "const": "CRADLE_TO_GATE",
+                "default": "CRADLE_TO_GATE",
+                "title": "Type",
+                "type": "string"
+              },
+              "included_stages": {
+                "items": {
+                  "$ref": "#/$defs/Stage"
+                },
+                "title": "Included Stages",
+                "type": "array"
+              },
+              "excluded_stages": {
+                "items": {
+                  "$ref": "#/$defs/Stage"
+                },
+                "title": "Excluded Stages",
+                "type": "array"
+              },
+              "gate_description": {
+                "title": "Gate Description",
+                "type": "string"
+              },
+              "eol_extension_available": {
+                "default": true,
+                "title": "Eol Extension Available",
+                "type": "boolean"
+              },
+              "cut_off_rule": {
+                "default": "Exclude flows below ~1% of mass AND of GHG where evidence supports; every exclusion logged.",
+                "title": "Cut Off Rule",
+                "type": "string"
+              }
+            },
+            "required": [
+              "included_stages",
+              "excluded_stages",
+              "gate_description"
+            ],
+            "title": "Boundary",
+            "type": "object"
+          },
+          "DataStatus": {
+            "enum": [
+              "SOURCED",
+              "ASSUMPTION",
+              "SYNTHETIC",
+              "UNRESOLVED"
+            ],
+            "title": "DataStatus",
+            "type": "string"
+          },
+          "DeclaredMasses": {
+            "additionalProperties": false,
+            "properties": {
+              "cell_mass_kg_per_fu": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Cell Mass Kg Per Fu"
+              },
+              "pack_mass_kg_per_fu": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Pack Mass Kg Per Fu"
+              },
+              "product_mass_kg": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Product Mass Kg"
+              },
+              "mass_balance_tolerance_pct": {
+                "default": 2.0,
+                "title": "Mass Balance Tolerance Pct",
+                "type": "number"
+              },
+              "derivation": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Derivation"
+              }
+            },
+            "title": "DeclaredMasses",
+            "type": "object"
+          },
+          "DistributionKind": {
+            "enum": [
+              "FIXED",
+              "LOGNORMAL_PEDIGREE",
+              "LOGNORMAL",
+              "NORMAL",
+              "UNIFORM",
+              "TRIANGULAR",
+              "NOT_QUANTIFIED"
+            ],
+            "title": "DistributionKind",
+            "type": "string"
+          },
+          "Exchange": {
+            "additionalProperties": false,
+            "properties": {
+              "exchange_id": {
+                "title": "Exchange Id",
+                "type": "string"
+              },
+              "process_id": {
+                "title": "Process Id",
+                "type": "string"
+              },
+              "process_name": {
+                "title": "Process Name",
+                "type": "string"
+              },
+              "stage": {
+                "$ref": "#/$defs/Stage"
+              },
+              "flow_name": {
+                "title": "Flow Name",
+                "type": "string"
+              },
+              "flow_category": {
+                "$ref": "#/$defs/FlowCategory"
+              },
+              "scope_level": {
+                "$ref": "#/$defs/ScopeLevel"
+              },
+              "component_group": {
+                "title": "Component Group",
+                "type": "string"
+              },
+              "material_key": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Material Key"
+              },
+              "quantity": {
+                "$ref": "#/$defs/QuantitySpec"
+              },
+              "factor_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Factor Id"
+              },
+              "geography": {
+                "title": "Geography",
+                "type": "string"
+              },
+              "data_geography": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Data Geography"
+              },
+              "reference_year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Reference Year"
+              },
+              "source_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Source Ids",
+                "type": "array"
+              },
+              "source_version": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Source Version"
+              },
+              "retrieved_at": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Retrieved At"
+              },
+              "provenance_class": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ProvenanceClass"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "adaptation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Adaptation"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "global_proxy": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/GlobalProxyNote"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "pedigree": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Pedigree"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "data_status": {
+                "$ref": "#/$defs/DataStatus",
+                "default": "SOURCED"
+              },
+              "licence_note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Licence Note"
+              },
+              "limitations": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Limitations"
+              },
+              "excluded": {
+                "default": false,
+                "title": "Excluded",
+                "type": "boolean"
+              },
+              "exclusion": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Exclusion"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "aggregates_stages": {
+                "items": {
+                  "$ref": "#/$defs/Stage"
+                },
+                "title": "Aggregates Stages",
+                "type": "array"
+              },
+              "active_when": {
+                "anyOf": [
+                  {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Active When"
+              },
+              "notes": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Notes"
+              }
+            },
+            "required": [
+              "exchange_id",
+              "process_id",
+              "process_name",
+              "stage",
+              "flow_name",
+              "flow_category",
+              "scope_level",
+              "component_group",
+              "quantity",
+              "geography"
+            ],
+            "title": "Exchange",
+            "type": "object"
+          },
+          "Exclusion": {
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "$ref": "#/$defs/ExclusionType"
+              },
+              "reason": {
+                "title": "Reason",
+                "type": "string"
+              },
+              "evidence_source_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Evidence Source Ids",
+                "type": "array"
+              },
+              "screening_note": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Screening Note"
+              }
+            },
+            "required": [
+              "type",
+              "reason"
+            ],
+            "title": "Exclusion",
+            "type": "object"
+          },
+          "ExclusionType": {
+            "enum": [
+              "CUT_OFF",
+              "DESIGN",
+              "BOUNDARY"
+            ],
+            "title": "ExclusionType",
+            "type": "string"
+          },
+          "FlowCategory": {
+            "enum": [
+              "MATERIAL",
+              "COMPONENT",
+              "ELECTRICITY",
+              "HEAT",
+              "TRANSPORT",
+              "WASTE"
+            ],
+            "title": "FlowCategory",
+            "type": "string"
+          },
+          "FunctionalUnit": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "title": "Description",
+                "type": "string"
+              },
+              "quantity": {
+                "default": 1.0,
+                "title": "Quantity",
+                "type": "number"
+              },
+              "unit": {
+                "title": "Unit",
+                "type": "string"
+              },
+              "basis": {
+                "title": "Basis",
+                "type": "string"
+              },
+              "per_kg_reporting": {
+                "default": false,
+                "title": "Per Kg Reporting",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "description",
+              "unit",
+              "basis"
+            ],
+            "title": "FunctionalUnit",
+            "type": "object"
+          },
+          "GlobalProxyNote": {
+            "additionalProperties": false,
+            "properties": {
+              "reason": {
+                "title": "Reason",
+                "type": "string"
+              },
+              "future_data_target": {
+                "title": "Future Data Target",
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason",
+              "future_data_target"
+            ],
+            "title": "GlobalProxyNote",
+            "type": "object"
+          },
+          "Parameter": {
+            "additionalProperties": false,
+            "properties": {
+              "param_id": {
+                "title": "Param Id",
+                "type": "string"
+              },
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "value": {
+                "title": "Value",
+                "type": "number"
+              },
+              "unit": {
+                "title": "Unit",
+                "type": "string"
+              },
+              "data_status": {
+                "$ref": "#/$defs/DataStatus",
+                "default": "SOURCED"
+              },
+              "source_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Source Ids",
+                "type": "array"
+              },
+              "uncertainty": {
+                "$ref": "#/$defs/UncertaintySpec"
+              },
+              "pedigree": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Pedigree"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "scenario_overridable": {
+                "default": true,
+                "title": "Scenario Overridable",
+                "type": "boolean"
+              },
+              "min_value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Min Value"
+              },
+              "max_value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Max Value"
+              },
+              "notes": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Notes"
+              }
+            },
+            "required": [
+              "param_id",
+              "label",
+              "value",
+              "unit"
+            ],
+            "title": "Parameter",
+            "type": "object"
+          },
+          "Pedigree": {
+            "additionalProperties": false,
+            "properties": {
+              "reliability": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Reliability",
+                "type": "integer"
+              },
+              "completeness": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Completeness",
+                "type": "integer"
+              },
+              "temporal": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Temporal",
+                "type": "integer"
+              },
+              "geographical": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Geographical",
+                "type": "integer"
+              },
+              "technological": {
+                "maximum": 5,
+                "minimum": 1,
+                "title": "Technological",
+                "type": "integer"
+              },
+              "geographical_override_reason": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Geographical Override Reason"
+              },
+              "notes": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Notes"
+              }
+            },
+            "required": [
+              "reliability",
+              "completeness",
+              "temporal",
+              "geographical",
+              "technological"
+            ],
+            "title": "Pedigree",
+            "type": "object"
+          },
+          "ProductSystemType": {
+            "enum": [
+              "BATTERY_PACK",
+              "ELECTRIC_POWERTRAIN"
+            ],
+            "title": "ProductSystemType",
+            "type": "string"
+          },
+          "ProvenanceClass": {
+            "description": "Origin/adaptation label for an exchange (abstract §4.3). Describes origin, not correctness.",
+            "enum": [
+              "INDIAN_PRIMARY",
+              "INDIAN_ADAPTED",
+              "GLOBAL_PROXY"
+            ],
+            "title": "ProvenanceClass",
+            "type": "string"
+          },
+          "QuantitySpec": {
+            "additionalProperties": false,
+            "properties": {
+              "mode": {
+                "default": "LITERAL",
+                "enum": [
+                  "LITERAL",
+                  "PARAM",
+                  "TRANSPORT",
+                  "UNRESOLVED"
+                ],
+                "title": "Mode",
+                "type": "string"
+              },
+              "original_value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Original Value"
+              },
+              "original_unit": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Original Unit"
+              },
+              "conversion_method": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Conversion Method"
+              },
+              "conversion_factor": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Conversion Factor"
+              },
+              "canonical_value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Canonical Value"
+              },
+              "canonical_unit": {
+                "title": "Canonical Unit",
+                "type": "string"
+              },
+              "param": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Param"
+              },
+              "multiplier": {
+                "default": 1.0,
+                "title": "Multiplier",
+                "type": "number"
+              },
+              "mass_param": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Mass Param"
+              },
+              "distance_param": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Distance Param"
+              },
+              "uncertainty": {
+                "$ref": "#/$defs/UncertaintySpec"
+              }
+            },
+            "required": [
+              "canonical_unit"
+            ],
+            "title": "QuantitySpec",
+            "type": "object"
+          },
+          "ScopeLevel": {
+            "enum": [
+              "CELL",
+              "PACK",
+              "POWERTRAIN",
+              "LOGISTICS"
+            ],
+            "title": "ScopeLevel",
+            "type": "string"
+          },
+          "Stage": {
+            "enum": [
+              "RAW_MATERIAL_EXTRACTION",
+              "MATERIAL_PROCESSING",
+              "CELL_COMPONENT_MANUFACTURE",
+              "PACK_POWERTRAIN_ASSEMBLY",
+              "INBOUND_LOGISTICS",
+              "USE_PHASE",
+              "MAINTENANCE",
+              "END_OF_LIFE"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "UncertaintySpec": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/DistributionKind",
+                "default": "FIXED"
+              },
+              "basic_variance": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Basic Variance"
+              },
+              "sigma_ln": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Sigma Ln"
+              },
+              "sd": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Sd"
+              },
+              "low": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Low"
+              },
+              "mode": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Mode"
+              },
+              "high": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "High"
+              },
+              "justification": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Justification"
+              },
+              "source_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Source Ids",
+                "type": "array"
+              },
+              "reason_not_quantified": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Reason Not Quantified"
+              }
+            },
+            "title": "UncertaintySpec",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "product_system_id": {
+            "title": "Product System Id",
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/$defs/ProductSystemType"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "chemistry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Chemistry"
+          },
+          "application": {
+            "title": "Application",
+            "type": "string"
+          },
+          "functional_unit": {
+            "$ref": "#/$defs/FunctionalUnit"
+          },
+          "reference_flow": {
+            "title": "Reference Flow",
+            "type": "string"
+          },
+          "boundary": {
+            "$ref": "#/$defs/Boundary"
+          },
+          "declared_masses": {
+            "$ref": "#/$defs/DeclaredMasses"
+          },
+          "parameters": {
+            "items": {
+              "$ref": "#/$defs/Parameter"
+            },
+            "title": "Parameters",
+            "type": "array"
+          },
+          "exchanges": {
+            "items": {
+              "$ref": "#/$defs/Exchange"
+            },
+            "title": "Exchanges",
+            "type": "array"
+          },
+          "factory_location": {
+            "title": "Factory Location",
+            "type": "string"
+          },
+          "cell_format": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cell Format"
+          },
+          "representative_system_notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Representative System Notes",
+            "type": "array"
+          },
+          "synthetic": {
+            "default": false,
+            "title": "Synthetic",
+            "type": "boolean"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "product_system_id",
+          "type",
+          "name",
+          "application",
+          "functional_unit",
+          "reference_flow",
+          "boundary",
+          "factory_location"
+        ],
+        "title": "ProductSystem",
+        "type": "object",
+        "$id": "https://haritvahan.local/contracts/1.0.0/ProductSystem.schema.json",
+        "x-contract-version": "1.0.0"
+      },
+      "RunEnvelope": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/RunEnvelope.schema.json",
+        "title": "RunEnvelope",
+        "x-contract-version": "1.0.0",
+        "type": "object",
+        "required": [
+          "run_id",
+          "study_id",
+          "version_id",
+          "scenario_id",
+          "kind",
+          "input_hash",
+          "engine_version",
+          "method_id",
+          "result"
+        ],
+        "properties": {
+          "result": {
+            "type": "object"
+          }
+        }
+      },
+      "Scenario": {
+        "$defs": {
+          "ScenarioSettings": {
+            "additionalProperties": false,
+            "properties": {
+              "cell_origin": {
+                "default": "IMPORTED_CHINA",
+                "enum": [
+                  "IMPORTED_CHINA",
+                  "DOMESTIC_INDIA"
+                ],
+                "title": "Cell Origin",
+                "type": "string"
+              },
+              "cea_edition": {
+                "default": "CEA_V22_FY2025_26",
+                "title": "Cea Edition",
+                "type": "string"
+              },
+              "td_loss_option": {
+                "default": "ALL_INDIA_TD_2022_23",
+                "title": "Td Loss Option",
+                "type": "string"
+              },
+              "include_non_co2": {
+                "default": true,
+                "title": "Include Non Co2",
+                "type": "boolean"
+              },
+              "include_upstream": {
+                "default": true,
+                "title": "Include Upstream",
+                "type": "boolean"
+              },
+              "user_low_carbon_factor": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "User Low Carbon Factor"
+              },
+              "user_low_carbon_justification": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "User Low Carbon Justification"
+              },
+              "domestic_leg_mode": {
+                "default": "ROAD",
+                "enum": [
+                  "ROAD",
+                  "RAIL"
+                ],
+                "title": "Domestic Leg Mode",
+                "type": "string"
+              },
+              "eol_enabled": {
+                "default": false,
+                "title": "Eol Enabled",
+                "type": "boolean"
+              },
+              "eol_recovery_option": {
+                "default": "BWMR_2026_27_90",
+                "title": "Eol Recovery Option",
+                "type": "string"
+              },
+              "electricity_location_override": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Electricity Location Override"
+              },
+              "scope_level_filter": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ScopeLevel"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "title": "ScenarioSettings",
+            "type": "object"
+          },
+          "ScopeLevel": {
+            "enum": [
+              "CELL",
+              "PACK",
+              "POWERTRAIN",
+              "LOGISTICS"
+            ],
+            "title": "ScopeLevel",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "scenario_id": {
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "kind": {
+            "default": "ALTERNATIVE",
+            "enum": [
+              "BASELINE",
+              "ALTERNATIVE",
+              "SENSITIVITY"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/$defs/ScenarioSettings"
+          },
+          "parameter_overrides": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Parameter Overrides",
+            "type": "object"
+          },
+          "assumption_owner": {
+            "default": "Team HaritVahan",
+            "title": "Assumption Owner",
+            "type": "string"
+          },
+          "confidence": {
+            "default": "MEDIUM",
+            "enum": [
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Template Id"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "name"
+        ],
+        "title": "Scenario",
+        "type": "object",
+        "$id": "https://haritvahan.local/contracts/1.0.0/Scenario.schema.json",
+        "x-contract-version": "1.0.0"
+      },
+      "ScenarioSettings": {
+        "$defs": {
+          "ScopeLevel": {
+            "enum": [
+              "CELL",
+              "PACK",
+              "POWERTRAIN",
+              "LOGISTICS"
+            ],
+            "title": "ScopeLevel",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "cell_origin": {
+            "default": "IMPORTED_CHINA",
+            "enum": [
+              "IMPORTED_CHINA",
+              "DOMESTIC_INDIA"
+            ],
+            "title": "Cell Origin",
+            "type": "string"
+          },
+          "cea_edition": {
+            "default": "CEA_V22_FY2025_26",
+            "title": "Cea Edition",
+            "type": "string"
+          },
+          "td_loss_option": {
+            "default": "ALL_INDIA_TD_2022_23",
+            "title": "Td Loss Option",
+            "type": "string"
+          },
+          "include_non_co2": {
+            "default": true,
+            "title": "Include Non Co2",
+            "type": "boolean"
+          },
+          "include_upstream": {
+            "default": true,
+            "title": "Include Upstream",
+            "type": "boolean"
+          },
+          "user_low_carbon_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "User Low Carbon Factor"
+          },
+          "user_low_carbon_justification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "User Low Carbon Justification"
+          },
+          "domestic_leg_mode": {
+            "default": "ROAD",
+            "enum": [
+              "ROAD",
+              "RAIL"
+            ],
+            "title": "Domestic Leg Mode",
+            "type": "string"
+          },
+          "eol_enabled": {
+            "default": false,
+            "title": "Eol Enabled",
+            "type": "boolean"
+          },
+          "eol_recovery_option": {
+            "default": "BWMR_2026_27_90",
+            "title": "Eol Recovery Option",
+            "type": "string"
+          },
+          "electricity_location_override": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Electricity Location Override"
+          },
+          "scope_level_filter": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ScopeLevel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "title": "ScenarioSettings",
+        "type": "object",
+        "$id": "https://haritvahan.local/contracts/1.0.0/ScenarioSettings.schema.json",
+        "x-contract-version": "1.0.0"
+      },
+      "SourceRecord": {
+        "$defs": {
+          "SourceValue": {
+            "additionalProperties": false,
+            "properties": {
+              "key": {
+                "title": "Key",
+                "type": "string"
+              },
+              "value": {
+                "title": "Value",
+                "type": "number"
+              },
+              "unit": {
+                "title": "Unit",
+                "type": "string"
+              },
+              "locator": {
+                "title": "Locator",
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "value",
+              "unit",
+              "locator"
+            ],
+            "title": "SourceValue",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "publisher": {
+            "title": "Publisher",
+            "type": "string"
+          },
+          "authors": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Authors"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Year"
+          },
+          "source_type": {
+            "title": "Source Type",
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Url"
+          },
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Doi"
+          },
+          "access_method": {
+            "title": "Access Method",
+            "type": "string"
+          },
+          "licence": {
+            "title": "Licence",
+            "type": "string"
+          },
+          "redistribution_allowed": {
+            "default": false,
+            "title": "Redistribution Allowed",
+            "type": "boolean"
+          },
+          "allowed_use": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Allowed Use"
+          },
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Attribution"
+          },
+          "publication_date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Publication Date"
+          },
+          "observation_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Observation Period"
+          },
+          "retrieved_at": {
+            "title": "Retrieved At",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Version"
+          },
+          "geography": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Geography"
+          },
+          "technology": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Technology"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Units"
+          },
+          "values_used": {
+            "items": {
+              "$ref": "#/$defs/SourceValue"
+            },
+            "title": "Values Used",
+            "type": "array"
+          },
+          "known_gaps": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Known Gaps"
+          },
+          "limitations": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Limitations"
+          },
+          "status": {
+            "default": "ACTIVE",
+            "enum": [
+              "ACTIVE",
+              "PENDING_APPROVAL",
+              "UNAVAILABLE",
+              "SUPERSEDED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "reliability_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reliability Note"
+          },
+          "raw_artifact_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Raw Artifact Ref"
+          },
+          "checksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Checksum"
+          }
+        },
+        "required": [
+          "source_id",
+          "title",
+          "publisher",
+          "source_type",
+          "access_method",
+          "licence",
+          "retrieved_at"
+        ],
+        "title": "SourceRecord",
+        "type": "object",
+        "$id": "https://haritvahan.local/contracts/1.0.0/SourceRecord.schema.json",
+        "x-contract-version": "1.0.0"
+      },
+      "UncertaintySpec": {
+        "$defs": {
+          "DistributionKind": {
+            "enum": [
+              "FIXED",
+              "LOGNORMAL_PEDIGREE",
+              "LOGNORMAL",
+              "NORMAL",
+              "UNIFORM",
+              "TRIANGULAR",
+              "NOT_QUANTIFIED"
+            ],
+            "title": "DistributionKind",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/DistributionKind",
+            "default": "FIXED"
+          },
+          "basic_variance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Basic Variance"
+          },
+          "sigma_ln": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sigma Ln"
+          },
+          "sd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Sd"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Low"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Mode"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "High"
+          },
+          "justification": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Justification"
+          },
+          "source_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Source Ids",
+            "type": "array"
+          },
+          "reason_not_quantified": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason Not Quantified"
+          }
+        },
+        "title": "UncertaintySpec",
+        "type": "object",
+        "$id": "https://haritvahan.local/contracts/1.0.0/UncertaintySpec.schema.json",
+        "x-contract-version": "1.0.0"
+      },
+      "ValidationReport": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/ValidationReport.schema.json",
+        "title": "ValidationReport",
+        "x-contract-version": "1.0.0",
+        "type": "object",
+        "required": [
+          "overall",
+          "counts",
+          "checks",
+          "input_hash"
+        ],
+        "properties": {
+          "overall": {
+            "enum": [
+              "PASS",
+              "WARN",
+              "FAIL"
+            ]
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "check_id",
+                "name",
+                "status",
+                "summary",
+                "details",
+                "affected"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "PASS",
+                    "WARN",
+                    "FAIL",
+                    "INFO"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "CreateStudyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Description",
+            "type": "string"
+          },
+          "base_product_system_id": {
+            "default": "PS-LFP-E2W3W-PACK",
+            "enum": [
+              "PS-LFP-E2W3W-PACK",
+              "PS-NMC811-E2W3W-PACK",
+              "PS-E2W-POWERTRAIN-SYNTH"
+            ],
+            "title": "Base Product System Id",
+            "type": "string"
+          },
+          "template_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Template Ids"
+          },
+          "geography": {
+            "default": "IN",
+            "title": "Geography",
+            "type": "string"
+          },
+          "reference_year": {
+            "default": 2026,
+            "maximum": 2100,
+            "minimum": 2000,
+            "title": "Reference Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "CreateStudyRequest",
+        "type": "object"
+      },
+      "UpdateStudyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Description"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DRAFT",
+                  "IN_REVIEW",
+                  "FINAL"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Status"
+          }
+        },
+        "title": "UpdateStudyRequest",
+        "type": "object"
+      },
+      "DuplicateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Title"
+          }
+        },
+        "title": "DuplicateRequest",
+        "type": "object"
+      },
+      "NewVersionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "base_version_id": {
+            "title": "Base Version Id",
+            "type": "string"
+          },
+          "ops": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Ops",
+            "type": "array"
+          },
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_version_id",
+          "ops"
+        ],
+        "title": "NewVersionRequest",
+        "type": "object"
+      },
+      "SaveTemplateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario_id": {
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          }
+        },
+        "required": [
+          "scenario_id"
+        ],
+        "title": "SaveTemplateRequest",
+        "type": "object"
+      },
+      "CalculateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scenario Id"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Version Id"
+          }
+        },
+        "title": "CalculateRequest",
+        "type": "object"
+      },
+      "CompareRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario_a": {
+            "title": "Scenario A",
+            "type": "string"
+          },
+          "scenario_b": {
+            "title": "Scenario B",
+            "type": "string"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Version Id"
+          }
+        },
+        "required": [
+          "scenario_a",
+          "scenario_b"
+        ],
+        "title": "CompareRequest",
+        "type": "object"
+      },
+      "CompareRunsRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "run_a": {
+            "title": "Run A",
+            "type": "string"
+          },
+          "run_b": {
+            "title": "Run B",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_a",
+          "run_b"
+        ],
+        "title": "CompareRunsRequest",
+        "type": "object"
+      },
+      "SpreadRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scenario Ids"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Version Id"
+          }
+        },
+        "title": "SpreadRequest",
+        "type": "object"
+      },
+      "MonteCarloRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scenario Id"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Version Id"
+          },
+          "runs": {
+            "default": 10000,
+            "maximum": 200000,
+            "minimum": 100,
+            "title": "Runs",
+            "type": "integer"
+          },
+          "seed": {
+            "default": 20261216,
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "MonteCarloRequest",
+        "type": "object"
+      },
+      "ReproduceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scenario Id"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Version Id"
+          }
+        },
+        "title": "ReproduceRequest",
+        "type": "object"
+      },
+      "AnnotationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "author": {
+            "default": "reviewer",
+            "maxLength": 80,
+            "title": "Author",
+            "type": "string"
+          },
+          "target_type": {
+            "default": "study",
+            "enum": [
+              "study",
+              "exchange",
+              "scenario",
+              "result",
+              "source"
+            ],
+            "title": "Target Type",
+            "type": "string"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target Id"
+          },
+          "version_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Version Id"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "AnnotationRequest",
+        "type": "object"
+      },
+      "AnnotationStatusRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "OPEN",
+              "RESOLVED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "actor": {
+            "default": "reviewer",
+            "maxLength": 80,
+            "title": "Actor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "AnnotationStatusRequest",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Required for editing endpoints only when HV_AUTH_TOKEN is set."
+      }
+    }
+  }
+}

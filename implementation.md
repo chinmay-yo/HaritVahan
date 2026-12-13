@@ -1,0 +1,245 @@
+# Implementation guide
+
+What each HaritVahan feature does, how it is built, and which tests prove it. Feature numbering follows `features.md`; module boundaries follow `agents.md` §4. File paths are relative to the repository root.
+
+- [1. System at a glance](#1-system-at-a-glance)
+- [2. P0 features](#2-p0-features)
+- [3. P1 features](#3-p1-features)
+- [4. Workbench interface](#4-workbench-interface)
+- [5. Non-functional requirements](#5-non-functional-requirements)
+- [6. Bloomberg patterns adopted and dropped](#6-bloomberg-patterns-adopted-and-dropped)
+- [7. Delivery: container, CI, deployment, release](#7-delivery-container-ci-deployment-release)
+- [8. Tests](#8-tests)
+- [9. Known gaps and next steps](#9-known-gaps-and-next-steps)
+
+## 1. System at a glance
+
+| Layer | Technology | Location |
+|---|---|---|
+| Domain (science) | Python 3.13, Pydantic 2 (strict models), NumPy | `lca_core/` |
+| API and persistence | Starlette 1.7, uvicorn, SQLite (WAL, append-only triggers) | `services/api/` |
+| Workbench | React 19, TypeScript 6, esbuild, CSS modules, hand-built SVG/CSS charts | `apps/web/` |
+| Reference data | JSON built from a source register with locators | `data/reference/`, `scripts/build_reference_data.py` |
+| Contracts | JSON Schema (contract 1.0.0), OpenAPI 3.1 | `packages/contracts/`, `/api/v1/openapi.json` |
+
+The rule that holds everything together: **a number cannot enter the model without a source record.** `scripts/build_reference_data.py` reads every value through `sv(source_id, key)` from `data/reference/sources.json`, where each value carries a locator (table, page or figure). Factors, parameters, case studies and benchmarks are generated from those values, and CI fails if the generated data drifts.
+
+## 2. P0 features
+
+### P0.1 Study workspace and versioning
+
+**What.** Create, open, duplicate, edit, archive and restore studies. Each study stores its product system, functional unit, boundary, geography, reference year, method, scenario set, inventory and status. Every change creates a new immutable version; every calculation is saved as an immutable run; versions can be compared.
+
+**How.**
+- `services/api/db.py`: tables `studies`, `study_versions`, `runs`, `jobs`, `raw_artifacts`, `ingestion_runs`, `annotations`, `audit_log`, `user_sources`, `user_templates`. SQLite triggers raise on `UPDATE`/`DELETE` of versions, runs and raw artifacts and keep the audit log append-only. `add_version` raises `ConflictError` (HTTP 409) when the base version is not current.
+- `lca_core/study/service.py`: a version payload is `{product_system, scenarios, baseline_scenario_id}` with a SHA-256 content hash. `apply_patch` supports `update_exchange` (quantity edits must keep the original value), `add_exchange`, `remove_exchange`, `update_parameter`, `add_scenario`, `update_scenario`, `remove_scenario` (baseline protected), `set_baseline_scenario`, `update_scope` (whitelisted fields) and `import_exchanges`. Every patched payload is re-validated.
+- `services/api/application.py` `calculate()`: resolves and calculates, then looks for an existing run with the same study, version, scenario and input hash; identical inputs return the same snapshot, changed inputs create a new run and never overwrite the old one.
+- UI (`apps/web/src/modules/study/StudiesPage.tsx`): study table with open, duplicate and archive (confirmation dialog), a creation form (title, description, geography, reference year, method, product system, starting scenarios), scope editing as a new version, version list, version diff (`GET …/versions/{vid}/diff`), result comparison across versions (calculates both, then `POST /compare/runs`), saved-runs table with input hashes, reviewer notes and the audit history.
+
+**Tests.** `tests/integration/test_api_workflows.py::test_journey_a_create_edit_calculate_reproduce`, `::test_immutability_enforced_in_database`; `tests/unit/test_importer_and_versioning.py`; browser `test_journey_a_create_study_add_exchange_and_reproduce`.
+
+### P0.2 Product system and boundary
+
+**What.** Battery-pack and electric-powertrain product systems with explicit functional units; a five-stage cradle-to-gate core; use, maintenance and end of life outside it; EOL only as a separate extension; pack-versus-powertrain comparison blocked.
+
+**How.**
+- `lca_core/domain/models.py`: `ProductSystem` (`type` BATTERY_PACK or ELECTRIC_POWERTRAIN), `FunctionalUnit`, `Boundary` (included and excluded stages, gate description, cut-off rule), `DeclaredMasses`.
+- Case studies: LFP pack (`data/reference/case_studies/lfp_e2w3w_pack.json`, 26 exchanges), NMC811 pack (23 exchanges), synthetic e-2W powertrain (`data/samples/powertrain_e2w_synthetic.json`, 12 exchanges, per-kg figure over 11.5 kg).
+- `lca_core/calculation/engine.py` raises `CalculationError` for a non-core stage in the core result. `lca_core/calculation/eol.py` computes the extension separately and never touches the core total.
+- `lca_core/validation/comparability.py` blocks comparisons when type, functional unit, boundary, method or scope filter differ, and warns on chemistry differences, synthetic data, EOL on one side only and different unresolved sets.
+- UI: boundary list on the Overview, boundary diagram on Methodology (`modules/common/Boundary.tsx`), EOL tab marked "separate", and a pre-check in `modules/results/Compare.tsx` that disables the cross-study compare button with the functional-unit reason before any request is sent.
+
+**Tests.** `tests/unit/test_engine.py` (boundary and EOL separation), `tests/unit/test_validation.py` (comparability), browser `test_pack_versus_powertrain_comparison_is_blocked_with_a_reason`.
+
+### P0.3 Bill of materials and process inventory
+
+**What.** Materials, components, energy, waste and freight as structured exchanges with quantity, unit, stage, geography, year and sources; original values kept beside canonical values; documented exclusions; manual entry and CSV/JSON import; mass-balance checks.
+
+**How.**
+- `Exchange` and `QuantitySpec` (`lca_core/domain/models.py`): modes LITERAL (original value, unit, conversion method and factor, canonical value), PARAM (linked to a product-system parameter), TRANSPORT (mass × distance ÷ load) and UNRESOLVED (with a reason).
+- `lca_core/units.py`: unit registry by dimension (mass, energy, power, distance, transport, container transport, fraction, gas-tagged emissions); `convert`, `convert_compound`, `check_factor_applies`. Incompatible dimensions raise; TEU-km never converts to tonne-km.
+- `lca_core/inventory/importer.py`: `parse_inventory_file` maps CSV or JSON rows to canonical exchanges and reports missing columns, schema drift, malformed rows, unknown units, sources and factors, negative quantities, duplicates and provenance-rule violations, with status SUCCEEDED, PARTIAL or FAILED.
+- Manual entry (`modules/inventory/ImportPanels.tsx`) builds a one-row CSV and sends it through the same import endpoint, so the same server-side rules apply. The form never defaults a provenance class and asks for the adaptation note, proxy reason and future data target, pedigree scores or range evidence as required.
+- Mass balance: validation check `MASS_BALANCE` compares inventory mass to declared cell and pack masses (±2%) and reports differences instead of adjusting quantities. Exclusions (`Exclusion` with type CUT_OFF, DESIGN or BOUNDARY, reason and evidence) are listed in results, on Methodology and in every export.
+
+**Tests.** `tests/unit/test_units.py`, `tests/unit/test_importer_and_versioning.py`, `tests/unit/test_validation.py` (mass balance), browser journey A (manual entry).
+
+### P0.4 Source registry and ingestion
+
+**What.** A register of sources with publisher, title, URL, type, access method, licence, allowed use, attribution, dates, version, geography, units and limitations; immutable raw snapshots; failed and partial imports visible and never promoted.
+
+**How.**
+- `data/reference/sources.json` (30 records) with `values_used`; `SourceRecord` model. User sources (`POST /reference/sources`) start as PENDING_APPROVAL and cannot reuse a register ID.
+- `Workbench.ingest` stores the uploaded bytes as an immutable raw artifact (SHA-256), parses them, and creates a new version only if the import SUCCEEDED; otherwise the ingestion record keeps the report and the note "failed or partial imports never overwrite the last known good inventory". Uploads above 2 MiB are rejected.
+- Exports carry source metadata only (`raw_content_included: false`); restricted sources are marked "cite only".
+- UI: Provenance → Source register (search, CSV export of metadata, add-source form), the source drawer (`modules/provenance/SourceDrawer.tsx`: metadata, values used with locators, usage by exchange and factor), import panel with report and history.
+
+**Tests.** `tests/integration/test_api_workflows.py::test_ingestion_failure_never_overwrites_last_good`, `tests/security/test_security_and_licences.py`, browser `test_failed_import_never_replaces_the_inventory`.
+
+### P0.5 Provenance classification
+
+**What.** Every exchange is Indian Primary, Indian Adapted or Global Proxy (or explicitly unresolved), with definitions, adaptation notes, proxy reasons and contribution-weighted shares.
+
+**How.**
+- `lca_core/provenance/rules.py`: `validate_exchange_provenance` returns MISSING_CLASS, MISSING_SOURCE, ADAPTED_WITHOUT_NOTE, PROXY_WITHOUT_REASON, SYNTHETIC_AS_PRIMARY, PRIMARY_NOT_INDIAN, GEO_SCORE_OPTIMISTIC and UNRESOLVED_NO_REASON.
+- Share method (ADR-0007), implemented in `engine.py`: positive characterised contributions attributed per factor component, using the least India-specific of the exchange and component classes; credits excluded from the denominator; row counts never used. `blended_framework` is set whenever proxies or adapted inputs remain.
+- UI: the Overview "Where the data comes from" strip and plain-language sentence; Provenance → Classes and mix, Proxy replacement plan (reason and future evidence per proxy, ordered by contribution); provenance badges everywhere use colour, texture and a code.
+
+**Tests.** `tests/unit/test_provenance_and_pedigree.py`, `tests/unit/test_engine.py` (shares reconcile), browser overview test.
+
+### P0.6 Pedigree matrix and uncertainty inputs
+
+**What.** Five pedigree scores per input mapped to lognormal spread by a versioned matrix; justified ranges where evidence gives bounds; nothing invented.
+
+**How.**
+- `lca_core/provenance/pedigree.py`: ecoinvent v3 table (Weidema et al. 2013), basic variance 0.0006 (0.12 for transport), `pedigree_sigma`, `describe` (variances, σ ln, GSD, GSD²).
+- `UncertaintySpec` validators require a justification for ranges and a reason for NOT_QUANTIFIED. The importer rejects a pedigree-based distribution without scores (`PEDIGREE_REQUIRED`).
+- UI: pedigree block in the exchange drawer (scores with criteria text and σ/GSD), Provenance → Pedigree matrix (heatmap table for exchanges and factors, variance mapping table).
+
+**Tests.** `tests/unit/test_provenance_and_pedigree.py`, `test_pedigree_lognormal_without_scores_is_rejected`.
+
+### P0.7 India electricity model
+
+**What.** CEA v22/v21/v20 factors with original and converted units, delivered-electricity correction, CH₄/N₂O and upstream with no double counting, user low-carbon site only as a labelled assumption, conservative value blocked.
+
+**How.**
+- `lca_core/scenarios/electricity.py` `resolve_electricity(location, settings)`: composite factor with components `co2_delivered` (CO₂ ÷ (1 − L), Indian Primary), `ch4_combustion` and `n2o_combustion` (IPCC 2006 ratios, AR6 GWP, Indian Adapted) and `upstream_fuel_chain` (+7.89% of direct CO₂, Global Proxy). Options: T&D 17.7% (all-India), 3.55% (HV transmission only) or none; China grid as published; Germany for benchmark reproduction. The blocked edition raises `ElectricityModelError`.
+- Scenario settings validated in `ScenarioSettings` (user factor requires a justification of at least 10 characters).
+- UI: Scenarios → Electricity group, India electricity model panel (editions table with blocked row, CEA trend chart, T&D options, gas and upstream methods with sources); electricity drawer from the Overview.
+
+**Tests.** `tests/unit/test_engine.py` (lower factor never raises electricity GHG; ×1000 guard; double counting), validation `GRID_DIRECTION`, `ELECTRICITY_ACCOUNTING`.
+
+### P0.8 Cell origin, chemistry and freight scenarios
+
+**What.** Imported vs domestic cells (distinct from domestic pack assembly), LFP and NMC811, freight modes and assumed distances, recycled content as an inventory scenario; every scenario records owner, confidence and sources.
+
+**How.**
+- `lca_core/scenarios/resolver.py` `resolve(ps, scenario)`: exchanges with `active_when` switch between imported and domestic cell electricity and the sea leg; parameter overrides are checked against bounds and the overridable flag; RAIL marks road legs unresolved because no Indian rail factor is sourced.
+- 11 templates (`data/reference/scenario_templates.json`): baseline, domestic cells, CEA v21, CEA v20, HV-connected plant, generation-only comparison, low-carbon site, recycled content 20%, natural graphite, EOL BWMR 90%, rail.
+- UI (`modules/scenarios/ScenariosPage.tsx`): grouped controls; parameter overrides show study value, bounds and "assumed distance" labels; a sticky change list shows every difference before anything is saved; "Save as new scenario" or "Update this scenario" (baseline protected) create a new version and report the result delta; templates can be applied to the draft or saved from a scenario.
+
+**Tests.** resolver and engine unit tests, golden regression across all templates, browser `test_journey_b_scenario_builder_lists_changes_and_saves_a_new_version`.
+
+### P0.9 Deterministic calculation engine
+
+**What.** GHG = Σ A × EF with method metadata, contributions that reconcile to the total, explicit errors instead of zeros.
+
+**How.** `lca_core/calculation/engine.py` `calculate(inv)` multiplies each included exchange's quantity by each factor component (gas amount × GWP), aggregates by exchange, stage, material, group, flow category, scope level, gas, data status, characterisation basis and provenance, checks reconciliation (1e-9), and returns engine name/version/adapter, method, factor-library and electricity-model versions and the input hash. `adapters.py` puts it behind `LcaCalculationAdapter` (ADR-0004).
+
+**Tests.** `tests/unit/test_engine.py`, `tests/regression/test_golden_and_reference.py` (3 product systems × 11 templates), performance budget for 1,000 exchanges.
+
+### P0.10 Contribution analysis
+
+**What.** Headline with functional unit and boundary; stage, material/component, electricity and freight contributions; scenario comparison with absolute and percentage deltas; provenance share; validation status; every chart drillable.
+
+**How.**
+- API: `POST /studies/{id}/compare` returns comparability, deltas by exchange and stage, absolute and relative change and the list of changed variables; the inventory endpoint computes filtered subtotals server-side so the UI never sums contributions.
+- UI (`modules/results/`): `Contributions.tsx` (stage, flow category, exchange with shared filters, material, group, gas), `Compare.tsx` (waterfall by stage, changed-variable list, exchange deltas), each wrapped in `ChartFrame` with unit, scenario, boundary, method, data-basis note and a Chart/Table switch; bars open drawers (`ResultDrawer.tsx`) listing the exchanges and components behind them.
+
+**Tests.** browser journeys B and shared-filter test; `test_filtered_inventory_subtotal_is_computed_server_side`.
+
+### P0.11 Monte Carlo uncertainty and sensitivity
+
+**What.** 10,000 runs with a recorded seed, median and P5–P95, rank-correlation drivers linked to inputs and sources, within-scenario uncertainty separate from scenario spread.
+
+**How.**
+- `lca_core/uncertainty/montecarlo.py` `run_monte_carlo(inv, runs=10000, seed=20261216)`: vectorised sampling with NumPy PCG64; lognormal-pedigree, triangular, uniform and normal inputs; each factor component sampled once per run and shared; NOT_QUANTIFIED inputs held fixed and listed; statistics, 40-bin histogram, Spearman ρ and ρ² share per input, cell-level interval.
+- API: `POST /studies/{id}/montecarlo` returns a job (thread pool, synchronous on serverless); `POST /studies/{id}/spread` returns deterministic totals for every scenario plus their Monte Carlo intervals where run.
+- UI: Overview interval strip (or an empty state with a run button); Results → Uncertainty (histogram with markers, statistics table, settings and input hash, run form with progress bar and validation), Sensitivity (tornado, one-sided when every driver raises the total; drivers open a drawer with distribution, exchange and sources), Scenario spread (dots for deterministic totals, whiskers for within-scenario intervals, never merged). A Monte Carlo run whose input hash differs from the current result is labelled stale and is not exported.
+
+**Tests.** `tests/unit/test_montecarlo.py` (seed reproducibility), golden Monte Carlo statistics, performance budget, browser `test_journey_d_monte_carlo_with_progress_and_sensitivity`.
+
+### P0.12 Validation and benchmarks
+
+**What.** Unit, mass, quantity, provenance, cut-off, direction, monotonicity, electricity, characterisation, synthetic, source, plausibility, reconciliation, EOL-separation, benchmark and regression checks; benchmark comparison only after scope matching; no tuning.
+
+**How.**
+- `lca_core/validation/checks.py` `run_validation(ps, scenario)` returns PASS/WARN/FAIL/INFO with summary, details and affected inputs; the API adds a regression check against golden fixtures for unmodified seeded studies.
+- `lca_core/validation/benchmarks.py`: `benchmark_matching` (functional unit, chemistry, boundary, geography, method), `corridor_assessment`, `reproduce_benchmark` (EES 2025 LFP cell at cell scope with the German grid and 75/25 graphite; component-level gaps and explanation).
+- UI (`modules/validation/`): grouped checks with expandable details, generic tables for any detail payload, reviewer notes per warning, corridor chart with level matching, benchmark records with scope fields, on-demand reproduction.
+
+**Tests.** `tests/unit/test_validation.py`, browser `test_journey_e_validation_and_reproducible_export`.
+
+### P0.13 Evidence drill-down and export
+
+**What.** Headline → contribution → exchange → source and method; exports of the full study and result in CSV/JSON and readable PDF/HTML, matching the saved snapshot and labelling gaps, proxies, assumptions, exclusions, licences and synthetic records.
+
+**How.**
+- Drill-down: the URL `drill` parameter opens drawers for the total (formula, stage table, reconciliation, snapshot identity), stages, provenance classes, materials, groups, electricity, drivers, exchanges (quantity with originals, factor components, contribution, provenance, pedigree, sources, notes), sources and checks.
+- `lca_core/reporting/export.py`: `build_package` (study, product system, scenario, parameters, resolved inventory, deterministic result, Monte Carlo, validation, narrative, factors, source metadata, limitations, synthetic flag, reproduction block), CSV bundle, XLSX workbook (openpyxl), HTML (Jinja2 with inline SVG), PDF (reportlab), ZIP with a standard-library `reproduce.py` that recomputes the total from the package and prints MATCH.
+- UI: Methodology & Export page with one card per format.
+
+**Tests.** `tests/integration/test_export_reconciliation.py`, browser journey E (downloads the ZIP and checks the total and reproduction block).
+
+## 3. P1 features
+
+| Feature | Status | How |
+|---|---|---|
+| Literature/source search | Implemented for the register | `GET /search` over studies, exchanges, scenarios, sources, factors and benchmarks; Ctrl K palette (`app/CommandPalette.tsx`). Full-text document search is future work. |
+| Citation-grounded AI summaries | Deferred by design | A template narrative with citations covers the need without a language model (ADR-0011). |
+| Saved scenario templates | Implemented | `POST /studies/{id}/templates`; templates apply to the scenario draft. |
+| Advanced visual comparison | Implemented: pedigree heatmap, tornado, uncertainty distribution, waterfall, scenario spread | `components/charts/`. A Sankey view is not built. |
+| Reviewer annotations | Implemented | `annotations` table, notes on studies, exchanges and validation checks, open/resolved status, written to the audit log. |
+| Excel-friendly workbook | Implemented | XLSX export with inventory, sources, scenario, results, uncertainty and validation sheets. |
+| More product variants | NMC811 variant; powertrain schema (synthetic) | Case-study files; more variants are data additions. |
+| More impact categories | Not implemented | GWP100 only. |
+| Advanced access control | Basic | Read-only demo mode and bearer token for edits; roles are future work. |
+
+## 4. Workbench interface
+
+**Design system (agents.md §7.3).** One token layer (`apps/web/src/styles/tokens.css`) defines type (Fira Sans for UI and data, Bitter for display, a Devanagari subset for the wordmark), spacing, radii by hierarchy, motion and colour roles for the Paper and Night themes. Provenance colours are "dyes" paired with textures (solid, hatched, dotted, cross-hatched) and codes; statuses are inspection stamps (glyph, border style, word). Contrast is unit-tested.
+
+**Shared primitives** (`apps/web/src/components/`, exported from `index.ts`): `AppShell`, `PageHeader`, `Panel`, `KpiTile`, `DataTable` (search, sort, pagination, units, null explanations, CSV export, keyboard row drill-down), `FilterBar` (active-filter chips), `SourceBadge`, `ProvenanceBadge`, `StatusLabel`, `ChartFrame`, `EmptyState`, `ErrorState`, `Skeleton`, `Notice`, `DetailDrawer`, `ConfirmDialog` (native `<dialog>`), toasts, form controls and chart primitives (`BarList`, `ShareBar`, `Diverging`, `RangePlot`, `Waterfall`, `Histogram`, `TrendLine`, `Heatmap`). Living examples with typical, empty, loading and error states are at `#/components`.
+
+**Feature modules** (`apps/web/src/modules/`): overview, study, inventory, provenance, scenarios, results, validation, methodology, plus `common/` for domain vocabulary shared by modules. Modules import primitives; primitives never import modules.
+
+**Global state.** `app/router.ts` makes the hash URL the single source of truth for page, study, scenario, shared filters and the open drawer. `app/workbench.tsx` derives the study context and shares the deterministic run, Monte Carlo run and validation across pages; `services/query.ts` deduplicates requests and invalidates after edits.
+
+**Context and states.** The two-row context bar always shows study, scenario, product system, functional unit, boundary, geography, grid factor, method and version; drawers open below it. Every query-backed panel handles loading, empty, error and (for Monte Carlo) stale states.
+
+## 5. Non-functional requirements
+
+| Area | Implementation |
+|---|---|
+| Reproducibility | Input hash per run; seed, run count and sampler recorded; same inputs return the same snapshot; `reproduce.py` in exports. |
+| Traceability | Every value has a source locator; every contribution drills to exchange, factor component and source. |
+| Modularity | Domain, API, adapter and runner behind versioned contracts; front-end primitives separate from feature modules. |
+| Performance | Vectorised Monte Carlo (10,000 runs in well under a second locally); budgets tested for 1,000 exchanges and repeated API reads. |
+| Reliability | Copy-on-write versions, append-only triggers, failed imports never promoted, explicit error envelopes. |
+| Accessibility | Keyboard operation, skip link, labelled controls, tables behind every chart, no colour-only status, tested contrast, reduced motion respected. |
+| Security | CSP without inline scripts or CDNs, security headers, upload size limit, read-only and token modes, no credentials in the repository (tested). |
+| Portability | No proprietary AI or chart service; container, Vercel and Netlify paths. |
+| Auditability | Audit log for creates, versions, imports, exports and notes. |
+
+## 6. Bloomberg patterns adopted and dropped
+
+Adopted from `bloomberg-terminal.md` as patterns only (agents.md §3.1): entity lookup (Ctrl K), derived metrics with definitions, versioned "economic indicator" adapted to CEA grid factors with a trend chart, interactive charting, multi-entity comparison only when comparable, heatmaps (pedigree), annotations and templates, export, back-testing adapted to benchmark reproduction, visible failure alerts for imports and validation, scenario and stress testing, factor-risk adapted to sensitivity, a study workspace, saved studies and templates, notes, Excel export, a documented API, in-product methodology help, and LCA-based sustainability information only. Function-key navigation is adapted as number keys 1–8 and a persistent status strip.
+
+Dropped (agents.md §3.2): market data, trading, portfolios, news feeds, charger maps, fleet monitoring and generic chatbots. The visual identity is original (no orange-on-black).
+
+## 7. Delivery: container, CI, deployment, release
+
+- `Dockerfile`: Node 22 stage (`npm ci`, type-check, unit tests, build) and Python 3.13 slim runtime (pinned `requirements.txt`, non-root user, `/data` volume, healthcheck, uvicorn). `docker-compose.yml` for one-command runs (works with podman-compose).
+- `.github/workflows/ci.yml`: Python suite and reference-data drift check, web type-check/tests/build, Playwright journeys with Chromium, container build and smoke test.
+- `.github/workflows/release.yml`: on tag `v*`, build and push `ghcr.io/<owner>/haritvahan:<version>` and `:latest`, smoke-test the pushed image, attach `haritvahan-<version>-image.tar.gz` (`docker save`, loadable by Docker and Podman), a source zip and `SHA256SUMS` to the GitHub Release.
+- `vercel.json` + `api/index.py`: static workbench from `apps/web/dist`, ASGI API as a Python function with SQLite in `/tmp` and synchronous Monte Carlo.
+- `netlify.toml` + `apps/web/scripts/netlify-redirects.mjs`: static workbench with `/api/*` proxied to `HV_API_ORIGIN`.
+- `apps/web/package-lock.json` is derived from a known-good lockfile (`scripts/make_web_lockfile.py`) so `npm ci` reproduces the exact toolchain.
+
+## 8. Tests
+
+| Command | Covers |
+|---|---|
+| `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | unit, contract, integration, regression, security/licence, performance (116 tests) |
+| `HV_E2E=1 python3 -m pytest -q tests/e2e` | 15 browser tests: overview priorities, journeys A–E, blocked comparison, drill-down, shared filters, Monte Carlo, export, command palette, failed import, synthetic labels, themes, accessibility basics, keyboard, layouts at 1920/1280/390 px |
+| `cd apps/web && npm run typecheck && npm test` | strict TypeScript; formatting, scales, provenance vocabulary, routing, CSV |
+
+The mandatory scientific tests in agents.md §8.2 map to: units (`test_units.py`), functional-unit block (`test_validation.py`, e2e), boundary and EOL (`test_engine.py`), provenance completeness and originals (`test_models.py`, `test_importer_and_versioning.py`), Monte Carlo reproducibility (`test_montecarlo.py`), grid direction both ways (`test_engine.py`, `GRID_DIRECTION`), mass balance (`test_validation.py`), benchmark matching (`test_validation.py`), share reconciliation (`test_engine.py`), missing values not zero (`test_engine.py`), ingestion safety (integration), exports match (`test_export_reconciliation.py`).
+
+## 9. Known gaps and next steps
+
+1. Indian primary data: cathode, anode, foils and cell-plant energy are the first replacement targets (Provenance → Proxy replacement plan).
+2. Pack-assembly electricity (X20) needs a metered value from an Indian assembler.
+3. The powertrain inventory is synthetic; a sourced motor, controller and charger bill of materials is next.
+4. Rail freight needs a traceable Indian factor.
+5. Brightway/openLCA adapter and licensed background data, more impact categories, document full-text search and citation-grounded summaries, user roles.

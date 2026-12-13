@@ -1,0 +1,99 @@
+# HaritVahan <span lang="hi">हरित वाहन</span>
+
+**India-adjusted, auditable LCA workbench for EV battery packs and electric powertrains.**
+Team HaritVahan, Indian Institute of Information Technology Nagpur (Team ID EV-C3F43208A263). Challenge 2 "Green Auto India", EV Infra & Green Mobility AI Challenge (MHI / ICAT), Techfest 2026-27.
+
+HaritVahan computes a cradle-to-gate GWP100 result per kWh of battery pack (or per representative powertrain), adapts it for India with versioned CEA grid factors, delivered-electricity corrections, cell-origin, chemistry, freight and recycled-content scenarios, and shows exactly how much of the number rests on **Indian Primary**, **Indian Adapted** and **Global Proxy** data. Every value traces to a source with a locator; uncertainty comes from a pedigree matrix and a fixed-seed 10,000-run Monte Carlo; validation reproduces a published benchmark and explains the gap instead of tuning inputs.
+
+> This is a blended framework, not a wholly Indian-primary database. No result is presented as verified for a specific commercial vehicle.
+
+![Overview: headline result, uncertainty, provenance mix, boundary and validation](docs/screenshots/01-overview.png)
+
+## Case study result (LFP e-2W/3W pack, assembled in India)
+
+| Scenario | kg CO₂e per kWh pack |
+|---|---:|
+| Baseline: imported cells (China), CEA v22.0, all-India T&D | 90.1 (Monte Carlo median 91.7, P5–P95 85.3–99.0) |
+| Domestic cell manufacturing (India grid) | 101.7 |
+| Domestic cells + low-carbon site supply (user assumption) | 75.8 |
+| Natural graphite anode | 75.4 |
+| Recycled aluminium and steel at 20% | 87.6 |
+
+Provenance of the baseline: 0.2% Indian Adapted, 99.8% Global Proxy, 0% Indian Primary. Top uncertainty driver: cell production energy (Spearman ρ 0.73). One exchange (pack-assembly electricity) is unresolved and excluded, never counted as zero.
+
+## Run it
+
+**Container (Docker or Podman)**
+
+```bash
+docker compose up --build          # or: podman-compose up --build
+# open http://localhost:8000
+```
+
+From a release archive: `docker load -i haritvahan-<version>-image.tar.gz && docker run -p 8000:8000 haritvahan:<version>` (Podman: `podman load -i … && podman run -p 8000:8000 localhost/haritvahan:<version>`).
+
+**Local development** (Python 3.12+, Node 22)
+
+```bash
+make install        # pip install -r requirements-dev.txt; npm ci in apps/web
+make run            # builds the workbench and serves http://localhost:8000
+make check          # front-end tests, Python tests, Playwright journeys
+```
+
+API documentation is served at `/api/docs`; the OpenAPI document at `/api/v1/openapi.json`.
+
+## What is inside
+
+| Section | What you can do |
+|---|---|
+| Overview | Headline GWP100 with functional unit, boundary and scenario; Monte Carlo interval; provenance mix in plain words; largest contributions; validation and source freshness |
+| Studies | Create, open, duplicate, archive; edit scope as a new version; compare versions; saved runs with input hashes; reviewer notes; audit history |
+| Inventory | Dense exchange table with shared filters, units, original source values and evidence drawer; CSV/JSON import and validated manual entry |
+| Provenance | Class definitions and contribution-weighted shares; proxy replacement plan; source register; pedigree matrix; factor library |
+| Scenarios | Grouped controls (electricity and CEA edition, cell origin, chemistry, freight, recycled content and EOL); every change listed before saving; copy-on-write versions; templates |
+| Results | Contributions by stage, exchange, material, flow category and gas; scenario and cross-study comparison with blocking rules; scenario spread; Monte Carlo; sensitivity; EOL extension |
+| Validation | 17 automated checks with details and affected inputs; benchmark reproduction; plausibility corridors |
+| Methodology & Export | Boundary diagram, cut-offs, assumptions, limitations, licences, template narrative with citations; PDF, HTML, Excel, CSV, JSON and a reproducible ZIP |
+
+Press `Ctrl K` to search studies, exchanges, sources, scenarios and benchmarks; `1`–`8` switch sections.
+
+## Documentation
+
+- [`implementation.md`](implementation.md): what each feature is and how it is implemented
+- [`docs/methodology.md`](docs/methodology.md): scope, calculation, India adaptation, uncertainty, validation, assumptions, limitations
+- [`docs/architecture.md`](docs/architecture.md), [`docs/data-dictionary.md`](docs/data-dictionary.md), [`docs/source-register.md`](docs/source-register.md), [`docs/api-contracts/`](docs/api-contracts/)
+- [`docs/decisions/`](docs/decisions/) (ADRs), [`docs/agent-work-orders/`](docs/agent-work-orders/), [`docs/verification.md`](docs/verification.md)
+- [`docs/presentation/`](docs/presentation/): finale deck
+- Requirements: [`agents.md`](agents.md), [`features.md`](features.md); interaction-pattern reference: [`bloomberg-terminal.md`](bloomberg-terminal.md)
+
+## Repository layout
+
+```text
+apps/web/            React + TypeScript workbench (esbuild); components/, modules/, services/, styles/
+services/api/        Starlette API, SQLite persistence, security, OpenAPI
+lca_core/            domain: models, units, provenance, scenarios, engine, uncertainty, validation, import, reporting
+data/reference/      source register and reference data built from it; case studies
+data/samples/        synthetic data (labelled)
+packages/contracts/  JSON Schemas and examples (contract 1.0.0)
+scripts/             reference-data build, golden fixtures, contracts, docs generation
+tests/               unit, contract, integration, regression, security, performance, e2e
+api/, vercel.json, netlify.toml, Dockerfile, docker-compose.yml, .github/workflows/
+```
+
+## Deployment
+
+- **Vercel:** import the repository; `vercel.json` builds the workbench and serves the API from `api/index.py`. Set `HV_READ_ONLY=1` for a public demo.
+- **Netlify:** `netlify.toml` builds the workbench; set `HV_API_ORIGIN` to a running API (the container or the Vercel deployment) so `/api/*` is proxied.
+- **Container hosts:** any host that runs an OCI image; mount `/data` for persistence.
+
+## Release
+
+Pushing a tag `v*` runs `.github/workflows/release.yml`: it builds and smoke-tests the image, pushes `ghcr.io/<owner>/haritvahan:<version>`, and attaches a `docker save` archive (loadable by Docker and Podman), a source zip and checksums to the GitHub Release.
+
+## Data and licences
+
+Source documents are cited with attribution and are not redistributed; exports include source metadata only. Fonts: Fira Sans, Bitter and a Noto Sans Devanagari subset, all under the SIL Open Font License (licence texts in `apps/web/public/fonts/`). A licence for the code has not been chosen by the team yet.
+
+## Disclosure
+
+Built with AI assistance for code, documentation and research compilation. Every numeric input carries a source locator for human re-verification, and all results come from the deterministic engine.

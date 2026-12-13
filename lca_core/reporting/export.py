@@ -203,6 +203,12 @@ def export_csv_bundle(pkg: dict) -> dict[str, str]:
                              {"metric": "synthetic", "value": pkg["synthetic"], "unit": "", "per": ""}],
                             ["metric", "value", "unit", "per"]),
     }
+    sc = pkg["scenario"]
+    sc_rows = [{"field": k, "value": sc.get(k)} for k in ("scenario_id", "name", "kind", "description", "assumption_owner", "confidence", "template_id", "notes")]
+    sc_rows += [{"field": f"settings.{k}", "value": v} for k, v in (sc.get("settings") or {}).items()]
+    sc_rows += [{"field": f"parameter_override.{k}", "value": v} for k, v in (sc.get("parameter_overrides") or {}).items()]
+    sc_rows += [{"field": "source_ids", "value": sc.get("source_ids")}]
+    files["scenario.csv"] = _csv(sc_rows, ["field", "value"])
     if pkg.get("monte_carlo"):
         mc = pkg["monte_carlo"]
         files["montecarlo_summary.csv"] = _csv([{"statistic": k, "value": v} for k, v in mc["statistics"].items()] +
