@@ -1,0 +1,28 @@
+[project]
+name = "haritvahan"
+version = "1.0.0"
+description = "India-adjusted, auditable cradle-to-gate LCA workbench for electric-vehicle battery packs and electric powertrains"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Team HaritVahan, IIIT Nagpur" }]
+dependencies = [
+  "starlette==1.7.0",
+  "uvicorn==0.54.0",
+  "pydantic==2.13.5",
+  "numpy==2.5.3",
+  "openpyxl==3.1.5",
+  "reportlab==5.0.1",
+  "jinja2==3.1.6",
+  "python-multipart==0.0.32",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1", "jsonschema==4.26.0", "playwright==1.63.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["e2e: browser journeys (run with HV_E2E=1)", "performance: timing budgets"]
+
+[tool.setuptools.packages.find]
+include = ["lca_core*", "services*"]

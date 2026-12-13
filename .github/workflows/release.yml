@@ -1,0 +1,81 @@
+name: Release
+
+# Push a tag such as v1.0.0 to build, smoke-test and publish the container image:
+#   - pushed to GitHub Container Registry as ghcr.io/<owner>/haritvahan:<version> and :latest
+#   - saved with `docker save` (loadable by Docker and Podman) and attached to the GitHub Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)publish, e.g. v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Version
+        id: v
+        run: |
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/haritvahan" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          load: false
+          build-args: VERSION=${{ steps.v.outputs.version }}
+          tags: |
+            ${{ steps.v.outputs.image }}:${{ steps.v.outputs.version }}
+            ${{ steps.v.outputs.image }}:latest
+      - name: Smoke test the published image
+        run: |
+          docker pull ${{ steps.v.outputs.image }}:${{ steps.v.outputs.version }}
+          docker run -d --name hv -p 8000:8000 ${{ steps.v.outputs.image }}:${{ steps.v.outputs.version }}
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8000/api/v1/health && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8000/api/v1/meta
+          docker rm -f hv
+      - name: Save image archive (Docker and Podman)
+        run: |
+          mkdir -p release
+          docker tag ${{ steps.v.outputs.image }}:${{ steps.v.outputs.version }} haritvahan:${{ steps.v.outputs.version }}
+          docker save haritvahan:${{ steps.v.outputs.version }} | gzip -9 > release/haritvahan-${{ steps.v.outputs.version }}-image.tar.gz
+          (cd release && sha256sum haritvahan-${{ steps.v.outputs.version }}-image.tar.gz > SHA256SUMS)
+          git archive --format=zip --prefix=haritvahan-${{ steps.v.outputs.version }}/ -o release/haritvahan-${{ steps.v.outputs.version }}-source.zip HEAD
+          (cd release && sha256sum haritvahan-${{ steps.v.outputs.version }}-source.zip >> SHA256SUMS)
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > release/NOTES.md <<NOTES
+          HaritVahan ${TAG}: India-adjusted, auditable cradle-to-gate LCA workbench for EV battery packs and electric powertrains.
+
+          Run with Docker:  docker load -i haritvahan-${{ steps.v.outputs.version }}-image.tar.gz && docker run -p 8000:8000 haritvahan:${{ steps.v.outputs.version }}
+          Run with Podman:  podman load -i haritvahan-${{ steps.v.outputs.version }}-image.tar.gz && podman run -p 8000:8000 localhost/haritvahan:${{ steps.v.outputs.version }}
+          Or pull:          docker pull ${{ steps.v.outputs.image }}:${{ steps.v.outputs.version }}
+
+          Then open http://localhost:8000. See implementation.md and docs/methodology.md.
+          NOTES
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/*.tar.gz release/*.zip release/SHA256SUMS --clobber
+          else
+            gh release create "$TAG" release/*.tar.gz release/*.zip release/SHA256SUMS --title "HaritVahan $TAG" --notes-file release/NOTES.md
+          fi

@@ -1,0 +1,22 @@
+# Netlify serves the static workbench; /api/* is proxied to a running HaritVahan API (container or Vercel deployment).
+# Set HV_API_ORIGIN in the Netlify site settings, e.g. https://haritvahan.example.org (no trailing slash).
+[build]
+  base = "."
+  command = "cd apps/web && npm ci --no-audit --no-fund && npm run build && node scripts/netlify-redirects.mjs"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

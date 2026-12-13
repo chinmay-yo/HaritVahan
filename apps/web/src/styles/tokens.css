@@ -53,7 +53,7 @@
   --rail-ink: #F4F7F4;
 
   --dye-ip: #2E3F95;         /* Indian Primary — indigo */
-  --dye-ia: #C08A12;         /* Indian Adapted — haldi */
+  --dye-ia: #AD7A0B;         /* Indian Adapted — haldi (≥3:1 on sheet and tint) */
   --dye-gp: #6A7581;         /* Global Proxy — slate */
   --dye-syn: #B8215E;        /* Synthetic — rani pink */
   --dye-ip-tint: #E3E7F6; --dye-ia-tint: #F7EED8; --dye-gp-tint: #E7EAED; --dye-syn-tint: #F8E3EC;

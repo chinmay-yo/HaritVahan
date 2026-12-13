@@ -1,0 +1,15 @@
+# docker compose up --build   (or: podman-compose up --build)
+services:
+  haritvahan:
+    build: .
+    image: haritvahan:local
+    ports:
+      - "8000:8000"
+    environment:
+      # Set HV_READ_ONLY=1 for a public demo, or HV_AUTH_TOKEN to require a bearer token for edits.
+      HV_READ_ONLY: "0"
+    volumes:
+      - haritvahan-data:/data
+    restart: unless-stopped
+volumes:
+  haritvahan-data:

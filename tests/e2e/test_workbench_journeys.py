@@ -229,3 +229,47 @@ def test_layout_at_presentation_and_laptop_sizes(browser, server):
         overflow = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
         assert not overflow, f"horizontal page overflow at {w}x{h}"
         ctx.close()
+
+
+A11Y_SCRIPT = """
+() => {
+  const problems = [];
+  const name = (el) => (el.getAttribute('aria-label') || el.getAttribute('title') || el.textContent || '').trim()
+    || (el.getAttribute('aria-labelledby') || '').split(' ').map((id) => document.getElementById(id)?.textContent || '').join('').trim();
+  document.querySelectorAll('button, a[href], [role=button], [role=tab], [role=option]').forEach((el) => {
+    if (el.closest('[aria-hidden=true]') || el.offsetParent === null) return;
+    if (!name(el)) problems.push('unnamed ' + el.tagName + ' ' + el.outerHTML.slice(0, 80));
+  });
+  document.querySelectorAll('input, select, textarea').forEach((el) => {
+    if (el.type === 'hidden' || el.offsetParent === null) return;
+    const id = el.id;
+    const labelled = el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || (id && document.querySelector('label[for="' + id + '"]')) || el.closest('label');
+    if (!labelled) problems.push('unlabelled ' + el.tagName + ' ' + el.outerHTML.slice(0, 80));
+  });
+  const ids = {};
+  document.querySelectorAll('[id]').forEach((el) => { ids[el.id] = (ids[el.id] || 0) + 1; });
+  Object.entries(ids).forEach(([k, n]) => { if (n > 1) problems.push('duplicate id ' + k); });
+  const h1 = document.querySelectorAll('main h1').length;
+  if (h1 !== 1) problems.push('expected one h1 in main, found ' + h1);
+  document.querySelectorAll('svg[role=img]').forEach((s) => { if (!s.getAttribute('aria-label') && !s.getAttribute('aria-labelledby') && !s.closest('figure[aria-label]')) problems.push('unlabelled chart'); });
+  return problems;
+}
+"""
+
+
+def test_accessibility_basics_on_every_section(page):
+    for hash_ in ("#/overview", "#/studies", "#/inventory", "#/provenance", "#/provenance?tab=pedigree", "#/scenarios", "#/results",
+                  "#/results?tab=uncertainty", "#/results?tab=sensitivity", "#/validation", "#/methodology"):
+        go(page, hash_ + ("&" if "?" in hash_ else "?") + "study=ST-NMC811-VARIANT")
+        page.wait_for_timeout(600)
+        problems = page.evaluate(A11Y_SCRIPT)
+        assert not problems, f"{hash_}: {problems[:8]}"
+
+
+def test_keyboard_reaches_skip_link_and_main(page):
+    go(page, "#/overview")
+    page.keyboard.press("Tab")
+    focused = page.evaluate("document.activeElement.textContent")
+    assert "Skip to content" in focused
+    page.keyboard.press("Enter")
+    assert page.evaluate("document.activeElement.id") == "main-content"

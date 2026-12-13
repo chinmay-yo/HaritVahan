@@ -1,0 +1,15 @@
+.git
+**/__pycache__
+**/*.pyc
+**/node_modules
+apps/web/dist
+var
+*.sqlite3
+*.sqlite3-*
+.pytest_cache
+data/raw/*
+!data/raw/.gitkeep
+docs/presentation/*.pptx
+release
+*.bundle
+.env
