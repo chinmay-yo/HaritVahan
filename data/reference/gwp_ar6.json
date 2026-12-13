@@ -1,0 +1,13 @@
+{
+  "method_id": "IPCC-AR6-GWP100",
+  "label": "IPCC AR6 WG1 Table 7.15, GWP100",
+  "source_id": "SRC-IPCC-AR6-WG1-CH7",
+  "factors": {
+    "CO2": 1.0,
+    "CH4_FOSSIL": 29.8,
+    "CH4_NON_FOSSIL": 27.0,
+    "N2O": 273.0,
+    "CO2E": 1.0
+  },
+  "note": "CO2E components are literature values already characterised by their source; their basis is recorded and mixed bases are flagged in validation."
+}

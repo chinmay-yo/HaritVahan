@@ -1,0 +1,140 @@
+{
+  "templates": [
+    {
+      "template_id": "TPL-BASELINE",
+      "name": "Baseline — imported cells (China), CEA v22.0, all-India T&D",
+      "kind": "BASELINE",
+      "description": "Abstract scenario A: cells imported from China, pack assembled in India; CEA v22.0 FY2025-26 with delivered-electricity corrections.",
+      "settings": {},
+      "parameter_overrides": {},
+      "confidence": "MEDIUM"
+    },
+    {
+      "template_id": "TPL-DOMESTIC-CELLS",
+      "name": "Domestic cell manufacturing (India grid)",
+      "kind": "ALTERNATIVE",
+      "description": "Abstract scenario B: cells manufactured in India with imported cell materials; pack assembly in India.",
+      "settings": {
+        "cell_origin": "DOMESTIC_INDIA"
+      },
+      "parameter_overrides": {},
+      "confidence": "MEDIUM"
+    },
+    {
+      "template_id": "TPL-CEA-V21",
+      "name": "Temporal sensitivity — CEA v21.0 (FY 2024-25)",
+      "kind": "SENSITIVITY",
+      "description": "Same as the selected cell origin but with the FY 2024-25 grid factor.",
+      "settings": {
+        "cea_edition": "CEA_V21_FY2024_25",
+        "cell_origin": "DOMESTIC_INDIA"
+      },
+      "parameter_overrides": {},
+      "confidence": "HIGH"
+    },
+    {
+      "template_id": "TPL-CEA-V20",
+      "name": "Temporal sensitivity — CEA v20.0 (FY 2023-24)",
+      "kind": "SENSITIVITY",
+      "description": "FY 2023-24 grid factor.",
+      "settings": {
+        "cea_edition": "CEA_V20_FY2023_24",
+        "cell_origin": "DOMESTIC_INDIA"
+      },
+      "parameter_overrides": {},
+      "confidence": "HIGH"
+    },
+    {
+      "template_id": "TPL-HV-PLANT",
+      "name": "HV-connected plant — transmission losses only",
+      "kind": "SENSITIVITY",
+      "description": "Delivered factor using transmission-only losses (3.55%) for a plant connected at transmission voltage.",
+      "settings": {
+        "td_loss_option": "HV_TRANSMISSION_ONLY_2023_24",
+        "cell_origin": "DOMESTIC_INDIA"
+      },
+      "parameter_overrides": {},
+      "confidence": "MEDIUM"
+    },
+    {
+      "template_id": "TPL-GENERATION-ONLY",
+      "name": "Uncorrected CEA factor (generation-side CO2 only) — for comparison",
+      "kind": "SENSITIVITY",
+      "description": "Shows the size of the corrections: no T&D adjustment, no CH4/N2O, no upstream. Flagged as incomplete accounting.",
+      "settings": {
+        "td_loss_option": "NONE_GENERATION_BASIS",
+        "include_non_co2": false,
+        "include_upstream": false,
+        "cell_origin": "DOMESTIC_INDIA"
+      },
+      "parameter_overrides": {},
+      "confidence": "LOW"
+    },
+    {
+      "template_id": "TPL-LOW-CARBON-SITE",
+      "name": "Domestic cells + low-carbon site supply (user assumption)",
+      "kind": "ALTERNATIVE",
+      "description": "Illustrative user assumption of 0.20 kgCO2e/kWh delivered (e.g. captive solar/wind PPA). Replace with metered supply data.",
+      "settings": {
+        "cell_origin": "DOMESTIC_INDIA",
+        "cea_edition": "USER_LOW_CARBON_SITE",
+        "user_low_carbon_factor": 0.2,
+        "user_low_carbon_justification": "Illustrative user assumption: captive solar/wind PPA covering most cell-plant demand; replace with metered supply data."
+      },
+      "parameter_overrides": {},
+      "confidence": "LOW"
+    },
+    {
+      "template_id": "TPL-RECYCLED-CONTENT-2031",
+      "name": "Recycled aluminium & steel at 20% (BWMR 2030-31 level, illustrative)",
+      "kind": "ALTERNATIVE",
+      "description": "Recycled share of housing/enclosure aluminium and steel set to 20% (illustrative use of the BWMR recycled-content level).",
+      "settings": {},
+      "parameter_overrides": {
+        "recycled_al_share": 0.2,
+        "recycled_steel_share": 0.2
+      },
+      "confidence": "LOW",
+      "source_ids": [
+        "SRC-BWMR-2022"
+      ]
+    },
+    {
+      "template_id": "TPL-NATURAL-GRAPHITE",
+      "name": "Natural graphite anode",
+      "kind": "SENSITIVITY",
+      "description": "Anode graphite fully natural (sourcing sensitivity).",
+      "settings": {},
+      "parameter_overrides": {
+        "graphite_synthetic_share": 0.0
+      },
+      "confidence": "MEDIUM"
+    },
+    {
+      "template_id": "TPL-EOL-BWMR-90",
+      "name": "EOL extension — BWMR 2026-27 recovery (90%)",
+      "kind": "ALTERNATIVE",
+      "description": "Baseline core plus the separately reported end-of-life extension (avoided burden, net scrap).",
+      "settings": {
+        "eol_enabled": true,
+        "eol_recovery_option": "BWMR_2026_27_90"
+      },
+      "parameter_overrides": {},
+      "confidence": "LOW",
+      "source_ids": [
+        "SRC-BWMR-2022"
+      ]
+    },
+    {
+      "template_id": "TPL-RAIL-DOMESTIC",
+      "name": "Domestic legs by rail (no sourced factor — blocked)",
+      "kind": "SENSITIVITY",
+      "description": "Demonstrates honest gap handling: no traceable Indian rail freight factor in the register, so rail legs are unresolved and excluded with a warning.",
+      "settings": {
+        "domestic_leg_mode": "RAIL"
+      },
+      "parameter_overrides": {},
+      "confidence": "LOW"
+    }
+  ]
+}

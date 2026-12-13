@@ -1,0 +1,288 @@
+{
+  "model_version": "1.0.0",
+  "description": "Delivered-electricity model for India (CEA generation-side CO2 + documented corrections) and comparison grids.",
+  "loss_formula": "EF_delivered = EF_generation / (1 − L), with L = T&D losses as a fraction of energy available (CEA denominator convention).",
+  "india": {
+    "cea_editions": [
+      {
+        "edition_id": "CEA_V22_FY2025_26",
+        "label": "CEA v22.0 — FY 2025-26 (base)",
+        "role": "BASE",
+        "fy": "2025-26",
+        "value": 0.675,
+        "unit": "tCO2/MWh",
+        "source_id": "SRC-CEA-V22",
+        "selectable": true
+      },
+      {
+        "edition_id": "CEA_V21_FY2024_25",
+        "label": "CEA v21.0 — FY 2024-25 (temporal sensitivity)",
+        "role": "TEMPORAL_SENSITIVITY",
+        "fy": "2024-25",
+        "value": 0.71,
+        "unit": "tCO2/MWh",
+        "source_id": "SRC-CEA-V21",
+        "selectable": true
+      },
+      {
+        "edition_id": "CEA_V20_FY2023_24",
+        "label": "CEA v20.0 — FY 2023-24 (temporal sensitivity)",
+        "role": "TEMPORAL_SENSITIVITY",
+        "fy": "2023-24",
+        "value": 0.727,
+        "unit": "tCO2/MWh",
+        "source_id": "SRC-CEA-V20",
+        "selectable": true
+      },
+      {
+        "edition_id": "CEA_CONSERVATIVE_EXCL_RE",
+        "label": "Conservative — weighted average excluding renewables (UNVERIFIED)",
+        "role": "CONSERVATIVE",
+        "fy": "2024-25",
+        "value": null,
+        "unit": "tCO2/MWh",
+        "source_id": null,
+        "selectable": false,
+        "blocked_reason": "The abstract quotes ≈0.83 from a third-party tabulation of v21.0. It is not shipped as an official factor until verified in the CEA workbook (agents.md §2.3)."
+      },
+      {
+        "edition_id": "USER_LOW_CARBON_SITE",
+        "label": "User-defined low-carbon site supply (assumption)",
+        "role": "USER_ASSUMPTION",
+        "fy": null,
+        "value": null,
+        "unit": "kgCO2e/kWh",
+        "source_id": "SRC-HV-ASSUMPTIONS",
+        "selectable": true,
+        "requires_justification": true
+      }
+    ],
+    "historical_series": [
+      {
+        "fy": "2013-14",
+        "value": 0.774,
+        "edition": "v22.0 restated",
+        "source_id": "SRC-CEA-V22"
+      },
+      {
+        "fy": "2023-24",
+        "value": 0.727,
+        "edition": "v20.0",
+        "source_id": "SRC-CEA-V20"
+      },
+      {
+        "fy": "2024-25",
+        "value": 0.71,
+        "edition": "v21.0",
+        "source_id": "SRC-CEA-V21"
+      },
+      {
+        "fy": "2025-26",
+        "value": 0.675,
+        "edition": "v22.0",
+        "source_id": "SRC-CEA-V22"
+      }
+    ],
+    "cea_pedigree": {
+      "reliability": 1,
+      "completeness": 1,
+      "temporal": 1,
+      "geographical": 2,
+      "technological": 1,
+      "notes": "Official national weighted average; plant-level representativeness limited (national average applied to a site)."
+    },
+    "td_loss_options": [
+      {
+        "option_id": "ALL_INDIA_TD_2022_23",
+        "label": "All-India T&D losses FY 2022-23 — 17.7% (CEA via RBI)",
+        "value": 0.177,
+        "unit": "fraction",
+        "source_ids": [
+          "SRC-RBI-TD-2025",
+          "SRC-MOP-TD-2024"
+        ],
+        "default": true,
+        "uncertainty": {
+          "kind": "TRIANGULAR",
+          "low": 0.1664,
+          "mode": 0.177,
+          "high": 0.193,
+          "justification": "Three documented all-India values: FY2023-24 16.64% (MoP), FY2022-23 17.7% and FY2021-22 19.3% (CEA via RBI).",
+          "source_ids": [
+            "SRC-MOP-TD-2024",
+            "SRC-RBI-TD-2025"
+          ]
+        },
+        "note": "Includes commercial (non-technical) losses — conservative for an HV-connected factory."
+      },
+      {
+        "option_id": "HV_TRANSMISSION_ONLY_2023_24",
+        "label": "Transmission losses only (HV-connected plant) FY 2023-24 — 3.55%",
+        "value": 0.0355,
+        "unit": "fraction",
+        "source_ids": [
+          "SRC-MOP-TD-2024"
+        ],
+        "default": false,
+        "uncertainty": {
+          "kind": "FIXED"
+        },
+        "note": "Secondary report of MoP data; sensitivity for plants connected at transmission voltage."
+      },
+      {
+        "option_id": "NONE_GENERATION_BASIS",
+        "label": "No delivery adjustment (generation basis — incomplete)",
+        "value": 0.0,
+        "unit": "fraction",
+        "source_ids": [],
+        "default": false,
+        "uncertainty": {
+          "kind": "FIXED"
+        },
+        "flag": "INCOMPLETE_ACCOUNTING",
+        "note": "Shown only to demonstrate the size of the correction; flagged in validation."
+      }
+    ],
+    "non_co2": {
+      "method": "IPCC 2006 Tier-1 ratio: CH4 and N2O per unit CO2 for coal combustion in energy industries, characterised with AR6 GWP100.",
+      "source_ids": [
+        "SRC-IPCC-2006-V2",
+        "SRC-IPCC-AR6-WG1-CH7"
+      ],
+      "provenance_class": "INDIAN_ADAPTED"
+    },
+    "upstream": {
+      "method": "Fuel-chain and infrastructure uplift = (life-cycle − direct)/direct for pulverised coal (IPCC AR5 WG3 Annex III medians).",
+      "uplift_fraction": 0.078947,
+      "source_ids": [
+        "SRC-IPCC-AR5-WG3-A3"
+      ],
+      "provenance_class": "GLOBAL_PROXY",
+      "double_counting_rule": "Upstream uplift excludes stack CH4/N2O (part of 'direct'), so it never overlaps the non-CO2 combustion component."
+    }
+  },
+  "parameters": [
+    {
+      "param_id": "ch4_kg_per_tj",
+      "label": "CH4 emission factor, coal combustion (energy industries)",
+      "value": 1.0,
+      "unit": "kgCH4/TJ",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-IPCC-2006-V2"
+      ],
+      "scenario_overridable": false,
+      "uncertainty": {
+        "kind": "TRIANGULAR",
+        "low": 0.3,
+        "mode": 1.0,
+        "high": 3.0,
+        "justification": "IPCC 2006 Vol. 2 Table 2.2 default with lower/upper bounds (0.3–3 kg/TJ).",
+        "source_ids": [
+          "SRC-IPCC-2006-V2"
+        ]
+      },
+      "notes": "kg CH4 per TJ fuel input (stored dimensionless; used only as a ratio to CO2 kg/TJ)."
+    },
+    {
+      "param_id": "n2o_kg_per_tj",
+      "label": "N2O emission factor, coal combustion (energy industries)",
+      "value": 1.5,
+      "unit": "kgN2O/TJ",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-IPCC-2006-V2"
+      ],
+      "scenario_overridable": false,
+      "uncertainty": {
+        "kind": "TRIANGULAR",
+        "low": 0.5,
+        "mode": 1.5,
+        "high": 5.0,
+        "justification": "IPCC 2006 Vol. 2 Table 2.2 default with lower/upper bounds (0.5–5 kg/TJ).",
+        "source_ids": [
+          "SRC-IPCC-2006-V2"
+        ]
+      },
+      "notes": "kg N2O per TJ fuel input (ratio use only)."
+    },
+    {
+      "param_id": "co2_kg_per_tj_coal",
+      "label": "CO2 emission factor, sub-bituminous coal",
+      "value": 96100.0,
+      "unit": "kgCO2/TJ",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-IPCC-2006-V2"
+      ],
+      "scenario_overridable": false,
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "notes": "kg CO2 per TJ (ratio denominator)."
+    },
+    {
+      "param_id": "upstream_uplift",
+      "label": "Coal fuel-chain & infrastructure uplift on direct emissions",
+      "value": 0.078947,
+      "unit": "fraction",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-IPCC-AR5-WG3-A3"
+      ],
+      "scenario_overridable": false,
+      "uncertainty": {
+        "kind": "LOGNORMAL_PEDIGREE",
+        "basic_variance": 0.0006
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Global literature medians (2014) applied to the Indian coal fleet (mostly surface-mined coal)."
+      }
+    },
+    {
+      "param_id": "grid_ef_CN",
+      "label": "China national average grid CO2 factor (2022)",
+      "value": 0.5366,
+      "unit": "kgCO2/kWh",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-MEE-2022-GRID"
+      ],
+      "scenario_overridable": false,
+      "uncertainty": {
+        "kind": "LOGNORMAL_PEDIGREE",
+        "basic_variance": 0.0006
+      },
+      "pedigree": {
+        "reliability": 1,
+        "completeness": 1,
+        "temporal": 2,
+        "geographical": 2,
+        "technological": 1,
+        "notes": "Official national average applied to an unspecified Chinese cell plant.",
+        "geographical_override_reason": "Process located in China by scenario; China data."
+      },
+      "notes": "kgCO2/kWh, applied as published (consumption-side accounting factor; no extra T&D gross-up)."
+    },
+    {
+      "param_id": "grid_ef_DE_benchmark",
+      "label": "Germany electricity, ecoinvent 3.9.1 (as stated in EES 2025)",
+      "value": 0.471,
+      "unit": "kgCO2e/kWh",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "scenario_overridable": false,
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "notes": "kgCO2e/kWh life-cycle factor — used only for benchmark reproduction."
+    }
+  ]
+}

@@ -1,0 +1,906 @@
+{
+  "library_version": "1.0.0",
+  "factors": [
+    {
+      "factor_id": "EF-LFP-CAM",
+      "name": "LFP cathode active material, cradle-to-gate",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2025,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "LFP CAM",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 7.6
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-EES-2025-LFP",
+            "SRC-P3-2025-CAM"
+          ],
+          "characterisation_basis": "ecoinvent 3.9.1-based model; GWP as reported in EES 2025",
+          "notes": "Cross-check: P3 (2025) reports 7.5 kgCO2e/kg."
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Supplier synthesis route (solid-state vs hydrothermal) unknown → technological score 3."
+      },
+      "source_ids": [
+        "SRC-EES-2025-LFP",
+        "SRC-P3-2025-CAM"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Global supply-chain average; Indian CAM production data not available.",
+      "material_key": "cam_lfp",
+      "licence_note": "CC BY 3.0"
+    },
+    {
+      "factor_id": "EF-NMC811-CAM",
+      "name": "NMC811 cathode active material, cradle-to-gate",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2025,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "NMC811 CAM",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 28.0
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-P3-2025-CAM",
+            "SRC-LLAMAS-OROZCO-2023"
+          ],
+          "characterisation_basis": "consultancy PCF (method not stated)",
+          "notes": "Cross-check: Llamas-Orozco et al. (2023) — CAM ≈44% of 77.4 kgCO2e/kWh over ≈1.25 kg/kWh ≈ 27 kgCO2e/kg."
+        }
+      ],
+      "pedigree": {
+        "reliability": 4,
+        "completeness": 4,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Secondary report of a consultancy whitepaper; nickel sourcing dominates variance (Peiseler 2024)."
+      },
+      "source_ids": [
+        "SRC-P3-2025-CAM",
+        "SRC-LLAMAS-OROZCO-2023"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Secondary value; nickel route (HPAL vs sulfide) not specified.",
+      "material_key": "cam_nmc811"
+    },
+    {
+      "factor_id": "EF-GRAPHITE-BLEND",
+      "name": "Graphite anode active material (synthetic/natural blend)",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2025,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "synthetic",
+          "label": "Synthetic graphite share",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 25.1
+          },
+          "uncertainty": {
+            "kind": "TRIANGULAR",
+            "low": 20.6,
+            "mode": 25.1,
+            "high": 25.1,
+            "justification": "Bounded by two independent sources: Kallitsis et al. 2024 (citing Surovtseva) 20.6 and EES 2025 25.1; mode at the BoM source.",
+            "source_ids": [
+              "SRC-EES-2025-LFP",
+              "SRC-KALLITSIS-2024"
+            ]
+          },
+          "source_ids": [
+            "SRC-EES-2025-LFP",
+            "SRC-KALLITSIS-2024"
+          ],
+          "characterisation_basis": "ecoinvent 3.9.1-based model; GWP as reported in EES 2025",
+          "weight": {
+            "param": "graphite_synthetic_share"
+          }
+        },
+        {
+          "component_id": "natural",
+          "label": "Natural graphite share",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 5.7
+          },
+          "uncertainty": {
+            "kind": "TRIANGULAR",
+            "low": 5.7,
+            "mode": 5.7,
+            "high": 9.6,
+            "justification": "Bounded by EES 2025 5.7 and Kallitsis et al. 2024 (citing Engels) 9.6; mode at the BoM source.",
+            "source_ids": [
+              "SRC-EES-2025-LFP",
+              "SRC-KALLITSIS-2024"
+            ]
+          },
+          "source_ids": [
+            "SRC-EES-2025-LFP",
+            "SRC-KALLITSIS-2024"
+          ],
+          "characterisation_basis": "ecoinvent 3.9.1-based model; GWP as reported in EES 2025",
+          "weight": {
+            "complement_of": "graphite_synthetic_share"
+          }
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Blend ratio is a sourcing choice (scenario parameter); synthetic graphite is coal/electricity intensive."
+      },
+      "source_ids": [
+        "SRC-EES-2025-LFP",
+        "SRC-KALLITSIS-2024"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Anode supply is predominantly Chinese; no Indian anode-grade graphite data.",
+      "material_key": "graphite"
+    },
+    {
+      "factor_id": "EF-PVDF",
+      "name": "PVDF binder, cradle-to-gate",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2025,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "PVDF binder",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 61.1
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-EES-2025-LFP"
+          ],
+          "characterisation_basis": "ecoinvent 3.9.1-based model; GWP as reported in EES 2025"
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed gigafactory model (2025); global/DE background applied to an India-assembled pack."
+      },
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Global chemical datasets.",
+      "material_key": "pvdf",
+      "licence_note": "CC BY 3.0"
+    },
+    {
+      "factor_id": "EF-CMC",
+      "name": "CMC binder, cradle-to-gate",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2025,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "CMC binder",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 4.8
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-EES-2025-LFP"
+          ],
+          "characterisation_basis": "ecoinvent 3.9.1-based model; GWP as reported in EES 2025"
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed gigafactory model (2025); global/DE background applied to an India-assembled pack."
+      },
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Global chemical datasets.",
+      "material_key": "cmc",
+      "licence_note": "CC BY 3.0"
+    },
+    {
+      "factor_id": "EF-SBR",
+      "name": "SBR binder, cradle-to-gate",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2025,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "SBR binder",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 2.5
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-EES-2025-LFP"
+          ],
+          "characterisation_basis": "ecoinvent 3.9.1-based model; GWP as reported in EES 2025"
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed gigafactory model (2025); global/DE background applied to an India-assembled pack."
+      },
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Global chemical datasets.",
+      "material_key": "sbr",
+      "licence_note": "CC BY 3.0"
+    },
+    {
+      "factor_id": "EF-CU-FOIL",
+      "name": "Copper current-collector foil (market, GLO)",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2021,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "Copper collector foil",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 8.31
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-ARXIV-2025-META"
+          ],
+          "characterisation_basis": "ecoinvent 3.8, ReCiPe 2016 Midpoint (H) climate change (derived score/amount)"
+        }
+      ],
+      "pedigree": {
+        "reliability": 4,
+        "completeness": 3,
+        "temporal": 2,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Derived as score/amount from a 2025 preprint's ecoinvent 3.8 cell inventory (not peer reviewed)."
+      },
+      "source_ids": [
+        "SRC-ARXIV-2025-META"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Includes foil fabrication; derived value.",
+      "material_key": "copper_foil"
+    },
+    {
+      "factor_id": "EF-AL-FOIL",
+      "name": "Aluminium current-collector foil (market, GLO)",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2021,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "Aluminium collector foil",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 15.3
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-ARXIV-2025-META"
+          ],
+          "characterisation_basis": "ecoinvent 3.8, ReCiPe 2016 Midpoint (H) climate change (derived score/amount)"
+        }
+      ],
+      "pedigree": {
+        "reliability": 4,
+        "completeness": 3,
+        "temporal": 2,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Derived as score/amount from a 2025 preprint's ecoinvent 3.8 cell inventory (not peer reviewed)."
+      },
+      "source_ids": [
+        "SRC-ARXIV-2025-META"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Derived value; battery-grade foil assumed primary aluminium.",
+      "material_key": "aluminium_foil"
+    },
+    {
+      "factor_id": "EF-ELECTROLYTE",
+      "name": "Electrolyte, LiPF6 in carbonate solvents (market, GLO)",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2021,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "Electrolyte",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 4.58
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-ARXIV-2025-META",
+            "SRC-IVL-C243-2017"
+          ],
+          "characterisation_basis": "ecoinvent 3.8, ReCiPe 2016 Midpoint (H) climate change (derived score/amount)",
+          "notes": "Context: IVL C243 reports electrolyte contributions of 2.1–3.9 kgCO2e/kWh in older literature."
+        }
+      ],
+      "pedigree": {
+        "reliability": 4,
+        "completeness": 3,
+        "temporal": 2,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Derived as score/amount from a 2025 preprint's ecoinvent 3.8 cell inventory (not peer reviewed)."
+      },
+      "source_ids": [
+        "SRC-ARXIV-2025-META",
+        "SRC-IVL-C243-2017"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Derived value.",
+      "material_key": "electrolyte"
+    },
+    {
+      "factor_id": "EF-SEPARATOR",
+      "name": "Separator, polyolefin (range-anchored proxy)",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2017,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "Separator",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 10.604681
+          },
+          "uncertainty": {
+            "kind": "UNIFORM",
+            "low": 3.262979,
+            "high": 17.946383,
+            "justification": "IVL C243 literature range of separator contributions (0.4–2.2 kgCO2e/kWh) normalised by this inventory's separator mass (0.122587 kg/kWh, EES 2025 Table 3); base = midpoint. No per-kg separator factor was available in open sources.",
+            "source_ids": [
+              "SRC-IVL-C243-2017",
+              "SRC-EES-2025-LFP"
+            ]
+          },
+          "source_ids": [
+            "SRC-IVL-C243-2017",
+            "SRC-EES-2025-LFP"
+          ],
+          "characterisation_basis": "mixed literature (IVL review)"
+        }
+      ],
+      "pedigree": {
+        "reliability": 4,
+        "completeness": 4,
+        "temporal": 4,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Range derived from a 2017 literature review; replace with a per-kg separator dataset."
+      },
+      "source_ids": [
+        "SRC-IVL-C243-2017",
+        "SRC-EES-2025-LFP"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Derived range — low reliability; first target for better data.",
+      "material_key": "separator"
+    },
+    {
+      "factor_id": "EF-AL-HOUSING",
+      "name": "Aluminium, cell housing (primary/recycled mix)",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2025,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "primary",
+          "label": "Primary aluminium share",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 13.8
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-EES-2025-LFP"
+          ],
+          "characterisation_basis": "ecoinvent 3.9.1-based model; GWP as reported in EES 2025",
+          "weight": {
+            "complement_of": "recycled_al_share"
+          }
+        },
+        {
+          "component_id": "secondary",
+          "label": "Secondary (recycled) aluminium share",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 0.7
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-IVL-C243-2017"
+          ],
+          "characterisation_basis": "literature (IVL C243)",
+          "weight": {
+            "param": "recycled_al_share"
+          }
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed gigafactory model (2025); global/DE background applied to an India-assembled pack."
+      },
+      "source_ids": [
+        "SRC-EES-2025-LFP",
+        "SRC-IVL-C243-2017"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": true,
+      "limitations": "Recycled share is a scenario parameter (default 0).",
+      "material_key": "aluminium"
+    },
+    {
+      "factor_id": "EF-AL-IAI",
+      "name": "Aluminium, primary global average (primary/recycled mix)",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2023,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "primary",
+          "label": "Primary aluminium share (IAI 2023)",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 14.8
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-IAI-2023"
+          ],
+          "characterisation_basis": "IAI cradle-to-gate (GHG, as reported)",
+          "weight": {
+            "complement_of": "recycled_al_share"
+          },
+          "notes": "Indian smelters are coal-powered; IAI indicates ~30 tCO2e/t for coal-based smelting (upper context)."
+        },
+        {
+          "component_id": "secondary",
+          "label": "Secondary (recycled) aluminium share",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 0.7
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-IVL-C243-2017"
+          ],
+          "characterisation_basis": "literature (IVL C243)",
+          "weight": {
+            "param": "recycled_al_share"
+          }
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 2,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Ingot value applied to foil/casing/extrusions (semi-fabrication excluded)."
+      },
+      "source_ids": [
+        "SRC-IAI-2023",
+        "SRC-IVL-C243-2017"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": true,
+      "limitations": "Semi-fabrication excluded; global average.",
+      "material_key": "aluminium"
+    },
+    {
+      "factor_id": "EF-STEEL",
+      "name": "Steel, low-alloyed (primary/recycled mix)",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2024,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "primary",
+          "label": "Steel, global average GHG (worldsteel 2024)",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 2.18
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-WORLDSTEEL-2025"
+          ],
+          "characterisation_basis": "worldsteel scope 1-3 GHG (as reported)",
+          "weight": {
+            "complement_of": "recycled_steel_share"
+          }
+        },
+        {
+          "component_id": "secondary",
+          "label": "Scrap-EAF steel share (CO2 only)",
+          "gas": "CO2",
+          "unit": "kgCO2/kg",
+          "value": {
+            "const": 0.69
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-WORLDSTEEL-2025"
+          ],
+          "characterisation_basis": "worldsteel CO2 by route",
+          "weight": {
+            "param": "recycled_steel_share"
+          }
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 2,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Crude steel average applied to sheet parts (rolling/forming excluded)."
+      },
+      "source_ids": [
+        "SRC-WORLDSTEEL-2025"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": true,
+      "limitations": "Crude-steel basis; forming excluded.",
+      "material_key": "steel"
+    },
+    {
+      "factor_id": "EF-STAINLESS",
+      "name": "Stainless steel, global average",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2023,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "Stainless steel",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 7.0
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-OUTOKUMPU-2023-SS"
+          ],
+          "characterisation_basis": "industry statement (basis not stated)"
+        }
+      ],
+      "pedigree": {
+        "reliability": 4,
+        "completeness": 4,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Secondary statement of a global average."
+      },
+      "source_ids": [
+        "SRC-OUTOKUMPU-2023-SS"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Secondary value.",
+      "material_key": "stainless_steel"
+    },
+    {
+      "factor_id": "EF-BMS",
+      "name": "Battery management system electronics",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2022,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "BMS electronics (GREET)",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 29.39
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-LLAMAS-OROZCO-2023"
+          ],
+          "characterisation_basis": "GREET-based (as reported)"
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 2,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Automotive BMS data applied to e-2W/3W electronics."
+      },
+      "source_ids": [
+        "SRC-LLAMAS-OROZCO-2023"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Automotive BMS proxy.",
+      "material_key": "electronics"
+    },
+    {
+      "factor_id": "EF-COPPER-CATHODE",
+      "name": "Copper cathode, global average",
+      "unit": "kgCO2e/kg",
+      "geography": "GLO",
+      "reference_year": 2019,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "Copper cathode (ICA 2023 profile)",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 3.965
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-ICA-2023"
+          ],
+          "characterisation_basis": "IPCC 2001 GWP100 (EF 3.0 method)",
+          "notes": "Converted 3,965 kgCO2e/t → 3.965 kgCO2e/kg."
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 2,
+        "temporal": 3,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Cathode used for wire/busbars (drawing excluded)."
+      },
+      "source_ids": [
+        "SRC-ICA-2023"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Fabrication excluded; IPCC 2001 GWP basis.",
+      "material_key": "copper"
+    },
+    {
+      "factor_id": "EF-SEA-CONTAINER",
+      "name": "Sea freight, container ship (GLEC v3.1 'Other Global', WTW) per tonne-km",
+      "unit": "kgCO2e/tkm",
+      "geography": "GLO",
+      "reference_year": 2024,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "Container ship WTW ÷ cargo load",
+          "gas": "CO2E",
+          "unit": "kgCO2e/tkm",
+          "value": {
+            "const": 0.0883,
+            "div": [
+              "container_load_t_per_teu"
+            ]
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-GLEC-V31-2024",
+            "SRC-HV-ASSUMPTIONS"
+          ],
+          "characterisation_basis": "AR6 GWP100 (GLEC v3.1)",
+          "notes": "0.0883 kgCO2e/TEU-km ÷ cargo load (t/TEU, assumption A6) = kgCO2e/tkm. TEU-km is never unit-converted to tkm without this explicit parameter."
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 2,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Default trade-lane value; cargo load is an assumption."
+      },
+      "source_ids": [
+        "SRC-GLEC-V31-2024"
+      ],
+      "provenance_hint": "GLOBAL_PROXY",
+      "recycled_content_capable": false,
+      "limitations": "Default value, not carrier-specific.",
+      "material_key": "sea_freight"
+    },
+    {
+      "factor_id": "EF-ROAD-HDV-IN",
+      "name": "Road freight, Indian heavy-duty diesel truck (>12 t) per tonne-km",
+      "unit": "kgCO2/tkm",
+      "geography": "IN",
+      "reference_year": 2015,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "India HDV per-km factor ÷ payload",
+          "gas": "CO2",
+          "unit": "kgCO2/tkm",
+          "value": {
+            "const": 0.7375,
+            "div": [
+              "road_payload_t"
+            ]
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-INDIAGHGP-2015-ROAD",
+            "SRC-HV-ASSUMPTIONS"
+          ],
+          "characterisation_basis": "CO2 only, tank-to-wheel",
+          "provenance_class": "INDIAN_PRIMARY",
+          "notes": "0.7375 kgCO2/vehicle-km ÷ average payload (t, assumption A5). WTT and CH4/N2O omitted (flagged)."
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 1,
+        "technological": 2,
+        "notes": "India-specific programme factor (2015)."
+      },
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD"
+      ],
+      "provenance_hint": "INDIAN_PRIMARY",
+      "recycled_content_capable": false,
+      "limitations": "TTW CO2 only; 2015 fleet.",
+      "material_key": "road_freight"
+    }
+  ]
+}

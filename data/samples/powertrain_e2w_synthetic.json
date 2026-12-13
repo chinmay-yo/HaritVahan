@@ -1,0 +1,694 @@
+{
+  "product_system_id": "PS-E2W-POWERTRAIN-SYNTH",
+  "type": "ELECTRIC_POWERTRAIN",
+  "name": "Representative e-2W electric powertrain — SYNTHETIC schema demonstration (not a result)",
+  "chemistry": null,
+  "application": "Electric two-wheeler hub/mid-drive powertrain (motor, controller, charger, DC-DC)",
+  "functional_unit": {
+    "description": "One representative e-2W powertrain (motor + controller + charger + DC-DC converter)",
+    "quantity": 1.0,
+    "unit": "item",
+    "basis": "REPRESENTATIVE_POWERTRAIN",
+    "per_kg_reporting": true
+  },
+  "reference_flow": "One assembled powertrain set at the assembly gate (synthetic masses).",
+  "boundary": {
+    "type": "CRADLE_TO_GATE",
+    "included_stages": [
+      "RAW_MATERIAL_EXTRACTION",
+      "MATERIAL_PROCESSING",
+      "CELL_COMPONENT_MANUFACTURE",
+      "PACK_POWERTRAIN_ASSEMBLY",
+      "INBOUND_LOGISTICS"
+    ],
+    "excluded_stages": [
+      "USE_PHASE",
+      "MAINTENANCE",
+      "END_OF_LIFE"
+    ],
+    "gate_description": "Powertrain assembly gate, India — synthetic",
+    "eol_extension_available": true
+  },
+  "declared_masses": {
+    "product_mass_kg": 11.5,
+    "mass_balance_tolerance_pct": 2.0,
+    "derivation": "Sum of synthetic component masses."
+  },
+  "parameters": [
+    {
+      "param_id": "powertrain_mass_kg",
+      "label": "Powertrain mass (synthetic)",
+      "value": 11.5,
+      "unit": "kg",
+      "data_status": "SYNTHETIC",
+      "source_ids": [
+        "SRC-HV-SYNTHETIC"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": false
+    },
+    {
+      "param_id": "road_components_km",
+      "label": "Road distance, component suppliers → assembly plant",
+      "value": 500.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": true
+    },
+    {
+      "param_id": "road_payload_t",
+      "label": "Average heavy-duty truck payload",
+      "value": 10.0,
+      "unit": "t",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": true,
+      "min_value": 0.1
+    },
+    {
+      "param_id": "recycled_al_share",
+      "label": "Recycled share of aluminium",
+      "value": 0.0,
+      "unit": "fraction",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": true,
+      "min_value": 0.0,
+      "max_value": 1.0
+    },
+    {
+      "param_id": "recycled_steel_share",
+      "label": "Recycled share of steel",
+      "value": 0.0,
+      "unit": "fraction",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": true,
+      "min_value": 0.0,
+      "max_value": 1.0
+    }
+  ],
+  "exchanges": [
+    {
+      "exchange_id": "P01",
+      "process_id": "PROC-MOTOR",
+      "process_name": "Traction motor",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Motor — copper winding",
+      "flow_category": "MATERIAL",
+      "scope_level": "POWERTRAIN",
+      "component_group": "motor",
+      "material_key": "copper",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 1.5,
+        "original_unit": "kg",
+        "conversion_method": "none (synthetic kg per powertrain)",
+        "conversion_factor": 1.0,
+        "canonical_value": 1.5,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "NOT_QUANTIFIED",
+          "reason_not_quantified": "Synthetic value — no evidence base for a distribution."
+        }
+      },
+      "factor_id": "EF-COPPER-CATHODE",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-HV-SYNTHETIC",
+        "SRC-ICA-2023"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Synthetic schema demonstration.",
+        "future_data_target": "Teardown BOM of a representative Indian e-2W powertrain."
+      },
+      "pedigree": {
+        "reliability": 5,
+        "completeness": 5,
+        "temporal": 5,
+        "geographical": 5,
+        "technological": 5,
+        "notes": "SYNTHETIC quantity — schema demonstration only."
+      },
+      "data_status": "SYNTHETIC",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "limitations": "SYNTHETIC quantity: never presented as observed data."
+    },
+    {
+      "exchange_id": "P02",
+      "process_id": "PROC-MOTOR",
+      "process_name": "Traction motor",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Motor — electrical-steel laminations",
+      "flow_category": "MATERIAL",
+      "scope_level": "POWERTRAIN",
+      "component_group": "motor",
+      "material_key": "steel",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 4.0,
+        "original_unit": "kg",
+        "conversion_method": "none (synthetic kg per powertrain)",
+        "conversion_factor": 1.0,
+        "canonical_value": 4.0,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "NOT_QUANTIFIED",
+          "reason_not_quantified": "Synthetic value — no evidence base for a distribution."
+        }
+      },
+      "factor_id": "EF-STEEL",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-HV-SYNTHETIC",
+        "SRC-WORLDSTEEL-2025"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Synthetic schema demonstration.",
+        "future_data_target": "Teardown BOM of a representative Indian e-2W powertrain."
+      },
+      "pedigree": {
+        "reliability": 5,
+        "completeness": 5,
+        "temporal": 5,
+        "geographical": 5,
+        "technological": 5,
+        "notes": "SYNTHETIC quantity — schema demonstration only."
+      },
+      "data_status": "SYNTHETIC",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "limitations": "SYNTHETIC quantity: never presented as observed data."
+    },
+    {
+      "exchange_id": "P03",
+      "process_id": "PROC-MOTOR",
+      "process_name": "Traction motor",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Motor — NdFeB permanent magnets",
+      "flow_category": "MATERIAL",
+      "scope_level": "POWERTRAIN",
+      "component_group": "motor",
+      "material_key": "ndfeb",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.6,
+        "original_unit": "kg",
+        "conversion_method": "none (synthetic kg per powertrain)",
+        "conversion_factor": 1.0,
+        "canonical_value": 0.6,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "NOT_QUANTIFIED",
+          "reason_not_quantified": "Synthetic value — no evidence base for a distribution."
+        }
+      },
+      "factor_id": null,
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-HV-SYNTHETIC"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Synthetic schema demonstration.",
+        "future_data_target": "Teardown BOM of a representative Indian e-2W powertrain."
+      },
+      "pedigree": {
+        "reliability": 5,
+        "completeness": 5,
+        "temporal": 5,
+        "geographical": 5,
+        "technological": 5,
+        "notes": "SYNTHETIC quantity — schema demonstration only."
+      },
+      "data_status": "UNRESOLVED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "limitations": "SYNTHETIC quantity and no sourced emission factor in the register — unresolved, excluded from totals."
+    },
+    {
+      "exchange_id": "P04",
+      "process_id": "PROC-MOTOR",
+      "process_name": "Traction motor",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Motor — aluminium housing",
+      "flow_category": "MATERIAL",
+      "scope_level": "POWERTRAIN",
+      "component_group": "motor",
+      "material_key": "aluminium",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 2.5,
+        "original_unit": "kg",
+        "conversion_method": "none (synthetic kg per powertrain)",
+        "conversion_factor": 1.0,
+        "canonical_value": 2.5,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "NOT_QUANTIFIED",
+          "reason_not_quantified": "Synthetic value — no evidence base for a distribution."
+        }
+      },
+      "factor_id": "EF-AL-IAI",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-HV-SYNTHETIC",
+        "SRC-IAI-2023"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Synthetic schema demonstration.",
+        "future_data_target": "Teardown BOM of a representative Indian e-2W powertrain."
+      },
+      "pedigree": {
+        "reliability": 5,
+        "completeness": 5,
+        "temporal": 5,
+        "geographical": 5,
+        "technological": 5,
+        "notes": "SYNTHETIC quantity — schema demonstration only."
+      },
+      "data_status": "SYNTHETIC",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "limitations": "SYNTHETIC quantity: never presented as observed data."
+    },
+    {
+      "exchange_id": "P05",
+      "process_id": "PROC-CONTROLLER",
+      "process_name": "Motor controller",
+      "stage": "CELL_COMPONENT_MANUFACTURE",
+      "flow_name": "Controller — power electronics (PCBA)",
+      "flow_category": "MATERIAL",
+      "scope_level": "POWERTRAIN",
+      "component_group": "controller",
+      "material_key": "electronics",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.5,
+        "original_unit": "kg",
+        "conversion_method": "none (synthetic kg per powertrain)",
+        "conversion_factor": 1.0,
+        "canonical_value": 0.5,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "NOT_QUANTIFIED",
+          "reason_not_quantified": "Synthetic value — no evidence base for a distribution."
+        }
+      },
+      "factor_id": "EF-BMS",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-HV-SYNTHETIC",
+        "SRC-LLAMAS-OROZCO-2023"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Synthetic schema demonstration.",
+        "future_data_target": "Teardown BOM of a representative Indian e-2W powertrain."
+      },
+      "pedigree": {
+        "reliability": 5,
+        "completeness": 5,
+        "temporal": 5,
+        "geographical": 5,
+        "technological": 5,
+        "notes": "SYNTHETIC quantity — schema demonstration only."
+      },
+      "data_status": "SYNTHETIC",
+      "limitations": "SYNTHETIC quantity: never presented as observed data."
+    },
+    {
+      "exchange_id": "P06",
+      "process_id": "PROC-CONTROLLER",
+      "process_name": "Motor controller",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Controller — aluminium heat sink",
+      "flow_category": "MATERIAL",
+      "scope_level": "POWERTRAIN",
+      "component_group": "controller",
+      "material_key": "aluminium",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.6,
+        "original_unit": "kg",
+        "conversion_method": "none (synthetic kg per powertrain)",
+        "conversion_factor": 1.0,
+        "canonical_value": 0.6,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "NOT_QUANTIFIED",
+          "reason_not_quantified": "Synthetic value — no evidence base for a distribution."
+        }
+      },
+      "factor_id": "EF-AL-IAI",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-HV-SYNTHETIC",
+        "SRC-IAI-2023"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Synthetic schema demonstration.",
+        "future_data_target": "Teardown BOM of a representative Indian e-2W powertrain."
+      },
+      "pedigree": {
+        "reliability": 5,
+        "completeness": 5,
+        "temporal": 5,
+        "geographical": 5,
+        "technological": 5,
+        "notes": "SYNTHETIC quantity — schema demonstration only."
+      },
+      "data_status": "SYNTHETIC",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "limitations": "SYNTHETIC quantity: never presented as observed data."
+    },
+    {
+      "exchange_id": "P07",
+      "process_id": "PROC-CHARGER",
+      "process_name": "Charger",
+      "stage": "CELL_COMPONENT_MANUFACTURE",
+      "flow_name": "Charger — electronics",
+      "flow_category": "MATERIAL",
+      "scope_level": "POWERTRAIN",
+      "component_group": "charger",
+      "material_key": "electronics",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.8,
+        "original_unit": "kg",
+        "conversion_method": "none (synthetic kg per powertrain)",
+        "conversion_factor": 1.0,
+        "canonical_value": 0.8,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "NOT_QUANTIFIED",
+          "reason_not_quantified": "Synthetic value — no evidence base for a distribution."
+        }
+      },
+      "factor_id": "EF-BMS",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-HV-SYNTHETIC",
+        "SRC-LLAMAS-OROZCO-2023"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Synthetic schema demonstration.",
+        "future_data_target": "Teardown BOM of a representative Indian e-2W powertrain."
+      },
+      "pedigree": {
+        "reliability": 5,
+        "completeness": 5,
+        "temporal": 5,
+        "geographical": 5,
+        "technological": 5,
+        "notes": "SYNTHETIC quantity — schema demonstration only."
+      },
+      "data_status": "SYNTHETIC",
+      "limitations": "SYNTHETIC quantity: never presented as observed data."
+    },
+    {
+      "exchange_id": "P08",
+      "process_id": "PROC-CHARGER",
+      "process_name": "Charger",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Charger — plastic enclosure",
+      "flow_category": "MATERIAL",
+      "scope_level": "POWERTRAIN",
+      "component_group": "charger",
+      "material_key": "plastics",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.5,
+        "original_unit": "kg",
+        "conversion_method": "none (synthetic kg per powertrain)",
+        "conversion_factor": 1.0,
+        "canonical_value": 0.5,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "NOT_QUANTIFIED",
+          "reason_not_quantified": "Synthetic value — no evidence base for a distribution."
+        }
+      },
+      "factor_id": null,
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-HV-SYNTHETIC"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Synthetic schema demonstration.",
+        "future_data_target": "Teardown BOM of a representative Indian e-2W powertrain."
+      },
+      "pedigree": {
+        "reliability": 5,
+        "completeness": 5,
+        "temporal": 5,
+        "geographical": 5,
+        "technological": 5,
+        "notes": "SYNTHETIC quantity — schema demonstration only."
+      },
+      "data_status": "UNRESOLVED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "limitations": "SYNTHETIC quantity and no sourced emission factor in the register — unresolved, excluded from totals."
+    },
+    {
+      "exchange_id": "P09",
+      "process_id": "PROC-DCDC",
+      "process_name": "DC-DC converter",
+      "stage": "CELL_COMPONENT_MANUFACTURE",
+      "flow_name": "DC-DC converter — electronics",
+      "flow_category": "MATERIAL",
+      "scope_level": "POWERTRAIN",
+      "component_group": "dcdc",
+      "material_key": "electronics",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.3,
+        "original_unit": "kg",
+        "conversion_method": "none (synthetic kg per powertrain)",
+        "conversion_factor": 1.0,
+        "canonical_value": 0.3,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "NOT_QUANTIFIED",
+          "reason_not_quantified": "Synthetic value — no evidence base for a distribution."
+        }
+      },
+      "factor_id": "EF-BMS",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-HV-SYNTHETIC",
+        "SRC-LLAMAS-OROZCO-2023"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Synthetic schema demonstration.",
+        "future_data_target": "Teardown BOM of a representative Indian e-2W powertrain."
+      },
+      "pedigree": {
+        "reliability": 5,
+        "completeness": 5,
+        "temporal": 5,
+        "geographical": 5,
+        "technological": 5,
+        "notes": "SYNTHETIC quantity — schema demonstration only."
+      },
+      "data_status": "SYNTHETIC",
+      "limitations": "SYNTHETIC quantity: never presented as observed data."
+    },
+    {
+      "exchange_id": "P10",
+      "process_id": "PROC-DCDC",
+      "process_name": "DC-DC converter",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "DC-DC converter — aluminium",
+      "flow_category": "MATERIAL",
+      "scope_level": "POWERTRAIN",
+      "component_group": "dcdc",
+      "material_key": "aluminium",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.2,
+        "original_unit": "kg",
+        "conversion_method": "none (synthetic kg per powertrain)",
+        "conversion_factor": 1.0,
+        "canonical_value": 0.2,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "NOT_QUANTIFIED",
+          "reason_not_quantified": "Synthetic value — no evidence base for a distribution."
+        }
+      },
+      "factor_id": "EF-AL-IAI",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-HV-SYNTHETIC",
+        "SRC-IAI-2023"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Synthetic schema demonstration.",
+        "future_data_target": "Teardown BOM of a representative Indian e-2W powertrain."
+      },
+      "pedigree": {
+        "reliability": 5,
+        "completeness": 5,
+        "temporal": 5,
+        "geographical": 5,
+        "technological": 5,
+        "notes": "SYNTHETIC quantity — schema demonstration only."
+      },
+      "data_status": "SYNTHETIC",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "limitations": "SYNTHETIC quantity: never presented as observed data."
+    },
+    {
+      "exchange_id": "P11",
+      "process_id": "PROC-PACK-ASSY",
+      "process_name": "Powertrain assembly (India)",
+      "stage": "PACK_POWERTRAIN_ASSEMBLY",
+      "flow_name": "Electricity, powertrain assembly (India)",
+      "flow_category": "ELECTRICITY",
+      "scope_level": "POWERTRAIN",
+      "component_group": "powertrain_assembly",
+      "material_key": "electricity",
+      "quantity": {
+        "mode": "UNRESOLVED",
+        "canonical_unit": "kWh"
+      },
+      "factor_id": "ELECTRICITY:IN",
+      "geography": "IN-TN",
+      "data_geography": "IN",
+      "reference_year": 2026,
+      "source_ids": [],
+      "provenance_class": "INDIAN_ADAPTED",
+      "data_status": "UNRESOLVED",
+      "retrieved_at": "2026-12-13",
+      "limitations": "No traceable open value for e-2W/3W pack-assembly energy was found. Excluded from totals with an explicit warning (never treated as zero). First data target: metered assembly-line energy from an Indian pack assembler (via ICAT/industry partners)."
+    },
+    {
+      "exchange_id": "P12",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Road freight — powertrain components → assembly plant",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "road_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "powertrain_mass_kg",
+        "distance_param": "road_components_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-ROAD-HDV-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2015,
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD",
+        "SRC-HV-ASSUMPTIONS",
+        "SRC-HV-SYNTHETIC"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "adaptation": {
+        "method": "India GHG Program HDV per-km factor ÷ assumed payload.",
+        "parameters": {
+          "payload_param": "road_payload_t"
+        },
+        "references": [
+          "SRC-INDIAGHGP-2015-ROAD",
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 2,
+        "technological": 2
+      },
+      "data_status": "SYNTHETIC",
+      "limitations": "Mass basis is synthetic."
+    }
+  ],
+  "factory_location": "IN",
+  "cell_format": null,
+  "representative_system_notes": [
+    "All component masses are SYNTHETIC placeholders for schema/UI demonstration (features.md §12.3: do not fake a second case study)."
+  ],
+  "synthetic": true,
+  "notes": "SYNTHETIC — demonstrates the powertrain functional unit, per-kg reporting and the pack-vs-powertrain comparison block. Not a result."
+}

@@ -1,0 +1,236 @@
+{
+  "benchmarks_version": "1.0.0",
+  "benchmarks": [
+    {
+      "benchmark_id": "BM-EES-2025-LFP-CELL",
+      "kind": "REPRODUCTION",
+      "label": "EES 2025 LFP prismatic cell (DE production, 75/25 graphite blend)",
+      "chemistry": "LFP",
+      "level": "CELL",
+      "functional_unit": "1 kWh cell energy",
+      "boundary": "cradle-to-gate (cell)",
+      "geography": "DE",
+      "year": 2025,
+      "method": "ecoinvent 3.9.1 background; GWP as reported",
+      "value": 71.2,
+      "unit": "kgCO2e/kWh",
+      "components": {
+        "anode_composite": 20.6,
+        "cathode_composite": 17.0,
+        "cell_production": 9.8,
+        "other_derived": 23.8
+      },
+      "component_notes": {
+        "other_derived": "Derived by subtraction (total − anode − cathode − production): foils, electrolyte, separator, housing."
+      },
+      "reproduction_config": {
+        "settings": {
+          "scope_level_filter": "CELL",
+          "electricity_location_override": "DE_BENCHMARK"
+        },
+        "parameter_overrides": {
+          "graphite_synthetic_share": 0.75
+        }
+      },
+      "component_map": {
+        "anode_composite": [
+          "graphite",
+          "cmc",
+          "sbr"
+        ],
+        "cathode_composite": [
+          "cam_lfp",
+          "pvdf"
+        ],
+        "cell_production": [
+          "electricity"
+        ],
+        "other_derived": [
+          "copper_foil",
+          "aluminium_foil",
+          "electrolyte",
+          "separator",
+          "aluminium"
+        ]
+      },
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "confidence": "HIGH",
+      "applies_to_product_system": "PS-LFP-E2W3W-PACK"
+    },
+    {
+      "benchmark_id": "BM-PEISELER-2024-LFP",
+      "kind": "CORRIDOR",
+      "label": "Peiseler et al. 2024 — LFP cell P5–P95",
+      "chemistry": "LFP",
+      "level": "CELL",
+      "functional_unit": "1 kWh cell energy",
+      "boundary": "cradle-to-gate (cell)",
+      "geography": "Global production mix (CN/US/EU/KR-JP, 2030 announcements)",
+      "year": 2024,
+      "method": "ecoinvent 3.9.1 + emission curves (kgCO2)",
+      "low": 54.0,
+      "median": 62.0,
+      "high": 69.0,
+      "unit": "kgCO2/kWh",
+      "source_ids": [
+        "SRC-PEISELER-2024"
+      ],
+      "confidence": "HIGH"
+    },
+    {
+      "benchmark_id": "BM-PEISELER-2024-NMC811",
+      "kind": "CORRIDOR",
+      "label": "Peiseler et al. 2024 — NMC811 cell P5–P95",
+      "chemistry": "NMC811",
+      "level": "CELL",
+      "functional_unit": "1 kWh cell energy",
+      "boundary": "cradle-to-gate (cell)",
+      "geography": "Global production mix (CN/US/EU/KR-JP, 2030 announcements)",
+      "year": 2024,
+      "method": "ecoinvent 3.9.1 + emission curves (kgCO2)",
+      "low": 59.0,
+      "median": 74.0,
+      "high": 115.0,
+      "unit": "kgCO2/kWh",
+      "source_ids": [
+        "SRC-PEISELER-2024"
+      ],
+      "confidence": "HIGH"
+    },
+    {
+      "benchmark_id": "BM-ABSTRACT-LFP-CORRIDOR",
+      "kind": "CORRIDOR",
+      "label": "Abstract corridor — LFP cell 31–71 (secondary compilation)",
+      "chemistry": "LFP",
+      "level": "CELL",
+      "functional_unit": "1 kWh cell energy",
+      "boundary": "cradle-to-gate (cell)",
+      "geography": "Mixed (secondary)",
+      "year": 2025,
+      "method": "Mixed",
+      "low": 31.0,
+      "high": 71.0,
+      "unit": "kgCO2e/kWh",
+      "source_ids": [
+        "SRC-BATTERYDESIGN-CORRIDOR"
+      ],
+      "confidence": "LOW"
+    },
+    {
+      "benchmark_id": "BM-ABSTRACT-NMC811-CORRIDOR",
+      "kind": "CORRIDOR",
+      "label": "Abstract corridor — NMC811 cell 59–115 (secondary compilation)",
+      "chemistry": "NMC811",
+      "level": "CELL",
+      "functional_unit": "1 kWh cell energy",
+      "boundary": "cradle-to-gate (cell)",
+      "geography": "Mixed (secondary)",
+      "year": 2025,
+      "method": "Mixed",
+      "low": 59.0,
+      "high": 115.0,
+      "unit": "kgCO2e/kWh",
+      "source_ids": [
+        "SRC-BATTERYDESIGN-CORRIDOR"
+      ],
+      "confidence": "LOW"
+    },
+    {
+      "benchmark_id": "BM-LLAMAS-2023-LFP-PACK",
+      "kind": "POINT",
+      "label": "Llamas-Orozco et al. 2023 — LFP pack, global average (GREET-based)",
+      "chemistry": "LFP",
+      "level": "PACK",
+      "functional_unit": "1 kWh pack energy",
+      "boundary": "cradle-to-gate (pack)",
+      "geography": "GLO",
+      "year": 2023,
+      "method": "GREET (as reported)",
+      "value": 55.0,
+      "unit": "kgCO2e/kWh",
+      "source_ids": [
+        "SRC-LLAMAS-OROZCO-2023"
+      ],
+      "confidence": "MEDIUM"
+    },
+    {
+      "benchmark_id": "BM-LLAMAS-2023-NMC811-PACK",
+      "kind": "POINT",
+      "label": "Llamas-Orozco et al. 2023 — NMC811 pack, global average (GREET-based)",
+      "chemistry": "NMC811",
+      "level": "PACK",
+      "functional_unit": "1 kWh pack energy",
+      "boundary": "cradle-to-gate (pack)",
+      "geography": "GLO",
+      "year": 2023,
+      "method": "GREET (as reported)",
+      "value": 77.4,
+      "unit": "kgCO2e/kWh",
+      "source_ids": [
+        "SRC-LLAMAS-OROZCO-2023"
+      ],
+      "confidence": "MEDIUM"
+    },
+    {
+      "benchmark_id": "BM-KALLITSIS-2024-LFP-MATERIALS",
+      "kind": "POINT",
+      "label": "Kallitsis et al. 2024 — LFP cell materials-only median",
+      "chemistry": "LFP",
+      "level": "CELL_MATERIALS",
+      "functional_unit": "1 kWh cell energy",
+      "boundary": "cradle-to-gate (cell materials only)",
+      "geography": "GLO",
+      "year": 2024,
+      "method": "Monte Carlo median",
+      "value": 28.3,
+      "unit": "kgCO2e/kWh",
+      "source_ids": [
+        "SRC-KALLITSIS-2024"
+      ],
+      "confidence": "MEDIUM"
+    },
+    {
+      "benchmark_id": "BM-KALLITSIS-2024-NMC811-MATERIALS",
+      "kind": "POINT",
+      "label": "Kallitsis et al. 2024 — NMC811 cell materials-only median",
+      "chemistry": "NMC811",
+      "level": "CELL_MATERIALS",
+      "functional_unit": "1 kWh cell energy",
+      "boundary": "cradle-to-gate (cell materials only)",
+      "geography": "GLO",
+      "year": 2024,
+      "method": "Monte Carlo median",
+      "value": 47.4,
+      "unit": "kgCO2e/kWh",
+      "source_ids": [
+        "SRC-KALLITSIS-2024"
+      ],
+      "confidence": "MEDIUM"
+    },
+    {
+      "benchmark_id": "BM-ABSTRACT-LOCATION",
+      "kind": "CONTEXT",
+      "label": "Abstract location context — Europe ~57, US/S. Korea ~67, China 90–96 (chemistry unspecified)",
+      "chemistry": "UNSPECIFIED",
+      "level": "CELL",
+      "functional_unit": "1 kWh cell energy",
+      "boundary": "cradle-to-gate (cell)",
+      "geography": "EU / US-KR / CN",
+      "year": 2025,
+      "method": "Mixed (secondary)",
+      "points": {
+        "Europe": 57.0,
+        "US/S. Korea": 67.0,
+        "China (low)": 90.0,
+        "China (high)": 96.0
+      },
+      "unit": "kgCO2e/kWh",
+      "source_ids": [
+        "SRC-BATTERYDESIGN-CORRIDOR"
+      ],
+      "confidence": "LOW"
+    }
+  ]
+}

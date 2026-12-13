@@ -1,0 +1,453 @@
+{
+  "engine_version": "1.0.0",
+  "factor_library": "1.0.0",
+  "results": {
+    "PS-LFP-E2W3W-PACK": {
+      "TPL-BASELINE": {
+        "total": 90.11092002430902,
+        "cell_level_subtotal": 82.82977109727537,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.0020076418438097865,
+          "GLOBAL_PROXY": 0.9979923581561901
+        },
+        "unresolved": [
+          "X20"
+        ]
+      },
+      "TPL-DOMESTIC-CELLS": {
+        "total": 101.67467946000532,
+        "cell_level_subtotal": 94.35177348947167,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.30607072263564417,
+          "GLOBAL_PROXY": 0.6939292773643557
+        },
+        "unresolved": [
+          "X20"
+        ]
+      },
+      "TPL-CEA-V21": {
+        "total": 103.40264755525531,
+        "cell_level_subtotal": 96.07974158472166,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.3164494214243766,
+          "GLOBAL_PROXY": 0.6835505785756233
+        },
+        "unresolved": [
+          "X20"
+        ]
+      },
+      "TPL-CEA-V20": {
+        "total": 104.24194634437673,
+        "cell_level_subtotal": 96.91904037384307,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.3213663521013979,
+          "GLOBAL_PROXY": 0.6786336478986021
+        },
+        "unresolved": [
+          "X20"
+        ]
+      },
+      "TPL-HV-PLANT": {
+        "total": 96.7856162089481,
+        "cell_level_subtotal": 89.46271023841445,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.2746978935417638,
+          "GLOBAL_PROXY": 0.725302106458236
+        },
+        "unresolved": [
+          "X20"
+        ]
+      },
+      "TPL-GENERATION-ONLY": {
+        "total": 93.66208048018416,
+        "cell_level_subtotal": 86.3391745096505,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.2726307953679014,
+          "GLOBAL_PROXY": 0.7273692046320984
+        },
+        "unresolved": [
+          "X20"
+        ]
+      },
+      "TPL-LOW-CARBON-SITE": {
+        "total": 75.84958048018416,
+        "cell_level_subtotal": 68.5266745096505,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.10181555979920759,
+          "GLOBAL_PROXY": 0.8981844402007921
+        },
+        "unresolved": [
+          "X20"
+        ]
+      },
+      "TPL-RECYCLED-CONTENT-2031": {
+        "total": 87.55087925315026,
+        "cell_level_subtotal": 80.57468502528789,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.0020663465080904995,
+          "GLOBAL_PROXY": 0.9979336534919094
+        },
+        "unresolved": [
+          "X20"
+        ]
+      },
+      "TPL-NATURAL-GRAPHITE": {
+        "total": 75.40153035294752,
+        "cell_level_subtotal": 68.12038142591386,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.0023992941890990153,
+          "GLOBAL_PROXY": 0.997600705810901
+        },
+        "unresolved": [
+          "X20"
+        ]
+      },
+      "TPL-EOL-BWMR-90": {
+        "total": 90.11092002430902,
+        "cell_level_subtotal": 82.82977109727537,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.0020076418438097865,
+          "GLOBAL_PROXY": 0.9979923581561901
+        },
+        "unresolved": [
+          "X20"
+        ],
+        "eol_net": -6.405281466421648
+      },
+      "TPL-RAIL-DOMESTIC": {
+        "total": 89.93000957068402,
+        "cell_level_subtotal": 82.82977109727537,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 1.0
+        },
+        "unresolved": [
+          "X20",
+          "X22",
+          "X26"
+        ]
+      },
+      "MC-BASELINE-10000-20261216": {
+        "median": 91.68646755181933,
+        "p5": 85.34290007524375,
+        "p95": 98.99103092467965
+      }
+    },
+    "PS-NMC811-E2W3W-PACK": {
+      "TPL-BASELINE": {
+        "total": 97.71421988461886,
+        "cell_level_subtotal": 91.38944056166794,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.0014018623470232736,
+          "GLOBAL_PROXY": 0.9985981376529768
+        },
+        "unresolved": [
+          "N20"
+        ]
+      },
+      "TPL-DOMESTIC-CELLS": {
+        "total": 105.2714281141871,
+        "cell_level_subtotal": 98.91714879123619,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.1933336138266032,
+          "GLOBAL_PROXY": 0.806666386173397
+        },
+        "unresolved": [
+          "N20"
+        ]
+      },
+      "TPL-CEA-V21": {
+        "total": 106.40036726975042,
+        "cell_level_subtotal": 100.0460879467995,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.2011194969696172,
+          "GLOBAL_PROXY": 0.7988805030303828
+        },
+        "unresolved": [
+          "N20"
+        ]
+      },
+      "TPL-CEA-V20": {
+        "total": 106.94870914530975,
+        "cell_level_subtotal": 100.59442982235883,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.2048419028514305,
+          "GLOBAL_PROXY": 0.7951580971485696
+        },
+        "unresolved": [
+          "N20"
+        ]
+      },
+      "TPL-HV-PLANT": {
+        "total": 102.07724012349638,
+        "cell_level_subtotal": 95.72296080054547,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.17037149155861095,
+          "GLOBAL_PROXY": 0.8296285084413891
+        },
+        "unresolved": [
+          "N20"
+        ]
+      },
+      "TPL-GENERATION-ONLY": {
+        "total": 100.03653011403726,
+        "cell_level_subtotal": 93.68225079108635,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.16697882130241018,
+          "GLOBAL_PROXY": 0.83302117869759
+        },
+        "unresolved": [
+          "N20"
+        ]
+      },
+      "TPL-LOW-CARBON-SITE": {
+        "total": 88.39903011403727,
+        "cell_level_subtotal": 82.04475079108636,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.057313772324075196,
+          "GLOBAL_PROXY": 0.9426862276759248
+        },
+        "unresolved": [
+          "N20"
+        ]
+      },
+      "TPL-RECYCLED-CONTENT-2031": {
+        "total": 95.54432573420102,
+        "cell_level_subtotal": 89.48849348645902,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.0014336998515859121,
+          "GLOBAL_PROXY": 0.9985663001484142
+        },
+        "unresolved": [
+          "N20"
+        ]
+      },
+      "TPL-NATURAL-GRAPHITE": {
+        "total": 83.61004161163835,
+        "cell_level_subtotal": 77.28526228868743,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.001638342512269871,
+          "GLOBAL_PROXY": 0.9983616574877302
+        },
+        "unresolved": [
+          "N20"
+        ]
+      },
+      "TPL-EOL-BWMR-90": {
+        "total": 97.71421988461886,
+        "cell_level_subtotal": 91.38944056166794,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.0014018623470232736,
+          "GLOBAL_PROXY": 0.9985981376529768
+        },
+        "unresolved": [
+          "N20"
+        ],
+        "eol_net": -2.5659181883193236
+      },
+      "TPL-RAIL-DOMESTIC": {
+        "total": 97.57723799899387,
+        "cell_level_subtotal": 91.38944056166794,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 1.0
+        },
+        "unresolved": [
+          "N20",
+          "N22",
+          "N26"
+        ]
+      },
+      "MC-BASELINE-10000-20261216": {
+        "median": 97.75696281311042,
+        "p5": 86.71815726504099,
+        "p95": 111.79549448228386
+      }
+    },
+    "PS-E2W-POWERTRAIN-SYNTH": {
+      "TPL-BASELINE": {
+        "total": 110.95556250000001,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11"
+        ]
+      },
+      "TPL-DOMESTIC-CELLS": {
+        "total": 110.95556250000001,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11"
+        ]
+      },
+      "TPL-CEA-V21": {
+        "total": 110.95556250000001,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11"
+        ]
+      },
+      "TPL-CEA-V20": {
+        "total": 110.95556250000001,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11"
+        ]
+      },
+      "TPL-HV-PLANT": {
+        "total": 110.95556250000001,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11"
+        ]
+      },
+      "TPL-GENERATION-ONLY": {
+        "total": 110.95556250000001,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11"
+        ]
+      },
+      "TPL-LOW-CARBON-SITE": {
+        "total": 110.95556250000001,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11"
+        ]
+      },
+      "TPL-RECYCLED-CONTENT-2031": {
+        "total": 100.45756250000002,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.004221309869030517,
+          "GLOBAL_PROXY": 0.9957786901309694
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11"
+        ]
+      },
+      "TPL-NATURAL-GRAPHITE": {
+        "total": 110.95556250000001,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11"
+        ]
+      },
+      "TPL-EOL-BWMR-90": {
+        "total": 110.95556250000001,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11"
+        ],
+        "eol_net": -39.4953328125
+      },
+      "TPL-RAIL-DOMESTIC": {
+        "total": 110.53150000000001,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 1.0
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11",
+          "P12"
+        ]
+      },
+      "MC-BASELINE-10000-20261216": {
+        "median": 111.23734458687454,
+        "p5": 100.27622693620864,
+        "p95": 123.47834382055056
+      }
+    }
+  }
+}

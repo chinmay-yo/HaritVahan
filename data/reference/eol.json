@@ -1,0 +1,88 @@
+{
+  "convention": "Avoided burden with net-scrap correction (EN 15804 Module D-style). Reported separately; never added to the cradle-to-gate total.",
+  "recovery_options": [
+    {
+      "option_id": "BWMR_2024_25_70",
+      "label": "BWMR 2024-25 minimum recovery — 70% (dry weight)",
+      "value": 0.7,
+      "source_ids": [
+        "SRC-BWMR-2022"
+      ]
+    },
+    {
+      "option_id": "BWMR_2025_26_80",
+      "label": "BWMR 2025-26 minimum recovery — 80%",
+      "value": 0.8,
+      "source_ids": [
+        "SRC-BWMR-2022"
+      ]
+    },
+    {
+      "option_id": "BWMR_2026_27_90",
+      "label": "BWMR 2026-27 onwards minimum recovery — 90%",
+      "value": 0.9,
+      "source_ids": [
+        "SRC-BWMR-2022"
+      ]
+    }
+  ],
+  "process_emissions": {
+    "param_id": "eol_process_fraction",
+    "label": "Recycling process emissions as share of cradle-to-gate GWP",
+    "low": 0.05,
+    "high": 0.1,
+    "source_ids": [
+      "SRC-GUTSCH-LEKER-2024"
+    ],
+    "note": "Hydrometallurgy adds 5–10% to GWP (NMC811 study) — applied as a range to both chemistries."
+  },
+  "credits": [
+    {
+      "material_keys": [
+        "aluminium",
+        "aluminium_foil"
+      ],
+      "label": "Aluminium (primary displaced by secondary)",
+      "primary_factor_ref": "EF-AL-IAI:primary",
+      "secondary_value": 0.7,
+      "source_ids": [
+        "SRC-IAI-2023",
+        "SRC-IVL-C243-2017"
+      ]
+    },
+    {
+      "material_keys": [
+        "steel"
+      ],
+      "label": "Steel (BF-BOF displaced by scrap-EAF, CO2 only)",
+      "primary_value": 2.34,
+      "secondary_value": 0.69,
+      "source_ids": [
+        "SRC-WORLDSTEEL-2025"
+      ]
+    }
+  ],
+  "not_credited": [
+    {
+      "material_keys": [
+        "copper_foil",
+        "copper"
+      ],
+      "reason": "No open secondary-copper factor in the register — credit not claimed (conservative)."
+    },
+    {
+      "material_keys": [
+        "cam_lfp",
+        "cam_nmc811",
+        "graphite"
+      ],
+      "reason": "Active-material recovery credits need recycler yield data — not claimed (conservative)."
+    },
+    {
+      "material_keys": [
+        "stainless_steel"
+      ],
+      "reason": "Global stainless production already ~50% scrap; no route-specific secondary factor."
+    }
+  ]
+}

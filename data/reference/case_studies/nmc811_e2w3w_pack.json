@@ -1,0 +1,1437 @@
+{
+  "product_system_id": "PS-NMC811-E2W3W-PACK",
+  "type": "BATTERY_PACK",
+  "name": "Representative e-2W/3W NMC811 battery pack — assembled in India (chemistry comparison variant)",
+  "chemistry": "NMC811",
+  "application": "Electric two- and three-wheelers (e-2W/e-3W), India",
+  "functional_unit": {
+    "description": "1 kWh of nominal battery-pack energy",
+    "quantity": 1.0,
+    "unit": "kWh",
+    "basis": "NOMINAL_PACK_ENERGY"
+  },
+  "reference_flow": "Cells providing 1 kWh nominal energy plus pack components, delivered to the pack-assembly gate.",
+  "boundary": {
+    "type": "CRADLE_TO_GATE",
+    "included_stages": [
+      "RAW_MATERIAL_EXTRACTION",
+      "MATERIAL_PROCESSING",
+      "CELL_COMPONENT_MANUFACTURE",
+      "PACK_POWERTRAIN_ASSEMBLY",
+      "INBOUND_LOGISTICS"
+    ],
+    "excluded_stages": [
+      "USE_PHASE",
+      "MAINTENANCE",
+      "END_OF_LIFE"
+    ],
+    "gate_description": "Pack-assembly plant gate, Tamil Nadu EV cluster, India — assumption",
+    "eol_extension_available": true
+  },
+  "declared_masses": {
+    "cell_mass_kg_per_fu": 4.0,
+    "pack_mass_kg_per_fu": 5.571031,
+    "mass_balance_tolerance_pct": 2.0,
+    "derivation": "Cell: 1 / 0.25 kWh/kg (Peiseler 2024 NMC scalar). Pack: cell mass ÷ BatPaC NMC811 cell-level share 71.8 wt% (Table S2 shares sum to 99.9%, a 0.1-point rounding gap)."
+  },
+  "parameters": [
+    {
+      "param_id": "cell_energy_intensity",
+      "label": "Cell production energy (modelled as electricity)",
+      "value": 24.5,
+      "unit": "kWh",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-DEGEN-2023",
+        "SRC-KALLITSIS-2024"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 20.0,
+        "high": 29.0,
+        "justification": "Degen et al. (2023): nickel-cathode LIBs 20–29 kWh_prod per kWh_cell; base = midpoint.",
+        "source_ids": [
+          "SRC-DEGEN-2023"
+        ]
+      },
+      "scenario_overridable": true,
+      "notes": "kWh of production energy per kWh of cell capacity.",
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2
+      },
+      "min_value": 0.0
+    },
+    {
+      "param_id": "cell_mass_kg_per_kwh",
+      "label": "Cell mass per kWh of cell energy",
+      "value": 4.0,
+      "unit": "kg",
+      "data_status": "SOURCED",
+      "source_ids": [],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": false,
+      "notes": "Derived from the cell bill of materials (mass basis for freight)."
+    },
+    {
+      "param_id": "pack_component_mass_kg_per_kwh",
+      "label": "Pack-component mass shipped per kWh (included components)",
+      "value": 1.314763,
+      "unit": "kg",
+      "data_status": "SOURCED",
+      "source_ids": [],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": false,
+      "notes": "Sum of included pack-component masses (mass basis for domestic freight)."
+    },
+    {
+      "param_id": "graphite_synthetic_share",
+      "label": "Synthetic share of anode graphite",
+      "value": 0.75,
+      "unit": "fraction",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": true,
+      "notes": "EES 2025 benchmark blend (75 wt% synthetic / 25 wt% natural). A sourcing choice — changed by scenario, not sampled.",
+      "min_value": 0.0,
+      "max_value": 1.0
+    },
+    {
+      "param_id": "recycled_al_share",
+      "label": "Recycled share of housing/enclosure aluminium",
+      "value": 0.0,
+      "unit": "fraction",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS",
+        "SRC-BWMR-2022"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": true,
+      "notes": "Scenario choice (default 0). BWMR 2022 recycled-content levels (5–20%) are offered as illustrative presets.",
+      "min_value": 0.0,
+      "max_value": 1.0
+    },
+    {
+      "param_id": "recycled_steel_share",
+      "label": "Recycled (scrap-EAF) share of steel",
+      "value": 0.0,
+      "unit": "fraction",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS",
+        "SRC-BWMR-2022"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": true,
+      "notes": "Scenario choice (default 0).",
+      "min_value": 0.0,
+      "max_value": 1.0
+    },
+    {
+      "param_id": "sea_distance_km",
+      "label": "Sea distance, China (Shenzhen/Ningbo) → Chennai",
+      "value": 6000.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 5500,
+        "high": 7100,
+        "justification": "Assumption A1: origin port uncertain between Shenzhen (≈5,500 km) and Ningbo/Shanghai (≈7,100 km).",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.0
+    },
+    {
+      "param_id": "road_port_plant_km",
+      "label": "Road distance, Chennai port → Tamil Nadu EV cluster",
+      "value": 300.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 250,
+        "high": 400,
+        "justification": "Assumption A2: Hosur/Krishnagiri cluster locations.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.0
+    },
+    {
+      "param_id": "road_components_km",
+      "label": "Road distance, domestic pack-component suppliers → pack plant",
+      "value": 500.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 200,
+        "high": 1200,
+        "justification": "Assumption A3: supplier locations unknown.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.0
+    },
+    {
+      "param_id": "road_cell_to_pack_km",
+      "label": "Road distance, Indian cell plant → pack plant",
+      "value": 100.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 30,
+        "high": 300,
+        "justification": "Assumption A4: same-cluster vs inter-state supply.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.0
+    },
+    {
+      "param_id": "road_payload_t",
+      "label": "Average heavy-duty truck payload",
+      "value": 10.0,
+      "unit": "t",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 7,
+        "high": 16,
+        "justification": "Assumption A5: partial vs full loads for >16–25 t GVW trucks.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.1
+    },
+    {
+      "param_id": "container_load_t_per_teu",
+      "label": "Average cargo per TEU",
+      "value": 10.0,
+      "unit": "t",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 7,
+        "high": 14,
+        "justification": "Assumption A6: dense battery cargo vs volume-limited loads.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.1
+    }
+  ],
+  "exchanges": [
+    {
+      "exchange_id": "N01",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "NMC811 cathode active material",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "cam_nmc811",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 24.8,
+        "original_unit": "%",
+        "conversion_method": "24.8 wt% ÷ 71.8 wt% cell-level share × 4.0000 kg/kWh_cell (Peiseler 0.25 kWh/kg)",
+        "conversion_factor": 0.055710306406685235,
+        "canonical_value": 1.3816155988857939,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-NMC811-CAM",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-PEISELER-2024"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian NMC811 cell BOM available; BatPaC/GREET composition used.",
+        "future_data_target": "Supplier-declared NMC811 cell BOM."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "BatPaC/GREET automotive cell composition scaled to the Peiseler et al. (2024) NMC cell specific energy."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "N02",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Graphite anode active material (75/25 synthetic/natural)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "graphite",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 17.4,
+        "original_unit": "%",
+        "conversion_method": "17.4 wt% ÷ 71.8 wt% cell-level share × 4.0000 kg/kWh_cell (Peiseler 0.25 kWh/kg)",
+        "conversion_factor": 0.055710306406685235,
+        "canonical_value": 0.969359331476323,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-GRAPHITE-BLEND",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-PEISELER-2024"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian NMC811 cell BOM available; BatPaC/GREET composition used.",
+        "future_data_target": "Supplier-declared NMC811 cell BOM."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "BatPaC/GREET automotive cell composition scaled to the Peiseler et al. (2024) NMC cell specific energy."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "N03",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "PVDF binder",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "pvdf",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.9,
+        "original_unit": "%",
+        "conversion_method": "0.9 wt% ÷ 71.8 wt% cell-level share × 4.0000 kg/kWh_cell (Peiseler 0.25 kWh/kg)",
+        "conversion_factor": 0.05571030640668524,
+        "canonical_value": 0.05013927576601672,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-PVDF",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-PEISELER-2024"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian NMC811 cell BOM available; BatPaC/GREET composition used.",
+        "future_data_target": "Supplier-declared NMC811 cell BOM."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "BatPaC/GREET automotive cell composition scaled to the Peiseler et al. (2024) NMC cell specific energy."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "N04",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Copper (foil, tabs)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "copper_foil",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 7.7,
+        "original_unit": "%",
+        "conversion_method": "7.7 wt% ÷ 71.8 wt% cell-level share × 4.0000 kg/kWh_cell (Peiseler 0.25 kWh/kg)",
+        "conversion_factor": 0.055710306406685235,
+        "canonical_value": 0.42896935933147634,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-CU-FOIL",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-PEISELER-2024"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian NMC811 cell BOM available; BatPaC/GREET composition used.",
+        "future_data_target": "Supplier-declared NMC811 cell BOM."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "BatPaC/GREET automotive cell composition scaled to the Peiseler et al. (2024) NMC cell specific energy."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "N05",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Aluminium (foil + casing, aggregate)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "aluminium",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 12.1,
+        "original_unit": "%",
+        "conversion_method": "12.1 wt% ÷ 71.8 wt% cell-level share × 4.0000 kg/kWh_cell (Peiseler 0.25 kWh/kg)",
+        "conversion_factor": 0.05571030640668524,
+        "canonical_value": 0.6740947075208914,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-AL-IAI",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-PEISELER-2024"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian NMC811 cell BOM available; BatPaC/GREET composition used.",
+        "future_data_target": "Supplier-declared NMC811 cell BOM."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "BatPaC/GREET automotive cell composition scaled to the Peiseler et al. (2024) NMC cell specific energy."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "N06",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Electrolyte (LiPF6 + EC + DMC)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "electrolyte",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 7.1,
+        "original_unit": "%",
+        "conversion_method": "1.1+3.0+3.0 wt% ÷ 71.8 wt% cell-level share × 4.0000 kg/kWh_cell (Peiseler 0.25 kWh/kg)",
+        "conversion_factor": 0.05571030640668524,
+        "canonical_value": 0.3955431754874652,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-ELECTROLYTE",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-PEISELER-2024"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian NMC811 cell BOM available; BatPaC/GREET composition used.",
+        "future_data_target": "Supplier-declared NMC811 cell BOM."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "BatPaC/GREET automotive cell composition scaled to the Peiseler et al. (2024) NMC cell specific energy."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "N07",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Separator (PP + PE)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "separator",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.7,
+        "original_unit": "%",
+        "conversion_method": "0.1+0.6 wt% ÷ 71.8 wt% cell-level share × 4.0000 kg/kWh_cell (Peiseler 0.25 kWh/kg)",
+        "conversion_factor": 0.05571030640668524,
+        "canonical_value": 0.03899721448467967,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-SEPARATOR",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-PEISELER-2024"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian NMC811 cell BOM available; BatPaC/GREET composition used.",
+        "future_data_target": "Supplier-declared NMC811 cell BOM."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "BatPaC/GREET automotive cell composition scaled to the Peiseler et al. (2024) NMC cell specific energy."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "N08",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Plastic parts (unspecified polymer)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "plastics",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.9,
+        "original_unit": "%",
+        "conversion_method": "0.9 wt% ÷ 71.8 wt% cell-level share × 4.0000 kg/kWh_cell (Peiseler 0.25 kWh/kg)",
+        "conversion_factor": 0.05571030640668524,
+        "canonical_value": 0.05013927576601672,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": null,
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-PEISELER-2024"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian NMC811 cell BOM available; BatPaC/GREET composition used.",
+        "future_data_target": "Supplier-declared NMC811 cell BOM."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "BatPaC/GREET automotive cell composition scaled to the Peiseler et al. (2024) NMC cell specific energy."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "excluded": true,
+      "exclusion": {
+        "type": "CUT_OFF",
+        "reason": "0.9% of pack mass and <1% of GHG (Llamas-Orozco et al. 2023: plastics each <1%).",
+        "evidence_source_ids": [
+          "SRC-LLAMAS-OROZCO-2023",
+          "SRC-SHUKLA-2026-GREET"
+        ]
+      }
+    },
+    {
+      "exchange_id": "N09",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "PET film",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "plastics",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.2,
+        "original_unit": "%",
+        "conversion_method": "0.2 wt% ÷ 71.8 wt% cell-level share × 4.0000 kg/kWh_cell (Peiseler 0.25 kWh/kg)",
+        "conversion_factor": 0.05571030640668524,
+        "canonical_value": 0.011142061281337049,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": null,
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-PEISELER-2024"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian NMC811 cell BOM available; BatPaC/GREET composition used.",
+        "future_data_target": "Supplier-declared NMC811 cell BOM."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "BatPaC/GREET automotive cell composition scaled to the Peiseler et al. (2024) NMC cell specific energy."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "excluded": true,
+      "exclusion": {
+        "type": "CUT_OFF",
+        "reason": "0.2% of pack mass and <1% of GHG.",
+        "evidence_source_ids": [
+          "SRC-LLAMAS-OROZCO-2023",
+          "SRC-SHUKLA-2026-GREET"
+        ]
+      }
+    },
+    {
+      "process_id": "PROC-CELL-MFG",
+      "process_name": "Cell manufacturing (gate-to-gate energy)",
+      "stage": "CELL_COMPONENT_MANUFACTURE",
+      "flow_category": "ELECTRICITY",
+      "scope_level": "CELL",
+      "component_group": "cell_manufacturing",
+      "material_key": "electricity",
+      "quantity": {
+        "mode": "PARAM",
+        "param": "cell_energy_intensity",
+        "multiplier": 1.0,
+        "canonical_unit": "kWh",
+        "conversion_method": "kWh_prod per kWh_cell × 1 kWh_cell per kWh of pack energy"
+      },
+      "reference_year": 2023,
+      "retrieved_at": "2026-12-13",
+      "data_status": "SOURCED",
+      "limitations": "Degen et al. report total production energy (electricity + natural gas); modelled entirely as grid electricity following Kallitsis et al. (2024) — an upper bound on coal-heavy grids.",
+      "exchange_id": "N13",
+      "flow_name": "Electricity, cell manufacturing — China grid (imported cells)",
+      "factor_id": "ELECTRICITY:CN",
+      "geography": "CN",
+      "data_geography": "CN",
+      "source_ids": [
+        "SRC-DEGEN-2023",
+        "SRC-KALLITSIS-2024",
+        "SRC-MEE-2022-GRID"
+      ],
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Cells are manufactured in China in this scenario; Indian data are not applicable to this process.",
+        "future_data_target": "Supplier-specific metered energy and grid/PPA mix from the cell vendor."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 1,
+        "technological": 2,
+        "notes": "Energy intensity from a peer-reviewed factory model; China grid data for a China process.",
+        "geographical_override_reason": "Process located in China by scenario definition; electricity data are Chinese (MEE)."
+      },
+      "active_when": {
+        "cell_origin": "IMPORTED_CHINA"
+      }
+    },
+    {
+      "process_id": "PROC-CELL-MFG",
+      "process_name": "Cell manufacturing (gate-to-gate energy)",
+      "stage": "CELL_COMPONENT_MANUFACTURE",
+      "flow_category": "ELECTRICITY",
+      "scope_level": "CELL",
+      "component_group": "cell_manufacturing",
+      "material_key": "electricity",
+      "quantity": {
+        "mode": "PARAM",
+        "param": "cell_energy_intensity",
+        "multiplier": 1.0,
+        "canonical_unit": "kWh",
+        "conversion_method": "kWh_prod per kWh_cell × 1 kWh_cell per kWh of pack energy"
+      },
+      "reference_year": 2023,
+      "retrieved_at": "2026-12-13",
+      "data_status": "SOURCED",
+      "limitations": "Degen et al. report total production energy (electricity + natural gas); modelled entirely as grid electricity following Kallitsis et al. (2024) — an upper bound on coal-heavy grids.",
+      "exchange_id": "N14",
+      "flow_name": "Electricity, cell manufacturing — India grid (domestic cells)",
+      "factor_id": "ELECTRICITY:IN",
+      "geography": "IN-TN",
+      "data_geography": "IN",
+      "source_ids": [
+        "SRC-DEGEN-2023",
+        "SRC-KALLITSIS-2024",
+        "SRC-CEA-V22",
+        "SRC-RBI-TD-2025"
+      ],
+      "provenance_class": "INDIAN_ADAPTED",
+      "adaptation": {
+        "method": "Replace grid electricity in the included manufacturing step with the CEA-based delivered factor (generation-side CO2 ÷ (1 − T&D loss) + IPCC non-CO2 + AR5 upstream uplift).",
+        "parameters": {
+          "energy_intensity_source": "SRC-DEGEN-2023",
+          "grid": "CEA weighted average (edition per scenario)",
+          "td_loss": "per scenario"
+        },
+        "equation": "A × [EF_gen/(1−L) × (1 + r_CH4·GWP_CH4 + r_N2O·GWP_N2O + u)]",
+        "references": [
+          "SRC-CEA-V22",
+          "SRC-RBI-TD-2025",
+          "SRC-IPCC-2006-V2",
+          "SRC-IPCC-AR5-WG3-A3"
+        ],
+        "original_value_note": "Global energy-intensity value (Degen 2023) retained; only the electricity factor is Indian."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Global energy intensity combined with Indian national grid data."
+      },
+      "active_when": {
+        "cell_origin": "DOMESTIC_INDIA"
+      }
+    },
+    {
+      "exchange_id": "N15",
+      "process_id": "PROC-PACK",
+      "process_name": "Pack components (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Pack enclosure steel (low-alloyed)",
+      "flow_category": "MATERIAL",
+      "scope_level": "PACK",
+      "component_group": "pack",
+      "material_key": "steel",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 16.2,
+        "original_unit": "%",
+        "conversion_method": "16.2 wt% of BatPaC NMC811 pack ÷ 71.8 wt% cell-level share × 4.0000 kg cells/kWh",
+        "conversion_factor": 0.05571030640668524,
+        "canonical_value": 0.9025069637883009,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-STEEL",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
+        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 4,
+        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "N16",
+      "process_id": "PROC-PACK",
+      "process_name": "Pack components (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Stainless-steel parts",
+      "flow_category": "MATERIAL",
+      "scope_level": "PACK",
+      "component_group": "pack",
+      "material_key": "stainless_steel",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 6.5,
+        "original_unit": "%",
+        "conversion_method": "6.5 wt% of BatPaC NMC811 pack ÷ 71.8 wt% cell-level share × 4.0000 kg cells/kWh",
+        "conversion_factor": 0.05571030640668524,
+        "canonical_value": 0.36211699164345407,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-STAINLESS",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
+        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 4,
+        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "N17",
+      "process_id": "PROC-PACK",
+      "process_name": "Pack components (aggregated cradle-to-gate datasets)",
+      "stage": "CELL_COMPONENT_MANUFACTURE",
+      "flow_name": "Battery management system electronics",
+      "flow_category": "COMPONENT",
+      "scope_level": "PACK",
+      "component_group": "pack",
+      "material_key": "electronics",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.9,
+        "original_unit": "%",
+        "conversion_method": "0.9 wt% of BatPaC NMC811 pack ÷ 71.8 wt% cell-level share × 4.0000 kg cells/kWh",
+        "conversion_factor": 0.05571030640668524,
+        "canonical_value": 0.05013927576601672,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-BMS",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
+        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 4,
+        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components."
+      },
+      "data_status": "SOURCED"
+    },
+    {
+      "exchange_id": "N18",
+      "process_id": "PROC-PACK",
+      "process_name": "Pack components (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Thermal insulation",
+      "flow_category": "MATERIAL",
+      "scope_level": "PACK",
+      "component_group": "pack",
+      "material_key": "insulation",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.4,
+        "original_unit": "%",
+        "conversion_method": "0.4 wt% of BatPaC NMC811 pack ÷ 71.8 wt% cell-level share × 4.0000 kg cells/kWh",
+        "conversion_factor": 0.055710306406685235,
+        "canonical_value": 0.022284122562674095,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": null,
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
+        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 4,
+        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "excluded": true,
+      "exclusion": {
+        "type": "CUT_OFF",
+        "reason": "0.4% of pack mass and <1% of GHG (Llamas-Orozco et al. 2023).",
+        "evidence_source_ids": [
+          "SRC-LLAMAS-OROZCO-2023",
+          "SRC-SHUKLA-2026-GREET"
+        ]
+      }
+    },
+    {
+      "exchange_id": "N19",
+      "process_id": "PROC-PACK",
+      "process_name": "Pack components (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Coolant (ethylene glycol)",
+      "flow_category": "MATERIAL",
+      "scope_level": "PACK",
+      "component_group": "pack",
+      "material_key": "coolant",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 4.1,
+        "original_unit": "%",
+        "conversion_method": "4.1 wt% of BatPaC NMC811 pack ÷ 71.8 wt% cell-level share × 4.0000 kg cells/kWh",
+        "conversion_factor": 0.05571030640668524,
+        "canonical_value": 0.22841225626740946,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": null,
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
+        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 4,
+        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "excluded": true,
+      "exclusion": {
+        "type": "DESIGN",
+        "reason": "Representative-system choice A7: air/passively cooled e-2W/3W pack; BatPaC glycol (4.1 wt%) excluded. Reviewer to confirm.",
+        "evidence_source_ids": [
+          "SRC-HV-ASSUMPTIONS",
+          "SRC-LLAMAS-OROZCO-2023"
+        ]
+      }
+    },
+    {
+      "exchange_id": "N20",
+      "process_id": "PROC-PACK-ASSY",
+      "process_name": "Pack assembly (India)",
+      "stage": "PACK_POWERTRAIN_ASSEMBLY",
+      "flow_name": "Electricity, pack assembly (India)",
+      "flow_category": "ELECTRICITY",
+      "scope_level": "PACK",
+      "component_group": "pack_assembly",
+      "material_key": "electricity",
+      "quantity": {
+        "mode": "UNRESOLVED",
+        "canonical_unit": "kWh"
+      },
+      "factor_id": "ELECTRICITY:IN",
+      "geography": "IN-TN",
+      "data_geography": "IN",
+      "reference_year": 2026,
+      "source_ids": [],
+      "provenance_class": "INDIAN_ADAPTED",
+      "data_status": "UNRESOLVED",
+      "retrieved_at": "2026-12-13",
+      "limitations": "No traceable open value for e-2W/3W pack-assembly energy was found. Excluded from totals with an explicit warning (never treated as zero). First data target: metered assembly-line energy from an Indian pack assembler (via ICAT/industry partners)."
+    },
+    {
+      "exchange_id": "N21",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Sea freight — cells, China → Chennai",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "sea_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "cell_mass_kg_per_kwh",
+        "distance_param": "sea_distance_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-SEA-CONTAINER",
+      "geography": "INTL",
+      "data_geography": "GLO",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-GLEC-V31-2024",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Default factor × assumed distance and load."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "active_when": {
+        "cell_origin": "IMPORTED_CHINA"
+      },
+      "global_proxy": {
+        "reason": "International shipping default factor (GLEC); no India-specific container data.",
+        "future_data_target": "Carrier-specific (Clean Cargo) trade-lane factors for China–India."
+      }
+    },
+    {
+      "exchange_id": "N22",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Road freight — cells, Chennai port → pack plant",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "road_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "cell_mass_kg_per_kwh",
+        "distance_param": "road_port_plant_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-ROAD-HDV-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Indian factor (2015) × assumed distance and payload."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "active_when": {
+        "cell_origin": "IMPORTED_CHINA"
+      },
+      "adaptation": {
+        "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
+        "parameters": {
+          "payload_param": "road_payload_t"
+        },
+        "equation": "EF_tkm = 0.7375 kgCO2/vkm ÷ payload_t",
+        "references": [
+          "SRC-INDIAGHGP-2015-ROAD",
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "exchange_id": "N23",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Sea freight — imported cell materials → Chennai",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "sea_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "cell_mass_kg_per_kwh",
+        "distance_param": "sea_distance_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-SEA-CONTAINER",
+      "geography": "INTL",
+      "data_geography": "GLO",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-GLEC-V31-2024",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Default factor × assumed distance and load."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "active_when": {
+        "cell_origin": "DOMESTIC_INDIA"
+      },
+      "global_proxy": {
+        "reason": "International shipping default factor (GLEC); no India-specific container data.",
+        "future_data_target": "Carrier-specific (Clean Cargo) trade-lane factors for China–India."
+      }
+    },
+    {
+      "exchange_id": "N24",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Road freight — cell materials, Chennai port → Indian cell plant",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "road_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "cell_mass_kg_per_kwh",
+        "distance_param": "road_port_plant_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-ROAD-HDV-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Indian factor (2015) × assumed distance and payload."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "active_when": {
+        "cell_origin": "DOMESTIC_INDIA"
+      },
+      "adaptation": {
+        "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
+        "parameters": {
+          "payload_param": "road_payload_t"
+        },
+        "equation": "EF_tkm = 0.7375 kgCO2/vkm ÷ payload_t",
+        "references": [
+          "SRC-INDIAGHGP-2015-ROAD",
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "exchange_id": "N25",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Road freight — cells, Indian cell plant → pack plant",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "road_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "cell_mass_kg_per_kwh",
+        "distance_param": "road_cell_to_pack_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-ROAD-HDV-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Indian factor (2015) × assumed distance and payload."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "active_when": {
+        "cell_origin": "DOMESTIC_INDIA"
+      },
+      "adaptation": {
+        "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
+        "parameters": {
+          "payload_param": "road_payload_t"
+        },
+        "equation": "EF_tkm = 0.7375 kgCO2/vkm ÷ payload_t",
+        "references": [
+          "SRC-INDIAGHGP-2015-ROAD",
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "exchange_id": "N26",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Road freight — pack components, domestic suppliers → pack plant",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "road_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "pack_component_mass_kg_per_kwh",
+        "distance_param": "road_components_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-ROAD-HDV-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Indian factor (2015) × assumed distance and payload."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "adaptation": {
+        "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
+        "parameters": {
+          "payload_param": "road_payload_t"
+        },
+        "equation": "EF_tkm = 0.7375 kgCO2/vkm ÷ payload_t",
+        "references": [
+          "SRC-INDIAGHGP-2015-ROAD",
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    }
+  ],
+  "factory_location": "IN-TN",
+  "cell_format": "Automotive NMC811/graphite cell (BatPaC composition; 250 Wh/kg cell scalar)",
+  "representative_system_notes": [
+    "Cell composition: BatPaC v5.0 / R&D GREET 2023 NMC811 shares scaled to the Peiseler et al. (2024) 0.25 kWh/kg NMC cell scalar.",
+    "Same pack-level, freight and electricity structure as the LFP case for comparability; data sources differ (flagged in comparisons)."
+  ],
+  "synthetic": false,
+  "notes": "Chemistry comparison variant. Aluminium is an aggregate (foil + casing) — resolution differs from the LFP case."
+}

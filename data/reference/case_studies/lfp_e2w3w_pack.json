@@ -1,0 +1,1577 @@
+{
+  "product_system_id": "PS-LFP-E2W3W-PACK",
+  "type": "BATTERY_PACK",
+  "name": "Representative e-2W/3W LFP battery pack — assembled in India",
+  "chemistry": "LFP",
+  "application": "Electric two- and three-wheelers (e-2W/e-3W), India",
+  "functional_unit": {
+    "description": "1 kWh of nominal battery-pack energy",
+    "quantity": 1.0,
+    "unit": "kWh",
+    "basis": "NOMINAL_PACK_ENERGY"
+  },
+  "reference_flow": "Cells providing 1 kWh nominal energy plus the associated pack components (enclosure, BMS), delivered to the pack-assembly gate.",
+  "boundary": {
+    "type": "CRADLE_TO_GATE",
+    "included_stages": [
+      "RAW_MATERIAL_EXTRACTION",
+      "MATERIAL_PROCESSING",
+      "CELL_COMPONENT_MANUFACTURE",
+      "PACK_POWERTRAIN_ASSEMBLY",
+      "INBOUND_LOGISTICS"
+    ],
+    "excluded_stages": [
+      "USE_PHASE",
+      "MAINTENANCE",
+      "END_OF_LIFE"
+    ],
+    "gate_description": "Pack-assembly plant gate, Tamil Nadu EV cluster (Hosur/Krishnagiri), India — assumption",
+    "eol_extension_available": true
+  },
+  "declared_masses": {
+    "cell_mass_kg_per_fu": 5.661972,
+    "pack_mass_kg_per_fu": 7.46962,
+    "mass_balance_tolerance_pct": 2.0,
+    "derivation": "Cell: 2170.8 g / 383.4 Wh (EES 2025 Table 3). Pack: cell mass ÷ BatPaC LFP cell-level share 75.8 wt%."
+  },
+  "parameters": [
+    {
+      "param_id": "cell_energy_intensity",
+      "label": "Cell production energy (modelled as electricity)",
+      "value": 37.5,
+      "unit": "kWh",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-DEGEN-2023",
+        "SRC-KALLITSIS-2024"
+      ],
+      "uncertainty": {
+        "kind": "TRIANGULAR",
+        "low": 30.0,
+        "mode": 37.5,
+        "high": 55.0,
+        "justification": "Mode at Degen et al. (2023) LFP factory model (37.5 kWh/kWh_cell); bounds from the literature range Degen et al. cite (30–55).",
+        "source_ids": [
+          "SRC-DEGEN-2023"
+        ]
+      },
+      "scenario_overridable": true,
+      "notes": "kWh of production energy per kWh of cell capacity.",
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2
+      },
+      "min_value": 0.0
+    },
+    {
+      "param_id": "cell_mass_kg_per_kwh",
+      "label": "Cell mass per kWh of cell energy",
+      "value": 5.661972,
+      "unit": "kg",
+      "data_status": "SOURCED",
+      "source_ids": [],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": false,
+      "notes": "Derived from the cell bill of materials (mass basis for freight)."
+    },
+    {
+      "param_id": "pack_component_mass_kg_per_kwh",
+      "label": "Pack-component mass shipped per kWh (included components)",
+      "value": 1.508863,
+      "unit": "kg",
+      "data_status": "SOURCED",
+      "source_ids": [],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": false,
+      "notes": "Sum of included pack-component masses (mass basis for domestic freight)."
+    },
+    {
+      "param_id": "graphite_synthetic_share",
+      "label": "Synthetic share of anode graphite",
+      "value": 0.75,
+      "unit": "fraction",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": true,
+      "notes": "EES 2025 benchmark blend (75 wt% synthetic / 25 wt% natural). A sourcing choice — changed by scenario, not sampled.",
+      "min_value": 0.0,
+      "max_value": 1.0
+    },
+    {
+      "param_id": "recycled_al_share",
+      "label": "Recycled share of housing/enclosure aluminium",
+      "value": 0.0,
+      "unit": "fraction",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS",
+        "SRC-BWMR-2022"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": true,
+      "notes": "Scenario choice (default 0). BWMR 2022 recycled-content levels (5–20%) are offered as illustrative presets.",
+      "min_value": 0.0,
+      "max_value": 1.0
+    },
+    {
+      "param_id": "recycled_steel_share",
+      "label": "Recycled (scrap-EAF) share of steel",
+      "value": 0.0,
+      "unit": "fraction",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS",
+        "SRC-BWMR-2022"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": true,
+      "notes": "Scenario choice (default 0).",
+      "min_value": 0.0,
+      "max_value": 1.0
+    },
+    {
+      "param_id": "sea_distance_km",
+      "label": "Sea distance, China (Shenzhen/Ningbo) → Chennai",
+      "value": 6000.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 5500,
+        "high": 7100,
+        "justification": "Assumption A1: origin port uncertain between Shenzhen (≈5,500 km) and Ningbo/Shanghai (≈7,100 km).",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.0
+    },
+    {
+      "param_id": "road_port_plant_km",
+      "label": "Road distance, Chennai port → Tamil Nadu EV cluster",
+      "value": 300.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 250,
+        "high": 400,
+        "justification": "Assumption A2: Hosur/Krishnagiri cluster locations.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.0
+    },
+    {
+      "param_id": "road_components_km",
+      "label": "Road distance, domestic pack-component suppliers → pack plant",
+      "value": 500.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 200,
+        "high": 1200,
+        "justification": "Assumption A3: supplier locations unknown.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.0
+    },
+    {
+      "param_id": "road_cell_to_pack_km",
+      "label": "Road distance, Indian cell plant → pack plant",
+      "value": 100.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 30,
+        "high": 300,
+        "justification": "Assumption A4: same-cluster vs inter-state supply.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.0
+    },
+    {
+      "param_id": "road_payload_t",
+      "label": "Average heavy-duty truck payload",
+      "value": 10.0,
+      "unit": "t",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 7,
+        "high": 16,
+        "justification": "Assumption A5: partial vs full loads for >16–25 t GVW trucks.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.1
+    },
+    {
+      "param_id": "container_load_t_per_teu",
+      "label": "Average cargo per TEU",
+      "value": 10.0,
+      "unit": "t",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 7,
+        "high": 14,
+        "justification": "Assumption A6: dense battery cargo vs volume-limited loads.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.1
+    }
+  ],
+  "exchanges": [
+    {
+      "exchange_id": "X01",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Graphite anode active material (75/25 synthetic/natural)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "graphite",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 387.6,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 1.0109546165884196,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-GRAPHITE-BLEND",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "X02",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "CMC binder (anode)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "cmc",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 8.1,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 0.02112676056338028,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-CMC",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "X03",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "SBR binder (anode)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "sbr",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 6.1,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.002608242044861763,
+        "canonical_value": 0.015910276473656754,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-SBR",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "X04",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Conductive carbon black (anode)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "carbon_black",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 2.0,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 0.005216484089723527,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": null,
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "excluded": true,
+      "exclusion": {
+        "type": "CUT_OFF",
+        "reason": "Below 1% of cell mass (0.09%) and below 1% of GHG.",
+        "evidence_source_ids": [
+          "SRC-EES-2025-LFP"
+        ]
+      }
+    },
+    {
+      "exchange_id": "X05",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Copper current-collector foil",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "copper_foil",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 164.9,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 0.4300991131977048,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-CU-FOIL",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "X06",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "LFP cathode active material",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "cam_lfp",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 726.0,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 1.89358372456964,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-LFP-CAM",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "X07",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "PVDF binder (cathode)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "pvdf",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 15.1,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 0.03938445487741263,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-PVDF",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "X08",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Conductive carbon black (cathode)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "carbon_black",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 15.1,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 0.03938445487741263,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": null,
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "excluded": true,
+      "exclusion": {
+        "type": "CUT_OFF",
+        "reason": "Below 1% of cell mass (0.70%) and GHG ≈0.3% (EES 2025 cathode composite 17.0 kgCO2e/kWh minus CAM and PVDF terms).",
+        "evidence_source_ids": [
+          "SRC-EES-2025-LFP"
+        ]
+      }
+    },
+    {
+      "exchange_id": "X09",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Aluminium current-collector foil",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "aluminium_foil",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 45.2,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 0.11789254042775171,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-AL-FOIL",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "X10",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Electrolyte (LiPF6 in carbonate solvents)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "electrolyte",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 423.6,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 1.104851330203443,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-ELECTROLYTE",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "X11",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Separator (polyolefin)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "separator",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 47.0,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 0.12258737610850287,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-SEPARATOR",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "X12",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Cell housing (aluminium prismatic can)",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "aluminium",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 330.0,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 0.860719874804382,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-AL-HOUSING",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian cell bill-of-materials or supplier dataset is available; representative open cell design used.",
+        "future_data_target": "Supplier-declared cell BOM from an Indian pack assembler or cell plant."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 2,
+        "notes": "Peer-reviewed prismatic LFP cell design (EES 2025) used as the representative cell."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "process_id": "PROC-CELL-MFG",
+      "process_name": "Cell manufacturing (gate-to-gate energy)",
+      "stage": "CELL_COMPONENT_MANUFACTURE",
+      "flow_category": "ELECTRICITY",
+      "scope_level": "CELL",
+      "component_group": "cell_manufacturing",
+      "material_key": "electricity",
+      "quantity": {
+        "mode": "PARAM",
+        "param": "cell_energy_intensity",
+        "multiplier": 1.0,
+        "canonical_unit": "kWh",
+        "conversion_method": "kWh_prod per kWh_cell × 1 kWh_cell per kWh of pack energy"
+      },
+      "reference_year": 2023,
+      "retrieved_at": "2026-12-13",
+      "data_status": "SOURCED",
+      "limitations": "Degen et al. report total production energy (electricity + natural gas); modelled entirely as grid electricity following Kallitsis et al. (2024) — an upper bound on coal-heavy grids.",
+      "exchange_id": "X13",
+      "flow_name": "Electricity, cell manufacturing — China grid (imported cells)",
+      "factor_id": "ELECTRICITY:CN",
+      "geography": "CN",
+      "data_geography": "CN",
+      "source_ids": [
+        "SRC-DEGEN-2023",
+        "SRC-KALLITSIS-2024",
+        "SRC-MEE-2022-GRID"
+      ],
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "Cells are manufactured in China in this scenario; Indian data are not applicable to this process.",
+        "future_data_target": "Supplier-specific metered energy and grid/PPA mix from the cell vendor."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 1,
+        "technological": 2,
+        "notes": "Energy intensity from a peer-reviewed factory model; China grid data for a China process.",
+        "geographical_override_reason": "Process located in China by scenario definition; electricity data are Chinese (MEE)."
+      },
+      "active_when": {
+        "cell_origin": "IMPORTED_CHINA"
+      }
+    },
+    {
+      "process_id": "PROC-CELL-MFG",
+      "process_name": "Cell manufacturing (gate-to-gate energy)",
+      "stage": "CELL_COMPONENT_MANUFACTURE",
+      "flow_category": "ELECTRICITY",
+      "scope_level": "CELL",
+      "component_group": "cell_manufacturing",
+      "material_key": "electricity",
+      "quantity": {
+        "mode": "PARAM",
+        "param": "cell_energy_intensity",
+        "multiplier": 1.0,
+        "canonical_unit": "kWh",
+        "conversion_method": "kWh_prod per kWh_cell × 1 kWh_cell per kWh of pack energy"
+      },
+      "reference_year": 2023,
+      "retrieved_at": "2026-12-13",
+      "data_status": "SOURCED",
+      "limitations": "Degen et al. report total production energy (electricity + natural gas); modelled entirely as grid electricity following Kallitsis et al. (2024) — an upper bound on coal-heavy grids.",
+      "exchange_id": "X14",
+      "flow_name": "Electricity, cell manufacturing — India grid (domestic cells)",
+      "factor_id": "ELECTRICITY:IN",
+      "geography": "IN-TN",
+      "data_geography": "IN",
+      "source_ids": [
+        "SRC-DEGEN-2023",
+        "SRC-KALLITSIS-2024",
+        "SRC-CEA-V22",
+        "SRC-RBI-TD-2025"
+      ],
+      "provenance_class": "INDIAN_ADAPTED",
+      "adaptation": {
+        "method": "Replace grid electricity in the included manufacturing step with the CEA-based delivered factor (generation-side CO2 ÷ (1 − T&D loss) + IPCC non-CO2 + AR5 upstream uplift).",
+        "parameters": {
+          "energy_intensity_source": "SRC-DEGEN-2023",
+          "grid": "CEA weighted average (edition per scenario)",
+          "td_loss": "per scenario"
+        },
+        "equation": "A × [EF_gen/(1−L) × (1 + r_CH4·GWP_CH4 + r_N2O·GWP_N2O + u)]",
+        "references": [
+          "SRC-CEA-V22",
+          "SRC-RBI-TD-2025",
+          "SRC-IPCC-2006-V2",
+          "SRC-IPCC-AR5-WG3-A3"
+        ],
+        "original_value_note": "Global energy-intensity value (Degen 2023) retained; only the electricity factor is Indian."
+      },
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Global energy intensity combined with Indian national grid data."
+      },
+      "active_when": {
+        "cell_origin": "DOMESTIC_INDIA"
+      }
+    },
+    {
+      "exchange_id": "X15",
+      "process_id": "PROC-PACK",
+      "process_name": "Pack components (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Pack enclosure steel (low-alloyed)",
+      "flow_category": "MATERIAL",
+      "scope_level": "PACK",
+      "component_group": "pack",
+      "material_key": "steel",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 13.7,
+        "original_unit": "%",
+        "conversion_method": "13.7 wt% of BatPaC LFP pack ÷ 75.8 wt% cell-level share × 5.661972 kg cells/kWh",
+        "conversion_factor": 0.07469619829796721,
+        "canonical_value": 1.0233379166821508,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-STEEL",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
+        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack (enclosure, BMS, busbars)."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 4,
+        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components (related technology)."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "X16",
+      "process_id": "PROC-PACK",
+      "process_name": "Pack components (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Stainless-steel parts",
+      "flow_category": "MATERIAL",
+      "scope_level": "PACK",
+      "component_group": "pack",
+      "material_key": "stainless_steel",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 5.8,
+        "original_unit": "%",
+        "conversion_method": "5.8 wt% of BatPaC LFP pack ÷ 75.8 wt% cell-level share × 5.661972 kg cells/kWh",
+        "conversion_factor": 0.07469619829796723,
+        "canonical_value": 0.43323795012820987,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-STAINLESS",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
+        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack (enclosure, BMS, busbars)."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 4,
+        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components (related technology)."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ]
+    },
+    {
+      "exchange_id": "X17",
+      "process_id": "PROC-PACK",
+      "process_name": "Pack components (aggregated cradle-to-gate datasets)",
+      "stage": "CELL_COMPONENT_MANUFACTURE",
+      "flow_name": "Battery management system electronics",
+      "flow_category": "COMPONENT",
+      "scope_level": "PACK",
+      "component_group": "pack",
+      "material_key": "electronics",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.7,
+        "original_unit": "%",
+        "conversion_method": "0.7 wt% of BatPaC LFP pack ÷ 75.8 wt% cell-level share × 5.661972 kg cells/kWh",
+        "conversion_factor": 0.07469619829796723,
+        "canonical_value": 0.052287338808577055,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-BMS",
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
+        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack (enclosure, BMS, busbars)."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 4,
+        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components (related technology)."
+      },
+      "data_status": "SOURCED"
+    },
+    {
+      "exchange_id": "X18",
+      "process_id": "PROC-PACK",
+      "process_name": "Pack components (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Thermal insulation",
+      "flow_category": "MATERIAL",
+      "scope_level": "PACK",
+      "component_group": "pack",
+      "material_key": "insulation",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 0.3,
+        "original_unit": "%",
+        "conversion_method": "0.3 wt% of BatPaC LFP pack ÷ 75.8 wt% cell-level share × 5.661972 kg cells/kWh",
+        "conversion_factor": 0.07469619829796723,
+        "canonical_value": 0.022408859489390167,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": null,
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
+        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack (enclosure, BMS, busbars)."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 4,
+        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components (related technology)."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "excluded": true,
+      "exclusion": {
+        "type": "CUT_OFF",
+        "reason": "0.3% of pack mass and <1% of GHG (Llamas-Orozco et al. 2023: insulation each <1% of total GHG).",
+        "evidence_source_ids": [
+          "SRC-LLAMAS-OROZCO-2023",
+          "SRC-SHUKLA-2026-GREET"
+        ]
+      }
+    },
+    {
+      "exchange_id": "X19",
+      "process_id": "PROC-PACK",
+      "process_name": "Pack components (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Coolant (ethylene glycol)",
+      "flow_category": "MATERIAL",
+      "scope_level": "PACK",
+      "component_group": "pack",
+      "material_key": "coolant",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 3.7,
+        "original_unit": "%",
+        "conversion_method": "3.7 wt% of BatPaC LFP pack ÷ 75.8 wt% cell-level share × 5.661972 kg cells/kWh",
+        "conversion_factor": 0.07469619829796723,
+        "canonical_value": 0.27637593370247876,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": null,
+      "geography": "GLO",
+      "data_geography": "GLO",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-SHUKLA-2026-GREET"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "global_proxy": {
+        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
+        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack (enclosure, BMS, busbars)."
+      },
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 4,
+        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components (related technology)."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "excluded": true,
+      "exclusion": {
+        "type": "DESIGN",
+        "reason": "Representative-system choice A7: e-2W/3W packs modelled as air/passively cooled; BatPaC liquid-cooling glycol (3.7 wt%) excluded. Reviewer to confirm.",
+        "evidence_source_ids": [
+          "SRC-HV-ASSUMPTIONS",
+          "SRC-LLAMAS-OROZCO-2023"
+        ],
+        "screening_note": "Coolant is also <1% of GHG in GREET-based packs (Llamas-Orozco et al. 2023)."
+      }
+    },
+    {
+      "exchange_id": "X20",
+      "process_id": "PROC-PACK-ASSY",
+      "process_name": "Pack assembly (India)",
+      "stage": "PACK_POWERTRAIN_ASSEMBLY",
+      "flow_name": "Electricity, pack assembly (India)",
+      "flow_category": "ELECTRICITY",
+      "scope_level": "PACK",
+      "component_group": "pack_assembly",
+      "material_key": "electricity",
+      "quantity": {
+        "mode": "UNRESOLVED",
+        "canonical_unit": "kWh"
+      },
+      "factor_id": "ELECTRICITY:IN",
+      "geography": "IN-TN",
+      "data_geography": "IN",
+      "reference_year": 2026,
+      "source_ids": [],
+      "provenance_class": "INDIAN_ADAPTED",
+      "data_status": "UNRESOLVED",
+      "retrieved_at": "2026-12-13",
+      "limitations": "No traceable open value for e-2W/3W pack-assembly energy was found. Excluded from totals with an explicit warning (never treated as zero). First data target: metered assembly-line energy from an Indian pack assembler (via ICAT/industry partners)."
+    },
+    {
+      "exchange_id": "X21",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Sea freight — cells, China → Chennai",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "sea_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "cell_mass_kg_per_kwh",
+        "distance_param": "sea_distance_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-SEA-CONTAINER",
+      "geography": "INTL",
+      "data_geography": "GLO",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-GLEC-V31-2024",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Default factor × assumed distance and load."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "active_when": {
+        "cell_origin": "IMPORTED_CHINA"
+      },
+      "global_proxy": {
+        "reason": "International shipping default factor (GLEC); no India-specific container data.",
+        "future_data_target": "Carrier-specific (Clean Cargo) trade-lane factors for China–India."
+      }
+    },
+    {
+      "exchange_id": "X22",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Road freight — cells, Chennai port → pack plant",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "road_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "cell_mass_kg_per_kwh",
+        "distance_param": "road_port_plant_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-ROAD-HDV-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Indian factor (2015) × assumed distance and payload."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "active_when": {
+        "cell_origin": "IMPORTED_CHINA"
+      },
+      "adaptation": {
+        "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
+        "parameters": {
+          "payload_param": "road_payload_t"
+        },
+        "equation": "EF_tkm = 0.7375 kgCO2/vkm ÷ payload_t",
+        "references": [
+          "SRC-INDIAGHGP-2015-ROAD",
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "exchange_id": "X23",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Sea freight — imported cell materials → Chennai",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "sea_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "cell_mass_kg_per_kwh",
+        "distance_param": "sea_distance_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-SEA-CONTAINER",
+      "geography": "INTL",
+      "data_geography": "GLO",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-GLEC-V31-2024",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Default factor × assumed distance and load."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "active_when": {
+        "cell_origin": "DOMESTIC_INDIA"
+      },
+      "global_proxy": {
+        "reason": "International shipping default factor (GLEC); no India-specific container data.",
+        "future_data_target": "Carrier-specific (Clean Cargo) trade-lane factors for China–India."
+      }
+    },
+    {
+      "exchange_id": "X24",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Road freight — cell materials, Chennai port → Indian cell plant",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "road_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "cell_mass_kg_per_kwh",
+        "distance_param": "road_port_plant_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-ROAD-HDV-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Indian factor (2015) × assumed distance and payload."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "active_when": {
+        "cell_origin": "DOMESTIC_INDIA"
+      },
+      "adaptation": {
+        "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
+        "parameters": {
+          "payload_param": "road_payload_t"
+        },
+        "equation": "EF_tkm = 0.7375 kgCO2/vkm ÷ payload_t",
+        "references": [
+          "SRC-INDIAGHGP-2015-ROAD",
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "exchange_id": "X25",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Road freight — cells, Indian cell plant → pack plant",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "road_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "cell_mass_kg_per_kwh",
+        "distance_param": "road_cell_to_pack_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-ROAD-HDV-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Indian factor (2015) × assumed distance and payload."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "active_when": {
+        "cell_origin": "DOMESTIC_INDIA"
+      },
+      "adaptation": {
+        "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
+        "parameters": {
+          "payload_param": "road_payload_t"
+        },
+        "equation": "EF_tkm = 0.7375 kgCO2/vkm ÷ payload_t",
+        "references": [
+          "SRC-INDIAGHGP-2015-ROAD",
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "exchange_id": "X26",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Road freight — pack components, domestic suppliers → pack plant",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "road_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "pack_component_mass_kg_per_kwh",
+        "distance_param": "road_components_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-ROAD-HDV-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Indian factor (2015) × assumed distance and payload."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "adaptation": {
+        "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
+        "parameters": {
+          "payload_param": "road_payload_t"
+        },
+        "equation": "EF_tkm = 0.7375 kgCO2/vkm ÷ payload_t",
+        "references": [
+          "SRC-INDIAGHGP-2015-ROAD",
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    }
+  ],
+  "factory_location": "IN-TN",
+  "cell_format": "Large-format prismatic LFP/graphite, 383.4 Wh, 2170.8 g (EES 2025 reference cell)",
+  "representative_system_notes": [
+    "Cell inventory: EES 2025 LFP/graphite prismatic cell (peer-reviewed, CC BY 3.0).",
+    "Pack-level components: BatPaC v5.0 / R&D GREET 2023 automotive LFP pack proportions (Global Proxy for e-2W/3W).",
+    "Liquid coolant excluded (assumption A7: air-cooled e-2W/3W design).",
+    "Baseline scenario: cells imported from China (most 'Indian' packs today), pack assembled in India (abstract §4.2 scenario A)."
+  ],
+  "synthetic": false,
+  "notes": "Blended framework: Global Proxy and Indian Adapted inputs remain. Not a verified result for any specific commercial vehicle."
+}
