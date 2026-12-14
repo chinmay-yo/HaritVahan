@@ -316,6 +316,15 @@ def test_layout_at_presentation_and_laptop_sizes(browser, server):
         expect(pg.get_by_test_id("headline-total")).to_have_text("88.5")
         overflow = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
         assert not overflow, f"horizontal page overflow at {w}x{h}"
+        # One scrollbar: only the content area scrolls. Nothing inside it (such as a visually hidden chart caption)
+        # may stretch the page itself, which shows a second scrollbar and empty space below the workbench.
+        for hash_ in ("#/overview", "#/scenarios", "#/results", "#/validation", "#/cars", "#/methodology"):
+            pg.goto(f"{server}/{hash_}")
+            pg.wait_for_selector("[data-testid=context-bar]")
+            pg.wait_for_function("() => document.querySelectorAll('main figure, main table').length > 0", timeout=30000)
+            pg.wait_for_timeout(800)
+            beyond = pg.evaluate("document.documentElement.scrollHeight - window.innerHeight")
+            assert beyond <= 1, f"the page scrolls {beyond}px beyond the window on {hash_} at {w}x{h} (second scrollbar)"
         ctx.close()
 
 

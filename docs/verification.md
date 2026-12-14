@@ -73,7 +73,7 @@ Manual verification against the running application (agents.md §8.4), with the 
 - New studies and imports run in native dialogs with a visible step indicator; nothing is stored until the review step (wizard) or the upload button (import).
 - Provenance uses colour plus texture plus a code (IP solid, IA hatched, GP dotted, SYN cross-hatched); statuses are stamps with glyph, border style and word. Token contrast is tested (text ≥ 4.5:1, marks ≥ 3:1).
 - The Cars section keeps its settings and selection in the URL, gives every chart a table view, uses marker shape and line style where colour is not needed, and passes the same accessibility checks on all four tabs; the phase colours and the sequential ramp were validated for colour-vision deficiency in both themes.
-- Layout checked at 1920×1080, 1600×1000, 1440×900, 1280×720 and 390×844 without horizontal page overflow (the network scrolls inside its own frame only when a scenario has more columns than fit); keyboard reaches the skip link first; accessibility basics (names, labels, unique ids, one h1) pass on every section.
+- Layout checked at 1920×1080, 1600×1000, 1440×900, 1280×720 and 390×844 without horizontal page overflow (the network scrolls inside its own frame only when a scenario has more columns than fit), and with one scrollbar: only the content area scrolls, checked on six sections at three sizes; keyboard reaches the skip link first; accessibility basics (names, labels, unique ids, one h1) pass on every section.
 
 ## Release checklist v1.0.0 (agents.md §10)
 

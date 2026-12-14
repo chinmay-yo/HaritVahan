@@ -30,7 +30,9 @@
 .railFoot { margin-top: auto; padding: var(--s-3) var(--s-2) 0; font-size: var(--fs-11); line-height: 1.5; color: var(--muted); border-top: 1px solid var(--rule); }
 
 .top { grid-area: top; min-width: 0; background: var(--paper); }
-.main { grid-area: main; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+/* position: relative keeps absolutely positioned content (visually hidden chart captions) inside this scroll area;
+   without it they escape to the page, which then shows a second scrollbar and empty space below the workbench. */
+.main { grid-area: main; min-height: 0; overflow-y: auto; overflow-x: hidden; position: relative; }
 .mainInner { padding: var(--s-2) var(--s-8) var(--s-12); max-width: var(--content-max); }
 .status { grid-area: status; min-width: 0; border-top: 1px solid var(--rule); background: var(--paper); }
 
