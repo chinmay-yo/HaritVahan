@@ -133,7 +133,3 @@ To publish a version, either create it on GitHub (Releases → Draft a new relea
 ## Data and licences
 
 Source documents are cited with attribution and are not redistributed; exports include source metadata only. Fonts: Fira Sans, Bitter and a Noto Sans Devanagari subset, all under the SIL Open Font License (licence texts in `apps/web/public/fonts/`). A licence for the code has not been chosen by the team yet.
-
-## Disclosure
-
-Built with Claude (Anthropic), an AI assistant, for code, tests, documentation, research compilation and the finale deck. Every numeric input carries a source locator for human re-verification, and all results come from the deterministic engine. Third-party software and licences are listed in [the methodology](docs/methodology.md#9-software-and-ai-disclosure); datasets are in the [source register](docs/source-register.md).
