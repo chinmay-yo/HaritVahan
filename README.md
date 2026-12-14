@@ -91,6 +91,9 @@ Press `Ctrl K` to search studies, exchanges, sources, scenarios and benchmarks; 
 
 ## Documentation
 
+- [`product.md`](product.md): the product overview: what it does, the results, the technology, who it helps and what makes it different
+- [`info.md`](info.md): every term used in the project explained, and how the solution is built, with a worked example of the headline number
+- [`demo.md`](demo.md): the finale demo guide: set-up, scripts, numbers to know and likely jury questions with answers
 - [`implementation.md`](implementation.md): what each feature is and how it is implemented
 - [`docs/methodology.md`](docs/methodology.md): scope, calculation, India adaptation, uncertainty, validation, assumptions, limitations, and the cars comparison (§10)
 - [`docs/architecture.md`](docs/architecture.md), [`docs/data-dictionary.md`](docs/data-dictionary.md), [`docs/source-register.md`](docs/source-register.md), [`docs/api-contracts/`](docs/api-contracts/)
