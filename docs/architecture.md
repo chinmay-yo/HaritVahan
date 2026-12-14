@@ -9,13 +9,14 @@ HaritVahan is a modular monolith: one Python service that owns the LCA domain an
 │               SourceBadge, ProvenanceBadge, StatusLabel, ChartFrame, EmptyState, ErrorState,        │
 │               DetailDrawer, ConfirmDialog, Dialog, Stepper, Dropzone, Icon + SVG/CSS charts          │
 │ modules/      overview · study (list, wizard) · inventory · network (supply-chain layout and SVG) · │
-│               provenance · scenarios · results · validation · methodology · common                  │
+│               provenance · scenarios · results · validation · cars · methodology · common           │
 │ services/     typed API client (api.ts), payload types (types.ts), request cache (query.ts)          │
 │ styles/       tokens.css (the only token layer: Paper and Night themes), base.css                    │
 └───────────────────────────────────────────── HTTP /api/v1 ───────────────────────────────────────────┘
 ┌──────────────────────────── services/api (Starlette, uvicorn) ─────────────────────────────────────┐
 │ routes.py       route registry, request validation (schemas.py), error mapping, upload limits         │
-│ application.py  Workbench orchestration: studies, versions, runs, jobs, ingestion, exports, search     │
+│ application.py  Workbench orchestration: studies, versions, runs, jobs, ingestion, exports, search,    │
+│                 cars comparison                                                                        │
 │ db.py           SQLite (WAL): append-only versions/runs/raw artifacts/audit enforced by triggers        │
 │ security.py     CSP and security headers, read-only demo mode, bearer token for edits                  │
 │ openapi.py      OpenAPI 3.1 document + self-hosted docs at /api/docs                                    │
@@ -31,6 +32,7 @@ HaritVahan is a modular monolith: one Python service that owns the LCA domain an
 │ inventory/     CSV/JSON importer with schema-drift, unit, source and provenance checks                  │
 │ study/         payload validation, copy-on-write patch operations, content hashing                      │
 │ reporting/     result package, CSV/XLSX/HTML/PDF/ZIP exports, template narrative, supply-chain network   │
+│ vehicles/      cars module: recipe resolver, cradle-to-grave model, Monte Carlo, component network     │
 │ reference.py   loads data/reference (every value from data/reference/sources.json)                      │
 └───────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -45,6 +47,7 @@ HaritVahan is a modular monolith: one Python service that owns the LCA domain an
 6. **Validation** runs the checks on the resolved inventory; exports serialise the stored snapshot (JSON, CSV bundle, XLSX, HTML, PDF, ZIP with `reproduce.py`).
 7. **Ingestion** stores the raw upload immutably, parses it into canonical exchanges, and promotes a new version only when every row passes. Failed and partial imports are recorded and never replace the last good inventory. Before that, `POST /api/v1/ingest/validate` runs the same parser on a file and returns the report and a row preview without storing anything; the wizard and the import dialog use it the moment a file is chosen.
 8. **Supply-chain network**: `GET /api/v1/studies/{id}/supply-chain` resolves and calculates the scenario as usual, then `lca_core/reporting/network.py` arranges the included exchanges as an in-tree rooted at the factory gate (hubs for the cell plant, pack plant and assembly; freight legs in shipping order; ghosts for excluded and unresolved exchanges). Each link carries the CO₂e accumulated below it, so the gate reconciles to the core total. It computes no new result.
+9. **Cars** (ADR-0014): `data/reference/vehicles.json` describes ten cars as recipes into the source register. `lca_core/vehicles/` resolves them, takes the battery factors from the core engine's own pack results and the grid factor from the electricity model, and computes the cradle-to-grave comparison (`GET /api/v1/vehicles/compare`), one car's detail and its component network. Nothing is stored; results are cached in memory by grid and lifetime.
 
 ## Contracts
 
@@ -75,11 +78,11 @@ Environment variables: `HV_DB_PATH`, `HV_WEB_DIST`, `HV_DATA_DIR`, `HV_READ_ONLY
 
 | Layer | Location | What it proves |
 |---|---|---|
-| Unit | `tests/unit/` | units, models, provenance and pedigree rules, engine, Monte Carlo, validation, importer and versioning, supply-chain network, design-token contrast |
+| Unit | `tests/unit/` | units, models, provenance and pedigree rules, engine, Monte Carlo, validation, importer and versioning, supply-chain network, design-token contrast, cars model (traceability, mass balance, reconciliation, hand checks) |
 | Contract | `tests/contract/` | live API responses validate against the JSON Schemas |
 | Integration | `tests/integration/` | journeys A–E through the API, ingestion failure safety, immutability, annotations, security modes, exports reconcile |
 | Regression | `tests/regression/` | golden totals and Monte Carlo statistics for every product system × template; reference data rebuilds without drift |
 | Security / licence | `tests/security/` | no committed credentials, upload limits, metadata-only export of restricted sources, pending user sources, headers |
 | Performance | `tests/performance/` | 1,000-exchange calculation, 10,000-run Monte Carlo and repeated API reads within budgets |
-| Front-end unit | `apps/web/src/**/*.test.ts` | formatting, scales, provenance vocabulary, routing, CSV export, network layout and label fitting |
-| End to end | `tests/e2e/` (`HV_E2E=1`) | Playwright + Chrome: journeys A–E (A through the wizard), blocked comparisons, shared filters, drill-down, supply-chain network, wizard file check, imports, accessibility basics, layouts at 1920/1280/390 px |
+| Front-end unit | `apps/web/src/**/*.test.ts` | formatting, scales, provenance vocabulary, routing, CSV export, network layout and label fitting, cars helpers |
+| End to end | `tests/e2e/` (`HV_E2E=1`) | Playwright + Chrome: journeys A–E (A through the wizard), blocked comparisons, shared filters, drill-down, supply-chain network, wizard file check, imports, the Cars section, accessibility basics, layouts at 1920/1280/390 px |

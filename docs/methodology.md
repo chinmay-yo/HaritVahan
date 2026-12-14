@@ -2,6 +2,8 @@
 
 HaritVahan computes an India-adjusted, cradle-to-gate greenhouse-gas result (GWP100, IPCC AR6) for electric-vehicle battery packs and electric powertrains, and shows how much of that result rests on Indian, adapted and global data. This document states the goal and scope, the calculation, the India adaptations, the uncertainty treatment, the validation, the assumptions and the limitations. Every number quoted here comes from `data/reference/` and is traceable through `docs/source-register.md`.
 
+A separate Cars section (§10, ADR-0014) compares ten popular cars sold in India from cradle to grave, as screening estimates.
+
 **Data integrity statement.** This is a *blended* framework. It is not a wholly Indian-primary database, and no result is presented as verified for a specific commercial vehicle unless that data is secured.
 
 ## 1. Goal and scope
@@ -152,3 +154,80 @@ Scenario-level assumptions (for example the illustrative 0.2 kgCO₂e/kWh low-ca
 | Fira Sans, Bitter, Noto Sans Devanagari | Bundled interface fonts | SIL Open Font License 1.1 (texts in `apps/web/public/fonts/`) |
 
 **External datasets.** No licensed LCA database (such as ecoinvent) was used. Every dataset and publication the model draws on is listed, with its licence and access method, in the [source register](source-register.md). Licence-restricted documents are cited by locator and never redistributed.
+
+<a id="cars"></a>
+
+## 10. Cars: a screening comparison of ten popular cars (ADR-0014)
+
+**Statement.** These are screening estimates built from public specifications, independent road tests and generic component templates. They are not manufacturer LCAs and are not verified results for these models.
+
+**Cars.** There are five battery-electric cars from five brands, chosen by FY2026 and calendar-2026 sales. They are compared with the best-selling petrol car, diesel car and CNG car, and with the two best-selling strong hybrids of FY2026. Sales figures only choose the cars.
+
+**Unit and boundary.** The unit is g CO₂e per km, averaged over the car's lifetime distance (default 1,50,000 km at 12,000 km a year). The lifetime total per car is also reported.
+
+| Phase | Method | Main sources |
+|---|---|---|
+| Battery | kWh × HaritVahan's own pack result: LFP 90.1 and NMC811 97.7 kg CO₂e/kWh, with their Monte Carlo ranges and a car-pack overhead of 0.95–1.25 in the uncertainty runs. Hybrid packs are counted by mass: NiMH at 8 kg CO₂e/kg, and Li-ion at the pack factor × 1.5 for small-pack overhead. | Core engine, SRC-HV-VEHICLE-ASSUMPTIONS |
+| Rest of production | Components from generic templates: electric drive unit, high-voltage kit, engine, gearbox or e-axle, power control unit, fuel and exhaust system, body, chassis, wheels, glazing, interior, electrical system and climate control. The powertrain parts are sized from each car's specification and the body takes the rest of the kerb weight, split by fixed shares. Each part's materials are multiplied by material factors, for example Indian steel 2.54 and aluminium 7.75 kg CO₂e/kg at a 50% recycled share. Assembly is Maruti Suzuki's reported Scope 1+2 per vehicle (337 kg CO₂e) applied to every car. | SRC-MOS-STEEL-2024, SRC-IAI-2023, SRC-MARUTI-BRSR-FY25, ICCT material split |
+| Driving | Fuel is counted well to wheel: IPCC 2006 combustion CO₂, CH₄ and N₂O, plus fuel supply (19.3 g/MJ for petrol and diesel, 15 g/MJ for CNG). Petrol is E20, with ethanol at 40 g/MJ over its life cycle, giving 2.56 kg CO₂e per litre. Electric cars use real-world kWh per km ÷ 0.88 charging efficiency × the grid factor at the plug. | SRC-IPCC-2006-V2-CH3, SRC-PIB-EBP-2026, SRC-RSC-JEC-UPSTREAM, road tests |
+| Maintenance | Four tyres every 50,000 km after the first set, a 12 V battery every 4 years, engine oil every 10,000 km, and coolant and brake fluid. | SRC-HV-VEHICLE-ASSUMPTIONS |
+| End of life (separate) | Recyclability index = 10 × mass recovered as material ÷ kerb mass. Recovery rates reflect Indian practice: steel 95%, aluminium 90%, copper 85%, plastics 15%, glass 20%, and the traction battery 90% (the BWMR minimum). Energy recovery does not count. A credit for steel and aluminium net scrap at (primary − secondary) factors is shown beside the totals and never subtracted. | SRC-ICCT-ELV-2026, BWMR 2022 |
+
+**Electricity at the plug.** There are three settings:
+
+- **Today:** 0.889 kg CO₂e/kWh. This is the workbench's delivered-electricity model: CEA v22 0.675 grossed up for 17.7% transmission and distribution losses, plus CH₄, N₂O and the upstream fuel chain.
+- **Decarbonising:** 0.721 kg CO₂e/kWh. This is today's factor falling 3.4% a year (IEA forecast to 2030, extended as an assumption), averaged over 12.5 years.
+- **Rooftop solar:** 0.041 kg CO₂e/kWh, the IPCC AR5 median for rooftop PV.
+
+**Real-world consumption.** Where both exist, the model takes the mean of an independent instrumented test and the owner-reported average. Otherwise it uses the single measurement. Failing both, it divides the claimed figure by the other electric cars' average claimed-to-real ratio (1.39, range 1.13–1.59).
+
+**Uncertainty.** There are 10,000 triangular draws (seed 20261216), with ranges taken from the source locators. The draws are shared across cars, so every pair of an electric car and another car has a probability that the electric car is lower.
+
+**Results.** These are for today's grid over 1,50,000 km unless stated, in g CO₂e/km. The 90% range covers 5% to 95% of the runs.
+
+| Car | Powertrain | Battery | Production | Driving | Maintenance | Total, today's grid (90% range) | Decarbonising grid | Rooftop solar | Lifetime, today | Recyclability |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| MG Windsor EV | Battery electric, 38 kWh | 23 | 30 | 130 | 2 | **185** (176–216) | 161 | 61 | 27.8 t | 7.8/10 |
+| Tata Nexon EV | Battery electric, 45 kWh | 27 | 27 | 140 | 2 | **196** (185–212) | 170 | 63 | 29.5 t | 7.9/10 |
+| Maruti Suzuki e Vitara | Battery electric, 61 kWh | 37 | 34 | 153 | 2 | **226** (213–245) | 197 | 80 | 33.9 t | 7.9/10 |
+| Mahindra XEV 9e | Battery electric, 59 kWh | 35 | 40 | 175 | 2 | **252** (231–269) | 219 | 85 | 37.9 t | 7.9/10 |
+| VinFast VF 6 | Battery electric, 59.6 kWh | 36 | 37 | 179 | 2 | **254** (227–276) | 220 | 83 | 38.1 t | 7.9/10 |
+| Toyota Urban Cruiser Hyryder | Strong hybrid, 0.6 kWh | 1 | 32 | 119 | 2 | **153** (145–164) | 153 | 153 | 22.9 t | 7.7/10 |
+| Toyota Innova Hycross | Strong hybrid, 1.6 kWh | 2 | 45 | 149 | 2 | **198** (185–231) | 198 | 198 | 29.7 t | 7.7/10 |
+| Maruti Suzuki Swift | Petrol | 0 | 23 | 131 | 2 | **155** (144–191) | 155 | 155 | 23.3 t | 7.7/10 |
+| Maruti Suzuki Ertiga | CNG | 0 | 30 | 158 | 2 | **189** (178–206) | 189 | 189 | 28.4 t | 7.7/10 |
+| Mahindra Scorpio-N | Diesel | 0 | 44 | 287 | 2 | **334** (294–402) | 334 | 334 | 50.1 t | 7.7/10 |
+
+**Payback.** This table gives the break-even distance on the central estimate and the share of runs in which the electric car is lower (today's grid, 1,50,000 km). "No payback" means the lines do not cross within 6,00,000 km.
+
+| Electric car | Toyota Urban Cruiser Hyryder | Toyota Innova Hycross | Maruti Suzuki Swift | Maruti Suzuki Ertiga | Mahindra Scorpio-N |
+|---|---:|---:|---:|---:|---:|
+| MG Windsor EV | no payback, 0% | 48,000 km, 73% | no payback, 6% | 1,26,000 km, 45% | 9,000 km, 100% |
+| Tata Nexon EV | no payback, 0% | 1,23,000 km, 65% | no payback, 3% | 2,10,000 km, 29% | 10,000 km, 100% |
+| Maruti Suzuki e Vitara | no payback, 0% | no payback, 9% | no payback, 0% | no payback, 0% | 29,000 km, 100% |
+| Mahindra XEV 9e | no payback, 0% | no payback, 1% | no payback, 0% | no payback, 0% | 41,000 km, 100% |
+| VinFast VF 6 | no payback, 0% | no payback, 1% | no payback, 0% | no payback, 0% | 40,000 km, 100% |
+
+**What the results say.**
+
+- On today's grid, the most efficient strong hybrid and the petrol hatchback are lower than every electric car here. Every electric car pays back its battery against the diesel SUV within 41,000 km.
+- The grid decides the comparison. On rooftop solar, all five electric cars are below every other car.
+- Production is about 29% of an electric car's lifetime emissions, and the battery alone about 14%.
+- Recyclability indices are close: 7.8–7.9 for the electric cars and 7.7 for the others. Steel, aluminium and the traction battery are recovered well, while plastics, glass, textiles and rare-earth magnets are mostly lost.
+
+**Checks.** Each check runs on every calculation:
+
+- **CAR-COMPOSITION:** the Swift's material split falls within corridors around ICCT's average Indian hatchback (steel 62.7% against 71.8%, aluminium 11.5% against 6.1%).
+- **CAR-GLIDER:** the body and interior take 50–90% of the kerb mass left once the powertrain is removed.
+- **CAR-RECONCILE:** the phases and the component network add up to each car's total.
+
+**Limitations.**
+
+- Component masses come from generic templates, not teardowns.
+- The MG Windsor's kerb weight is taken from its Chinese sister model.
+- One assembly figure is used for every maker. This overstates Toyota, which reports 100% renewable electricity.
+- No battery replacement is assumed.
+- Tyre and brake particles, roads and chargers, and impact categories other than GWP100 are excluded.
+- The decarbonising rate after 2030 is an assumption.
+- Every value is traceable through `data/reference/vehicles.json` to the [source register](source-register.md). Values from the team's assumptions register are flagged ASSUMPTION.
+

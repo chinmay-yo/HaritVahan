@@ -1,14 +1,14 @@
 # Verification record
 
-Manual verification against the running application (agents.md §8.4), with the automated evidence for each P0 feature. Recorded on 14 Dec 2026 against commit `main` (re-run after the interface redesign of ADR-0013) with a fresh database (seeded studies `ST-LFP-CASE`, `ST-NMC811-VARIANT`, `ST-PT-SYNTHETIC`). Screenshots are in [`docs/screenshots/`](screenshots).
+Manual verification against the running application (agents.md §8.4), with the automated evidence for each P0 feature. Recorded on 14 Dec 2026 against commit `main` (re-run after the interface redesign of ADR-0013 and again after adding the Cars section of ADR-0014) with a fresh database (seeded studies `ST-LFP-CASE`, `ST-NMC811-VARIANT`, `ST-PT-SYNTHETIC`). Screenshots are in [`docs/screenshots/`](screenshots).
 
 ## Automated evidence
 
 | Suite | Command | Result |
 |---|---|---|
-| Python: unit, contract, integration, regression, security, performance | `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | 148 passed (e2e module skipped unless enabled) |
-| Browser journeys (Playwright + Chrome) | `HV_E2E=1 python3 -m pytest -q tests/e2e` | 17 passed |
-| Front-end unit tests | `cd apps/web && npm test` | 15 passed |
+| Python: unit, contract, integration, regression, security, performance | `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | 183 passed (e2e module skipped unless enabled) |
+| Browser journeys (Playwright + Chrome) | `HV_E2E=1 python3 -m pytest -q tests/e2e` | 18 passed |
+| Front-end unit tests | `cd apps/web && npm test` | 22 passed |
 | Type check | `cd apps/web && npm run typecheck` | 0 errors |
 | Reference data reproducible | `python3 scripts/build_reference_data.py && git diff --exit-code data/reference` | no drift |
 
@@ -30,6 +30,19 @@ Manual verification against the running application (agents.md §8.4), with the 
 | P0.12 Validation and benchmarks | 17 checks with details and affected inputs; reproduction of EES 2025 (gap explained by cell energy); corridors with level matching | `test_journey_e_*`, validation unit tests | 12-validation |
 | P0.13 Drill-down and export | Headline → stage → exchange → source; ZIP package reproduces the total with `reproduce.py`; PDF/HTML/XLSX/CSV/JSON downloads | `test_journey_e_*`, export reconciliation tests | 13-methodology-export |
 
+## Cars section (P2, ADR-0014)
+
+| What was checked by hand | Automated tests | Screenshot |
+|---|---|---|
+| The page states that the figures are screening estimates and not verified results for these models. All ten cars are listed in two rows of five with g CO₂e/km, the 90% Monte Carlo range, the phase split and the recyclability index. MG Windsor EV is selected by default. | `test_cars_section_compares_explains_and_scores_recyclability` | 22-cars-compare |
+| Phase bars add up to each total: Windsor 185 = 23 + 30 + 130 + 2 g/km. The findings are computed from the data; for example, the lowest electric car is below 3 of the 5 hybrid and combustion cars. | `test_phases_reconcile_and_per_km_matches_lifetime`, findings test in `carsData.test.ts` | 22-cars-compare |
+| Switching to rooftop solar changes only the electric cars (Windsor 185 → 61 g/km; Swift stays at 155). The factor line reads 0.041 kg CO₂e per kWh, and the grid chart counts all 5 electric cars below the lowest other car on solar and none on today's grid. | browser test (grid switch), `test_grid_scenarios_only_move_the_electric_cars` | 22-cars-compare |
+| Payback: Windsor against Scorpio-N breaks even at about 9,000 km and is lower in 100% of runs; against Hyryder it never pays back within 6,00,000 km (0%). The probability grid and the cumulative curves agree. | `test_breakeven_is_where_the_cumulative_curves_cross`, browser test | 22-cars-compare |
+| Component network: Windsor reconciles at 27.8 t CO₂e. The battery node is 3.42 t (12%) and classed Global Proxy, because 99.8% of the pack result rests on global-proxy data. Selecting a part shows its materials, recovered mass and index, and the sources open the register drawer. | `test_network_gate_equals_the_lifetime_total`, browser test | 23-cars-inside |
+| The heat-map rows add up to each car's production footprint (for example 8.0 t for Windsor and 3.5 t for Swift). Empty cells mean the car has no such part. | `carsData.test.ts` (component cells) | 24-cars-components |
+| End of life: indices from 7.7 to 7.9 out of 10. Recovered and lost mass is shown by material (Windsor: 1,169 of 1,495 kg recovered). The −1.60 t credit is shown beside the totals and never subtracted from them. | `test_recyclability_index_is_a_mass_ratio_out_of_ten`, browser test | 25-cars-end-of-life |
+| Sources and method: every input carries a provenance class, a status and its source, and none shows as unresolved. The claimed-to-real-world step is shown. CAR-COMPOSITION, CAR-GLIDER and CAR-RECONCILE pass. | `test_every_vehicle_number_points_into_the_source_register`, `test_every_resolved_value_carries_a_provenance_class` | 26-cars-sources |
+
 ## UI verification (features.md §12.2)
 
 - Loading, empty, error and stale states: Overview without a Monte Carlo run shows an empty state with a run action; a changed version marks the Monte Carlo result stale; API failures render an error with code and retry (component examples at `#/components`).
@@ -39,6 +52,7 @@ Manual verification against the running application (agents.md §8.4), with the 
 - The network's particle flow is the only continuous animation: "Pause flow" stops it (aria-pressed), and it never runs under `prefers-reduced-motion`. Hover or keyboard focus lights a node's path to the gate; hover cards avoid covering other nodes.
 - New studies and imports run in native dialogs with a visible step indicator; nothing is stored until the review step (wizard) or the upload button (import).
 - Provenance uses colour plus texture plus a code (IP solid, IA hatched, GP dotted, SYN cross-hatched); statuses are stamps with glyph, border style and word. Token contrast is tested (text ≥ 4.5:1, marks ≥ 3:1).
+- The Cars section keeps its settings and selection in the URL, gives every chart a table view, uses marker shape and line style where colour is not needed, and passes the same accessibility checks on all four tabs; the phase colours and the sequential ramp were validated for colour-vision deficiency in both themes.
 - Layout checked at 1920×1080, 1600×1000, 1440×900, 1280×720 and 390×844 without horizontal page overflow (the network scrolls inside its own frame only when a scenario has more columns than fit); keyboard reaches the skip link first; accessibility basics (names, labels, unique ids, one h1) pass on every section.
 
 ## Release checklist v1.0.0 (agents.md §10)
@@ -47,7 +61,7 @@ Manual verification against the running application (agents.md §8.4), with the 
 |---|---|
 | Describes itself as an India-adjusted LCA workbench, not an EV infrastructure terminal | Page title, Overview header and README; no charging or fleet features |
 | Product system, functional unit, boundary, method and scenario are obvious | Top bar and context chips on every page (screenshots 01, 15) |
-| One complete case study runs end to end | Browser journeys A–E (`tests/e2e`), 17 passed |
+| One complete case study runs end to end | Browser journeys A–E (`tests/e2e`), 18 browser tests passed |
 | Every exchange has source and provenance status or a documented gap | Importer rules (`MISSING_CLASS`, `MISSING_SOURCE`, `PROXY_WITHOUT_REASON`, `UNRESOLVED_NO_REASON`); X20 listed as unresolved with a first data target |
 | CEA edition, FY, unit and delivery adjustment are visible | Context bar grid factor, electricity panel, Methodology page |
 | Cell origin and freight assumptions are explicit | Scenario builder settings; assumed distances and the unresolved rail factor labelled |
@@ -67,4 +81,5 @@ Manual verification against the running application (agents.md §8.4), with the 
 - Pack-assembly electricity (X20) is unresolved and excluded.
 - The powertrain study is synthetic.
 - The LFP cell-level subtotal sits above the literature corridors; explained by cell-production energy on coal-heavy grids, not adjusted.
+- Cars figures are screening estimates: component masses come from templates, one assembly figure is used for every maker, and no battery replacement is assumed (methodology §10).
 - Publishing the release to GitHub needs push access to the repository (see README, "Release").

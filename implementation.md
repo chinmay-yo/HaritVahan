@@ -5,12 +5,13 @@ What each HaritVahan feature does, how it is built, and which tests prove it. Fe
 - [1. System at a glance](#1-system-at-a-glance)
 - [2. P0 features](#2-p0-features)
 - [3. P1 features](#3-p1-features)
-- [4. Workbench interface](#4-workbench-interface)
-- [5. Non-functional requirements](#5-non-functional-requirements)
-- [6. Bloomberg patterns adopted and dropped](#6-bloomberg-patterns-adopted-and-dropped)
-- [7. Delivery: container, CI, deployment, release](#7-delivery-container-ci-deployment-release)
-- [8. Tests](#8-tests)
-- [9. Known gaps and next steps](#9-known-gaps-and-next-steps)
+- [4. Cars section (P2, ADR-0014)](#4-cars-section-p2-adr-0014)
+- [5. Workbench interface](#5-workbench-interface)
+- [6. Non-functional requirements](#6-non-functional-requirements)
+- [7. Bloomberg patterns adopted and dropped](#7-bloomberg-patterns-adopted-and-dropped)
+- [8. Delivery: container, CI, deployment, release](#8-delivery-container-ci-deployment-release)
+- [9. Tests](#9-tests)
+- [10. Known gaps and next steps](#10-known-gaps-and-next-steps)
 
 ## 1. System at a glance
 
@@ -187,23 +188,94 @@ The rule that holds everything together: **a number cannot enter the model witho
 | More impact categories | Not implemented | GWP100 only. |
 | Advanced access control | Basic | Read-only demo mode and bearer token for edits; roles are future work. |
 
-## 4. Workbench interface
+## 4. Cars section (P2, ADR-0014)
+
+**What.** A screening, cradle-to-grave comparison of ten popular cars sold in India:
+
+- five battery-electric cars from five brands (MG Windsor EV, Tata Nexon EV 45, Mahindra XEV 9e, Maruti e Vitara, VinFast VF 6);
+- the best-selling petrol, diesel and CNG cars (Maruti Swift, Mahindra Scorpio-N, Maruti Ertiga);
+- the two best-selling strong hybrids (Toyota Innova Hycross, Urban Cruiser Hyryder).
+
+Results are given in g CO₂e/km and t CO₂e per car, split into battery, the rest of production, driving and maintenance, with three electricity settings and four lifetimes. Each car is broken down component by component and gets a recyclability index out of 10. Every figure is labelled as a screening estimate, not a verified result for these models.
+
+**How.**
+
+*Data.*
+
+- `data/reference/vehicles.json` holds the ten cars plus materials, component templates, Monte Carlo ranges and grid scenarios. It contains no bare numbers. Each value is a recipe that points into `data/reference/sources.json`: a `{source, key}` pair (optionally scaled or per kWh), a mean of several, a battery-size adjustment, a peer-ratio estimate, a recycled-content mix, a factor from the core register (`factor_ref`) or an end-of-life credit (`eol_ref`).
+- Literals are allowed only as flagged range bounds.
+- The source register gained 44 records (74 in total). Among them are manufacturer specification pages, Autocar India road and mileage tests, FY2026 sales lists, and factors for steel, aluminium, glass, polymers, fuels and grids. `SRC-HV-VEHICLE-ASSUMPTIONS` holds the team's assumptions (75 values, each with a range).
+
+*Model.*
+
+- `lca_core/vehicles/data.py` resolves recipes into `Value`s with unit, range, provenance class, data status, source IDs and a human-readable derivation. It rejects unknown sources, unknown keys and unflagged literals.
+- `lca_core/vehicles/model.py`:
+  - **Battery:** kWh × the core engine's own LFP and NMC811 pack results.
+  - **Components:** templates sized from each car's specification; the body takes the rest of the kerb weight.
+  - **Materials and assembly:** material factors, plus Maruti Suzuki's reported Scope 1+2 per vehicle for assembly.
+  - **Driving:** fuel well to wheel (IPCC 2006 plus fuel supply; petrol is E20), or electricity at the plug with charging and grid losses.
+  - **Maintenance:** tyres, 12 V batteries, oil and fluids.
+  - **End of life:** the recyclability index and a separate avoided-burden credit.
+  - **Monte Carlo:** 10,000 shared triangular draws.
+  - **Comparisons:** cumulative curves and break-even distances.
+  - **Checks:** CAR-COMPOSITION, CAR-GLIDER and CAR-RECONCILE.
+- `lca_core/vehicles/network.py` turns one car into an in-tree for the supply-chain renderer:
+  - **Root:** "Lifetime total".
+  - **Hubs:** production, use and maintenance, with production split into powertrain and battery, body and chassis, and interior and electrics.
+  - **Leaves:** component, energy, use and maintenance nodes. The gate reconciles to the car's total.
+
+*API.* `GET /api/v1/vehicles`, `/vehicles/compare?grid=&lifetime_km=`, `/vehicles/{id}` and `/vehicles/{id}/network`, with JSON Schemas `VehicleCatalog`, `VehicleComparison`, `VehicleDetail` and `VehicleNetwork`. Bad settings return 400 and unknown cars 404.
+
+*UI.* `apps/web/src/modules/cars/` is a ninth navigation section (shortcut 9). Its settings and selection live in the URL. The page has a car strip with every car's g/km, Monte Carlo range, phase split and index, then four tabs:
+
+- **Compare:**
+  - phase bars with whiskers;
+  - computed findings;
+  - "What cleaner electricity does", a dot plot of the three grids against the hybrid and combustion band;
+  - cumulative lifetime curves with the break-even point and a comparison picker;
+  - an EV-by-other probability grid.
+- **Inside a car:**
+  - the car drawn by the supply-chain `NetworkSvg` in tonnes, with a sticky detail panel of materials, recovery and sources;
+  - a component heat map for all cars on fixed, roughly ×2.5 steps.
+- **End of life:**
+  - index rings;
+  - recovered and lost mass by material;
+  - an index by component;
+  - the credit, shown separately.
+- **Sources and method:**
+  - every input with provenance, source and derivation;
+  - the claimed-to-real-world step;
+  - material factors;
+  - checks;
+  - the boundary.
+
+The phase palette and the sequential teal ramp were validated for colour-vision deficiency in both themes. Every chart has a table view.
+
+**Tests.**
+
+- `tests/unit/test_vehicles.py` (33 tests): every value walks back to a register key, recipe rejection, selection rules, mass balance, reconciliation of phases and network, hand-checked use-phase figures, grid ordering, break-even crossing, index bounds, Monte Carlo reproducibility, pack factors equal to the engine's, and a provenance class on every value.
+- Contract test `test_vehicle_contracts`.
+- Integration test `test_cars_module_compares_explains_and_rejects_bad_settings`.
+- Web tests in `modules/cars/carsData.test.ts`.
+- Browser test `test_cars_section_compares_explains_and_scores_recyclability`; the accessibility sweep now includes the four Cars tabs.
+
+## 5. Workbench interface
 
 **Design system (agents.md §7.3, ADR-0012 and ADR-0013).** One token layer (`apps/web/src/styles/tokens.css`) defines type (Fira Sans for every word, Bitter for figures, a Devanagari subset for the wordmark), spacing, radii by hierarchy, motion and colour roles for the Paper and Night themes: a calm green-grey page, white cards with a hairline and 14 px radius, shadows only on floating layers, and harit green (`#1D6A4A`) for actions. Provenance colours are "dyes" paired with textures (solid, hatched, dotted, cross-hatched) and codes; statuses are inspection stamps (glyph, border style, word). Contrast, including the network link colour, is unit-tested.
 
-**Shell.** A light sidebar groups the eight sections in the agents.md §7.1 order (Study: Overview, Studies; Data: Inventory, Provenance; Analysis: Scenarios, Results, Validation; Report: Methodology & Export) with icons and number-key shortcuts, and puts "New study" at the top. The one-row top bar holds the study and scenario switchers, search (Ctrl K) and theme; under it, context chips keep product system, functional unit, boundary, geography, grid edition and method/version visible on every page. A status strip shows API state, run ID, input hash, engine and data-register versions.
+**Shell.** A light sidebar groups the eight sections in the agents.md §7.1 order (Study: Overview, Studies; Data: Inventory, Provenance; Analysis: Scenarios, Results, Validation; Report: Methodology & Export), plus Cars in the Analysis group (ADR-0014), with icons and number-key shortcuts 1–9, and puts "New study" at the top. The one-row top bar holds the study and scenario switchers, search (Ctrl K) and theme; under it, context chips keep product system, functional unit, boundary, geography, grid edition and method/version visible on every page. A status strip shows API state, run ID, input hash, engine and data-register versions.
 
 **Graphical feedback.** The Overview leads with the headline result, the Monte Carlo histogram (middle 90 % shaded, median, deterministic total) and the provenance strip, then the compact supply-chain network, the largest contributions, validation as a grid of check tiles, and the scenario outlook as a dumbbell against the baseline. Inventory opens on the full network (the exchange table is the second tab). Provenance class cards carry a share meter in the class's dye; saving a scenario answers with a before/after dumbbell; imports show a valid-rows bar with the first problems.
 
 **Shared primitives** (`apps/web/src/components/`, exported from `index.ts`): `AppShell` (grouped navigation), `PageHeader`, `Panel`, `KpiTile`, `DataTable` (search, sort, pagination, units, null explanations, CSV export, keyboard row drill-down), `FilterBar` (active-filter chips), `SourceBadge`, `ProvenanceBadge`, `StatusLabel`, `ChartFrame`, `EmptyState`, `ErrorState`, `Skeleton`, `Notice`, `DetailDrawer`, `ConfirmDialog` and `Dialog` (native `<dialog>`), `Stepper`, `Dropzone`, `Icon`, toasts, form controls and chart primitives (`BarList`, `ShareBar`, `Diverging`, `RangePlot`, `Waterfall`, `Histogram`, `TrendLine`, `Heatmap`, `Dumbbell`). Living examples with typical, empty, loading and error states are at `#/components`.
 
-**Feature modules** (`apps/web/src/modules/`): overview, study (list, tabbed study panel, wizard), inventory (network and table tabs, import and manual-entry dialogs), network, provenance, scenarios, results, validation, methodology, plus `common/` for domain vocabulary shared by modules (import check, distribution strip, interval strip). Modules import primitives; primitives never import modules.
+**Feature modules** (`apps/web/src/modules/`): overview, study (list, tabbed study panel, wizard), inventory (network and table tabs, import and manual-entry dialogs), network, provenance, scenarios, results, validation, cars, methodology, plus `common/` for domain vocabulary shared by modules (import check, distribution strip, interval strip). Modules import primitives; primitives never import modules.
 
 **Global state.** `app/router.ts` makes the hash URL the single source of truth for page, study, scenario, shared filters, tabs, open dialogs (`new=1`, `panel=import|add`) and the open drawer. `app/workbench.tsx` derives the study context and shares the deterministic run, Monte Carlo run and validation across pages; `services/query.ts` deduplicates requests and invalidates after edits.
 
 **States and motion.** Every query-backed panel handles loading, empty, error and (for Monte Carlo) stale states. The network's particle flow is the only continuous animation: it has a pause button (WCAG 2.2.2) and stops under `prefers-reduced-motion`, as do the short draw-in and bar-grow transitions.
 
-## 5. Non-functional requirements
+## 6. Non-functional requirements
 
 | Area | Implementation |
 |---|---|
@@ -217,13 +289,13 @@ The rule that holds everything together: **a number cannot enter the model witho
 | Portability | No proprietary AI or chart service; container, Vercel and Netlify paths. |
 | Auditability | Audit log for creates, versions, imports, exports and notes. |
 
-## 6. Bloomberg patterns adopted and dropped
+## 7. Bloomberg patterns adopted and dropped
 
-Adopted from `bloomberg-terminal.md` as patterns only (agents.md §3.1): entity lookup (Ctrl K), derived metrics with definitions, versioned "economic indicator" adapted to CEA grid factors with a trend chart, interactive charting, multi-entity comparison only when comparable, heatmaps (pedigree), annotations and templates, export, back-testing adapted to benchmark reproduction, visible failure alerts for imports and validation, scenario and stress testing, factor-risk adapted to sensitivity, a study workspace, saved studies and templates, notes, Excel export, a documented API, in-product methodology help, and LCA-based sustainability information only. Function-key navigation is adapted as number keys 1–8 and a persistent status strip.
+Adopted from `bloomberg-terminal.md` as patterns only (agents.md §3.1): entity lookup (Ctrl K), derived metrics with definitions, versioned "economic indicator" adapted to CEA grid factors with a trend chart, interactive charting, multi-entity comparison only when comparable, heatmaps (pedigree), annotations and templates, export, back-testing adapted to benchmark reproduction, visible failure alerts for imports and validation, scenario and stress testing, factor-risk adapted to sensitivity, a study workspace, saved studies and templates, notes, Excel export, a documented API, in-product methodology help, and LCA-based sustainability information only. Function-key navigation is adapted as number keys 1–9 and a persistent status strip.
 
 Dropped (agents.md §3.2): market data, trading, portfolios, news feeds, charger maps, fleet monitoring and generic chatbots. The visual identity is original (no orange-on-black).
 
-## 7. Delivery: container, CI, deployment, release
+## 8. Delivery: container, CI, deployment, release
 
 - `Dockerfile`: Node 22 stage (`npm ci`, type-check, unit tests, build) and Python 3.13 slim runtime (pinned `requirements.txt`, non-root user, `/data` volume, healthcheck, uvicorn). `docker-compose.yml` for one-command runs (works with podman-compose).
 - `.github/workflows/ci.yml`: Python suite and reference-data drift check, web type-check/tests/build, Playwright journeys with Chromium, container build and smoke test.
@@ -232,20 +304,21 @@ Dropped (agents.md §3.2): market data, trading, portfolios, news feeds, charger
 - `netlify.toml` + `apps/web/scripts/netlify-redirects.mjs`: static workbench with `/api/*` proxied to `HV_API_ORIGIN`.
 - `apps/web/package-lock.json` is derived from a known-good lockfile (`scripts/make_web_lockfile.py`) so `npm ci` reproduces the exact toolchain.
 
-## 8. Tests
+## 9. Tests
 
 | Command | Covers |
 |---|---|
-| `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | unit, contract, integration, regression, security/licence, performance (148 tests, 29 of them for the supply-chain network) |
-| `HV_E2E=1 python3 -m pytest -q tests/e2e` | 17 browser tests: overview priorities, journeys A–E (journey A through the wizard), blocked comparison, drill-down, shared filters, Monte Carlo, export, command palette, supply-chain network (flow, pause, drill-down, keyboard, table view, domestic cells, filter dimming), wizard file check, failed import, synthetic labels, themes, accessibility basics, keyboard, layouts at 1920/1280/390 px |
-| `cd apps/web && npm run typecheck && npm test` | strict TypeScript; 15 tests: formatting, scales, provenance vocabulary, routing, CSV, network layout (columns, grouping, link widths, shrink floor, highlight paths, hover-card placement) and label fitting |
+| `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | unit, contract, integration, regression, security/licence, performance (183 tests: 29 for the supply-chain network, 35 for the cars module) |
+| `HV_E2E=1 python3 -m pytest -q tests/e2e` | 18 browser tests: overview priorities, journeys A–E (journey A through the wizard), blocked comparison, drill-down, shared filters, Monte Carlo, export, command palette, supply-chain network (flow, pause, drill-down, keyboard, table view, domestic cells, filter dimming), wizard file check, failed import, synthetic labels, themes, accessibility basics (Cars tabs included), keyboard, layouts at 1920/1280/390 px, and the Cars section (compare, grid switch, payback, component network, recyclability, sources) |
+| `cd apps/web && npm run typecheck && npm test` | strict TypeScript; 22 tests: formatting, scales, provenance vocabulary, routing, CSV, network layout (columns, grouping, link widths, shrink floor, highlight paths, hover-card placement), label fitting, and the cars helpers (settings, grouping, default comparison car, payback wording, heat-map steps, computed findings) |
 
 The mandatory scientific tests in agents.md §8.2 map to: units (`test_units.py`), functional-unit block (`test_validation.py`, e2e), boundary and EOL (`test_engine.py`), provenance completeness and originals (`test_models.py`, `test_importer_and_versioning.py`), Monte Carlo reproducibility (`test_montecarlo.py`), grid direction both ways (`test_engine.py`, `GRID_DIRECTION`), mass balance (`test_validation.py`), benchmark matching (`test_validation.py`), share reconciliation (`test_engine.py`), missing values not zero (`test_engine.py`), ingestion safety (integration), exports match (`test_export_reconciliation.py`).
 
-## 9. Known gaps and next steps
+## 10. Known gaps and next steps
 
 1. Indian primary data: cathode, anode, foils and cell-plant energy are the first replacement targets (Provenance → Proxy replacement plan).
 2. Pack-assembly electricity (X20) needs a metered value from an Indian assembler.
 3. The powertrain inventory is synthetic; a sourced motor, controller and charger bill of materials is next.
 4. Rail freight needs a traceable Indian factor.
 5. Brightway/openLCA adapter and licensed background data, more impact categories, document full-text search and citation-grounded summaries, user roles.
+6. Cars: teardown or manufacturer mass data in place of templates, maker-specific assembly energy, battery replacement and degradation, and a state-level grid choice for charging.

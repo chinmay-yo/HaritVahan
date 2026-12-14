@@ -1,6 +1,6 @@
 # HaritVahan <span lang="hi">हरित वाहन</span>
 
-**India-adjusted, auditable LCA workbench for EV battery packs and electric powertrains.**
+**India-adjusted, auditable LCA workbench for EV battery packs and electric powertrains, with a screening comparison of popular cars.**
 Team HaritVahan, Indian Institute of Information Technology Nagpur (Team ID EV-C3F43208A263). Challenge 2 "Green Auto India", EV Infra & Green Mobility AI Challenge (MHI / ICAT), Techfest 2026-27.
 
 HaritVahan computes a cradle-to-gate GWP100 result per kWh of battery pack (or per representative powertrain), adapts it for India with versioned CEA grid factors, delivered-electricity corrections, cell-origin, chemistry, freight and recycled-content scenarios, and shows exactly how much of the number rests on **Indian Primary**, **Indian Adapted** and **Global Proxy** data. Every value traces to a source with a locator; uncertainty comes from a pedigree matrix and a fixed-seed 10,000-run Monte Carlo; validation reproduces a published benchmark and explains the gap instead of tuning inputs.
@@ -12,6 +12,29 @@ HaritVahan computes a cradle-to-gate GWP100 result per kWh of battery pack (or p
 The supply chain is drawn as a connected, animated network: every exchange adds its own CO₂e, link width is what each link carries, and the factory gate reconciles to the total. Switching to domestic cells moves the cell plant to Tamil Nadu and drops the sea leg.
 
 ![Supply-chain network for the domestic-cells scenario, with the path through the cell plant highlighted](docs/screenshots/18-supply-chain-domestic.png)
+
+## Cars: ten popular cars, cradle to grave
+
+The Cars section compares five electric cars from five brands with the best-selling petrol, diesel and CNG cars and the two best-selling strong hybrids. It covers making the battery and every component, driving 1,50,000 km (on today's grid, a decarbonising grid or rooftop solar) and servicing. Each car is broken down component by component and gets a recyclability index out of 10 at end of life. These are screening estimates from public specifications and road tests, not verified results for these models (ADR-0014, [methodology §10](docs/methodology.md#cars)).
+
+![Cars: lifetime emissions by phase, what cleaner electricity does, payback distance and the probability grid](docs/screenshots/22-cars-compare.png)
+
+| Car | Powertrain | g CO₂e/km, today's grid (90% of runs) | On rooftop solar | Recyclability |
+|---|---|---:|---:|---:|
+| MG Windsor EV | Battery electric | 185 (176–216) | 61 | 7.8/10 |
+| Tata Nexon EV | Battery electric | 196 (185–212) | 63 | 7.9/10 |
+| Maruti Suzuki e Vitara | Battery electric | 226 (213–245) | 80 | 7.9/10 |
+| Mahindra XEV 9e | Battery electric | 252 (231–269) | 85 | 7.9/10 |
+| VinFast VF 6 | Battery electric | 254 (227–276) | 83 | 7.9/10 |
+| Toyota Urban Cruiser Hyryder | Strong hybrid | 153 (145–164) | same | 7.7/10 |
+| Toyota Innova Hycross | Strong hybrid | 198 (185–231) | same | 7.7/10 |
+| Maruti Suzuki Swift | Petrol | 155 (144–191) | same | 7.7/10 |
+| Maruti Suzuki Ertiga | CNG | 189 (178–206) | same | 7.7/10 |
+| Mahindra Scorpio-N | Diesel | 334 (294–402) | same | 7.7/10 |
+
+On today's grid the strong hybrid and the petrol hatchback come out lowest. Every electric car pays back its battery against the diesel SUV within 41,000 km, and on rooftop solar all five electric cars are lowest.
+
+![One car as a component network, with materials and end-of-life recovery for the selected part](docs/screenshots/23-cars-inside.png)
 
 ## Case study result (LFP e-2W/3W pack, assembled in India)
 
@@ -57,14 +80,15 @@ API documentation is served at `/api/docs`; the OpenAPI document at `/api/v1/ope
 | Scenarios | Grouped controls (electricity and CEA edition, cell origin, chemistry, freight, recycled content and EOL); every change listed before saving; copy-on-write versions; templates; before/after chart on save |
 | Results | Contributions by stage, exchange, material, flow category and gas; scenario and cross-study comparison with blocking rules; scenario spread; Monte Carlo; sensitivity; EOL extension |
 | Validation | 17 automated checks with details and affected inputs; benchmark reproduction; plausibility corridors |
+| Cars | Ten popular cars compared cradle to grave: phase bars with Monte Carlo ranges, three electricity settings, payback curves, an EV-by-other probability grid, each car as a component network, a component heat map, recyclability rings by material and component, and every input with its source |
 | Methodology & Export | Boundary diagram, cut-offs, assumptions, limitations, licences, template narrative with citations; PDF, HTML, Excel, CSV, JSON and a reproducible ZIP |
 
-Press `Ctrl K` to search studies, exchanges, sources, scenarios and benchmarks; `1`–`8` switch sections.
+Press `Ctrl K` to search studies, exchanges, sources, scenarios and benchmarks; `1`–`9` switch sections.
 
 ## Documentation
 
 - [`implementation.md`](implementation.md): what each feature is and how it is implemented
-- [`docs/methodology.md`](docs/methodology.md): scope, calculation, India adaptation, uncertainty, validation, assumptions, limitations
+- [`docs/methodology.md`](docs/methodology.md): scope, calculation, India adaptation, uncertainty, validation, assumptions, limitations, and the cars comparison (§10)
 - [`docs/architecture.md`](docs/architecture.md), [`docs/data-dictionary.md`](docs/data-dictionary.md), [`docs/source-register.md`](docs/source-register.md), [`docs/api-contracts/`](docs/api-contracts/)
 - [`docs/decisions/`](docs/decisions/) (ADRs), [`docs/agent-work-orders/`](docs/agent-work-orders/), [`docs/verification.md`](docs/verification.md)
 - [`docs/presentation/`](docs/presentation/): finale deck
@@ -75,7 +99,7 @@ Press `Ctrl K` to search studies, exchanges, sources, scenarios and benchmarks; 
 ```text
 apps/web/            React + TypeScript workbench (esbuild); components/, modules/, services/, styles/
 services/api/        Starlette API, SQLite persistence, security, OpenAPI
-lca_core/            domain: models, units, provenance, scenarios, engine, uncertainty, validation, import, reporting
+lca_core/            domain: models, units, provenance, scenarios, engine, uncertainty, validation, import, reporting, vehicles
 data/reference/      source register and reference data built from it; case studies
 data/samples/        synthetic data (labelled)
 packages/contracts/  JSON Schemas and examples (contract 1.0.0)

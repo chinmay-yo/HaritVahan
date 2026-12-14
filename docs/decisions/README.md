@@ -17,3 +17,4 @@ Short records of choices that are hard to reverse or surprising without context.
 | [0011](ADR-0011-deterministic-narrative.md) | Template narrative, no language model at run time |
 | [0012](ADR-0012-design-language.md) | "Dyed data" design language: provenance as colour + texture + code |
 | [0013](ADR-0013-calmer-layout-network-and-wizard.md) | Calmer layout, an animated supply-chain network and a five-step study wizard |
+| [0014](ADR-0014-cars-module.md) | A Cars section: screening cradle-to-grave comparison of ten popular cars, by component, with a recyclability index |

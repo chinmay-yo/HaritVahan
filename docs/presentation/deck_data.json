@@ -9,7 +9,7 @@
     "p5": 85.34290007524375,
     "median": 91.68646755181933,
     "p95": 98.99103092467965,
-    "run_id": "RUN-27B75FADB4",
+    "run_id": "RUN-AACE5983DD",
     "runs": 10000,
     "seed": 20261216
    }
@@ -23,7 +23,7 @@
     "p5": 96.05951392418196,
     "median": 104.18095629374946,
     "p95": 114.20062022683295,
-    "run_id": "RUN-AA076FECE3",
+    "run_id": "RUN-D3E8CCE71A",
     "runs": 10000,
     "seed": 20261216
    }
@@ -614,5 +614,394 @@
    "edition": "v22.0",
    "source_id": "SRC-CEA-V22"
   }
- ]
+ ],
+ "cars": {
+  "statement": "Screening estimates built from public specifications, independent road tests and generic component templates. They are not manufacturer LCAs and are not verified results for these models.",
+  "runs": 10000,
+  "lifetime_km": 150000.0,
+  "grid": {
+   "today": 0.8887,
+   "decarbonising": 0.7215,
+   "solar": 0.041
+  },
+  "vehicles": [
+   {
+    "id": "mg-windsor-ev",
+    "name": "MG Windsor EV",
+    "model": "Windsor EV",
+    "group": "electric",
+    "powertrain": "Battery electric",
+    "battery_kwh": 38.0,
+    "per_km": {
+     "battery": 22.83,
+     "vehicle": 30.48,
+     "use": 130.06,
+     "maintenance": 1.67,
+     "total": 185.03
+    },
+    "p5": 176.2,
+    "p95": 215.9,
+    "lifetime_t": 27.76,
+    "hri": 7.82,
+    "decarbonising": 160.57,
+    "solar": 60.97
+   },
+   {
+    "id": "tata-nexon-ev-45",
+    "name": "Tata Nexon EV",
+    "model": "Nexon EV",
+    "group": "electric",
+    "powertrain": "Battery electric",
+    "battery_kwh": 45.0,
+    "per_km": {
+     "battery": 27.03,
+     "vehicle": 27.48,
+     "use": 140.22,
+     "maintenance": 1.6,
+     "total": 196.34
+    },
+    "p5": 184.9,
+    "p95": 211.9,
+    "lifetime_t": 29.45,
+    "hri": 7.89,
+    "decarbonising": 169.96,
+    "solar": 62.58
+   },
+   {
+    "id": "mahindra-xev-9e-59",
+    "name": "Mahindra XEV 9e",
+    "model": "XEV 9e",
+    "group": "electric",
+    "powertrain": "Battery electric",
+    "battery_kwh": 59.0,
+    "per_km": {
+     "battery": 35.44,
+     "vehicle": 39.96,
+     "use": 174.96,
+     "maintenance": 2.02,
+     "total": 252.38
+    },
+    "p5": 230.7,
+    "p95": 268.8,
+    "lifetime_t": 37.86,
+    "hri": 7.86,
+    "decarbonising": 219.46,
+    "solar": 85.49
+   },
+   {
+    "id": "vinfast-vf6-earth",
+    "name": "VinFast VF 6",
+    "model": "VF 6",
+    "group": "electric",
+    "powertrain": "Battery electric",
+    "battery_kwh": 59.6,
+    "per_km": {
+     "battery": 35.8,
+     "vehicle": 37.32,
+     "use": 179.29,
+     "maintenance": 1.67,
+     "total": 254.08
+    },
+    "p5": 227.0,
+    "p95": 276.2,
+    "lifetime_t": 38.11,
+    "hri": 7.87,
+    "decarbonising": 220.35,
+    "solar": 83.06
+   },
+   {
+    "id": "maruti-e-vitara-61",
+    "name": "Maruti Suzuki e Vitara",
+    "model": "e Vitara",
+    "group": "electric",
+    "powertrain": "Battery electric",
+    "battery_kwh": 61.0,
+    "per_km": {
+     "battery": 36.65,
+     "vehicle": 34.01,
+     "use": 153.24,
+     "maintenance": 1.88,
+     "total": 225.77
+    },
+    "p5": 213.2,
+    "p95": 245.4,
+    "lifetime_t": 33.87,
+    "hri": 7.91,
+    "decarbonising": 196.94,
+    "solar": 79.6
+   },
+   {
+    "id": "maruti-swift-petrol",
+    "name": "Maruti Suzuki Swift",
+    "model": "Swift",
+    "group": "combustion",
+    "powertrain": "Petrol",
+    "battery_kwh": null,
+    "per_km": {
+     "battery": 0.0,
+     "vehicle": 23.24,
+     "use": 130.62,
+     "maintenance": 1.59,
+     "total": 155.46
+    },
+    "p5": 144.2,
+    "p95": 191.4,
+    "lifetime_t": 23.32,
+    "hri": 7.68,
+    "decarbonising": 155.46,
+    "solar": 155.46
+   },
+   {
+    "id": "mahindra-scorpio-n-diesel",
+    "name": "Mahindra Scorpio-N",
+    "model": "Scorpio-N",
+    "group": "combustion",
+    "powertrain": "Diesel",
+    "battery_kwh": null,
+    "per_km": {
+     "battery": 0.0,
+     "vehicle": 44.2,
+     "use": 287.37,
+     "maintenance": 2.17,
+     "total": 333.73
+    },
+    "p5": 294.1,
+    "p95": 401.8,
+    "lifetime_t": 50.06,
+    "hri": 7.72,
+    "decarbonising": 333.73,
+    "solar": 333.73
+   },
+   {
+    "id": "maruti-ertiga-cng",
+    "name": "Maruti Suzuki Ertiga",
+    "model": "Ertiga",
+    "group": "combustion",
+    "powertrain": "CNG",
+    "battery_kwh": null,
+    "per_km": {
+     "battery": 0.0,
+     "vehicle": 30.09,
+     "use": 157.53,
+     "maintenance": 1.79,
+     "total": 189.41
+    },
+    "p5": 177.9,
+    "p95": 206.1,
+    "lifetime_t": 28.41,
+    "hri": 7.74,
+    "decarbonising": 189.41,
+    "solar": 189.41
+   },
+   {
+    "id": "toyota-innova-hycross-hybrid",
+    "name": "Toyota Innova Hycross",
+    "model": "Innova Hycross",
+    "group": "hybrid",
+    "powertrain": "Strong hybrid",
+    "battery_kwh": 1.6,
+    "per_km": {
+     "battery": 2.13,
+     "vehicle": 45.07,
+     "use": 148.63,
+     "maintenance": 2.12,
+     "total": 197.95
+    },
+    "p5": 185.0,
+    "p95": 230.9,
+    "lifetime_t": 29.69,
+    "hri": 7.67,
+    "decarbonising": 197.95,
+    "solar": 197.95
+   },
+   {
+    "id": "toyota-hyryder-hybrid",
+    "name": "Toyota Urban Cruiser Hyryder",
+    "model": "Urban Cruiser Hyryder",
+    "group": "hybrid",
+    "powertrain": "Strong hybrid",
+    "battery_kwh": 0.6,
+    "per_km": {
+     "battery": 0.59,
+     "vehicle": 31.63,
+     "use": 118.73,
+     "maintenance": 2.01,
+     "total": 152.95
+    },
+    "p5": 145.1,
+    "p95": 164.0,
+    "lifetime_t": 22.94,
+    "hri": 7.68,
+    "decarbonising": 152.95,
+    "solar": 152.95
+   }
+  ],
+  "pairs": [
+   {
+    "ev": "mg-windsor-ev",
+    "other": "maruti-swift-petrol",
+    "p_ev_lower": 0.0646,
+    "breakeven_km": null
+   },
+   {
+    "ev": "mg-windsor-ev",
+    "other": "mahindra-scorpio-n-diesel",
+    "p_ev_lower": 1.0,
+    "breakeven_km": 8658.68775400861
+   },
+   {
+    "ev": "mg-windsor-ev",
+    "other": "maruti-ertiga-cng",
+    "p_ev_lower": 0.4506,
+    "breakeven_km": 126128.93048673267
+   },
+   {
+    "ev": "mg-windsor-ev",
+    "other": "toyota-innova-hycross-hybrid",
+    "p_ev_lower": 0.7262,
+    "breakeven_km": 48164.945959018434
+   },
+   {
+    "ev": "mg-windsor-ev",
+    "other": "toyota-hyryder-hybrid",
+    "p_ev_lower": 0.0002,
+    "breakeven_km": null
+   },
+   {
+    "ev": "tata-nexon-ev-45",
+    "other": "maruti-swift-petrol",
+    "p_ev_lower": 0.0326,
+    "breakeven_km": null
+   },
+   {
+    "ev": "tata-nexon-ev-45",
+    "other": "mahindra-scorpio-n-diesel",
+    "p_ev_lower": 1.0,
+    "breakeven_km": 10482.464492871315
+   },
+   {
+    "ev": "tata-nexon-ev-45",
+    "other": "maruti-ertiga-cng",
+    "p_ev_lower": 0.2932,
+    "breakeven_km": 209643.7129610226
+   },
+   {
+    "ev": "tata-nexon-ev-45",
+    "other": "toyota-innova-hycross-hybrid",
+    "p_ev_lower": 0.6469,
+    "breakeven_km": 123008.9386373165
+   },
+   {
+    "ev": "tata-nexon-ev-45",
+    "other": "toyota-hyryder-hybrid",
+    "p_ev_lower": 0.0,
+    "breakeven_km": null
+   },
+   {
+    "ev": "mahindra-xev-9e-59",
+    "other": "maruti-swift-petrol",
+    "p_ev_lower": 0.0,
+    "breakeven_km": null
+   },
+   {
+    "ev": "mahindra-xev-9e-59",
+    "other": "mahindra-scorpio-n-diesel",
+    "p_ev_lower": 1.0,
+    "breakeven_km": 41454.68453825281
+   },
+   {
+    "ev": "mahindra-xev-9e-59",
+    "other": "maruti-ertiga-cng",
+    "p_ev_lower": 0.0,
+    "breakeven_km": null
+   },
+   {
+    "ev": "mahindra-xev-9e-59",
+    "other": "toyota-innova-hycross-hybrid",
+    "p_ev_lower": 0.0069,
+    "breakeven_km": null
+   },
+   {
+    "ev": "mahindra-xev-9e-59",
+    "other": "toyota-hyryder-hybrid",
+    "p_ev_lower": 0.0,
+    "breakeven_km": null
+   },
+   {
+    "ev": "vinfast-vf6-earth",
+    "other": "maruti-swift-petrol",
+    "p_ev_lower": 0.0,
+    "breakeven_km": null
+   },
+   {
+    "ev": "vinfast-vf6-earth",
+    "other": "mahindra-scorpio-n-diesel",
+    "p_ev_lower": 0.9994,
+    "breakeven_km": 39957.09082758204
+   },
+   {
+    "ev": "vinfast-vf6-earth",
+    "other": "maruti-ertiga-cng",
+    "p_ev_lower": 0.0,
+    "breakeven_km": null
+   },
+   {
+    "ev": "vinfast-vf6-earth",
+    "other": "toyota-innova-hycross-hybrid",
+    "p_ev_lower": 0.0149,
+    "breakeven_km": null
+   },
+   {
+    "ev": "vinfast-vf6-earth",
+    "other": "toyota-hyryder-hybrid",
+    "p_ev_lower": 0.0,
+    "breakeven_km": null
+   },
+   {
+    "ev": "maruti-e-vitara-61",
+    "other": "maruti-swift-petrol",
+    "p_ev_lower": 0.0,
+    "breakeven_km": null
+   },
+   {
+    "ev": "maruti-e-vitara-61",
+    "other": "mahindra-scorpio-n-diesel",
+    "p_ev_lower": 1.0,
+    "breakeven_km": 29474.48958030599
+   },
+   {
+    "ev": "maruti-e-vitara-61",
+    "other": "maruti-ertiga-cng",
+    "p_ev_lower": 0.0014,
+    "breakeven_km": null
+   },
+   {
+    "ev": "maruti-e-vitara-61",
+    "other": "toyota-innova-hycross-hybrid",
+    "p_ev_lower": 0.0869,
+    "breakeven_km": null
+   },
+   {
+    "ev": "maruti-e-vitara-61",
+    "other": "toyota-hyryder-hybrid",
+    "p_ev_lower": 0.0,
+    "breakeven_km": null
+   }
+  ],
+  "checks": [
+   [
+    "CAR-COMPOSITION",
+    "PASS"
+   ],
+   [
+    "CAR-GLIDER",
+    "PASS"
+   ],
+   [
+    "CAR-RECONCILE",
+    "PASS"
+   ]
+  ]
+ },
+ "register_sources": 74
 }

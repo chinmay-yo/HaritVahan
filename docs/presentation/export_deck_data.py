@@ -42,6 +42,28 @@ def shares(result):
     return [(b["key"], round(b["share"], 4), round(b["value"], 3)) for b in result["contributions"]["by_provenance"]]
 
 
+def cars():
+    """Cars section (ADR-0014): the ten cars over 1,50,000 km on each electricity setting, from the same API as the page."""
+    cmp = {g: get(f"/vehicles/compare?grid={g}&lifetime_km=150000") for g in ("today", "decarbonising", "solar")}
+    today = cmp["today"]
+    total = lambda g, vid: next(v for v in cmp[g]["vehicles"] if v["id"] == vid)["per_km"]["total"]  # noqa: E731
+    return {
+        "statement": today["statement"],
+        "runs": today["monte_carlo"]["runs"],
+        "lifetime_km": today["settings"]["lifetime_km"],
+        "grid": {g: round(cmp[g]["grid"]["factor_kg_per_kwh"], 4) for g in cmp},
+        "vehicles": [{
+            "id": v["id"], "name": v["name"], "model": v["model"], "group": v["group"], "powertrain": v["powertrain_label"],
+            "battery_kwh": v["battery_kwh"], "per_km": {k: round(x, 2) for k, x in v["per_km"].items()},
+            "p5": round(v["uncertainty"]["p5"], 1), "p95": round(v["uncertainty"]["p95"], 1),
+            "lifetime_t": round(v["lifetime_kg"]["total"] / 1000, 2), "hri": round(v["end_of_life"]["index"], 2),
+            "decarbonising": round(total("decarbonising", v["id"]), 2), "solar": round(total("solar", v["id"]), 2),
+        } for v in today["vehicles"]],
+        "pairs": [{"ev": p["ev"], "other": p["other"], "p_ev_lower": round(p["p_ev_lower"], 4), "breakeven_km": p["breakeven_km"]} for p in today["pairs"]],
+        "checks": [(c["id"], c["status"]) for c in today["checks"]],
+    }
+
+
 def main():
     monte_carlo("SC-BASELINE")
     monte_carlo("SC-DOMESTIC-CELLS")
@@ -74,6 +96,8 @@ def main():
         "eol": {"process": eol["process_emissions"]["value"], "credits": eol["credits_total"], "net": eol["net"]},
         "nmc": {"total": nmc["total"]["value"], "cell": nmc["cell_level_subtotal"]},
         "cea_series": elec["historical_series"],
+        "cars": cars(),
+        "register_sources": len(get("/reference/sources")["sources"]),
     }
     OUT.write_text(json.dumps(data, indent=1, default=str) + "\n", encoding="utf-8")
     print("wrote", OUT)
