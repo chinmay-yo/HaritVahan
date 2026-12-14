@@ -813,12 +813,16 @@ export interface CarValue {
   inputs: CarInput[];
 }
 export interface CarSpec extends CarValue { label: string }
-export interface CarSelection { label: string; value: number; unit: string | null; source_id: string }
+/** Why a car is in the comparison. Cars added in the workbench may have no sales figure (value and source_id null). */
+export interface CarSelection { label: string; value: number | null; unit: string | null; source_id: string | null }
+/** REGISTER = the team's curated list; USER = added in the workbench (ADR-0015). */
+export type CarOrigin = "REGISTER" | "USER";
+export interface CarAdded { at: string; via: string; card_version: number }
 
 export interface CarCatalogEntry {
   id: string; name: string; brand: string; maker: string; model: string; variant: string;
   powertrain: Powertrain; powertrain_label: string; group: CarGroup; segment: string;
-  selection: CarSelection; chemistry: string | null; tyre_size: string; specs: CarSpec[];
+  selection: CarSelection; chemistry: string | null; tyre_size: string; specs: CarSpec[]; origin: CarOrigin; added: CarAdded | null;
 }
 
 export interface VehicleCatalog {
@@ -853,7 +857,7 @@ export interface CarConsumption {
 export interface CarRow {
   id: string; name: string; brand: string; model: string; variant: string; maker: string;
   powertrain: Powertrain; powertrain_label: string; group: CarGroup; segment: string; kerb_kg: number;
-  battery_kwh: number | null; chemistry: string | null; selection: CarSelection;
+  battery_kwh: number | null; chemistry: string | null; selection: CarSelection; origin: CarOrigin; added: CarAdded | null;
   per_km: CarPerKm;
   lifetime_kg: { battery: number; vehicle: number; assembly: number; production: number; use: number; maintenance: number; total: number };
   components: CarComponent[];
@@ -898,4 +902,44 @@ export interface VehicleDetail extends CarRow {
 export interface VehicleNetwork extends SupplyChainResponse {
   subject: { id: string; name: string; powertrain: Powertrain; powertrain_label: string };
   settings: { grid: GridScenario; lifetime_km: number };
+}
+
+// ------------------------------------------------------------------------------------- car cards (ADR-0015)
+export type CardSourceKind = "manufacturer" | "road_test" | "listing" | "overseas";
+export type CardStep = "car" | "sources" | "figures";
+/** A document the car's figures come from: a new one, or one already in the source register (`existing`). */
+export interface CardSource { ref: string; existing?: string | null; title?: string; publisher?: string; year?: number | null; url?: string; kind?: CardSourceKind | "" }
+/** A figure as its source gives it: value, unit, which source (by ref) and where in it. */
+export interface CardFigure { value: number | null; unit: string; source: string; where: string; low?: number | null; high?: number | null; cycle?: string; label?: string }
+export interface VehicleCard {
+  card_version: number; powertrain: Powertrain; brand: string; model: string; variant: string; maker?: string; segment: string;
+  chemistry?: string; drivetrain?: "standard" | "suv"; tyre_size: string;
+  sources: CardSource[]; figures: Record<string, CardFigure>; real_world: CardFigure[];
+  selection?: { label?: string; value?: number | null; source?: string; where?: string } | null;
+}
+export interface CardError { step: CardStep; field: string; message: string }
+export interface VehicleCardTemplate {
+  card_version: number;
+  powertrains: { id: Powertrain; label: string }[];
+  source_kinds: { id: CardSourceKind; label: string; provenance_class: string }[];
+  figures: { key: string; label: string; for: Powertrain[]; units: Partial<Record<Powertrain, string[]>>; range: Partial<Record<Powertrain, [number, number]>> }[];
+  real_world_units: Record<Powertrain, string[]>;
+  max_real_world: number; max_sources: number;
+  chemistries: Partial<Record<Powertrain, string[]>>;
+  drivetrains: { id: "standard" | "suv"; label: string }[];
+  tyre_rims: number[]; default_cycle: Record<Powertrain, string>; defaults: string;
+  blank_cards: Record<Powertrain, VehicleCard>;
+}
+export interface CardPreview {
+  vehicle: CarRow; specs: CarSpec[]; consumption: CarConsumption; glider_share: number; glider_ok: boolean;
+  rank: number; of: number; grid: CarGrid; settings: { grid: GridScenario; lifetime_km: number }; lowest: string | null;
+}
+export interface VehicleCardCheck {
+  ok: boolean; errors: CardError[]; warnings: string[]; vehicle_id?: string; name?: string; new_sources?: string[]; preview?: CardPreview;
+}
+export interface VehicleAdded { vehicle_id: string; name: string; status: "ACTIVE"; new_sources: string[]; warnings: string[]; preview: CardPreview; note: string }
+export interface VehicleCardExport {
+  vehicle_id: string; name: string; status: "ACTIVE" | "ARCHIVED"; added_at: string; card: VehicleCard;
+  entry: Record<string, unknown>; values: { source_id: string; key: string; value: number; unit: string; locator: string }[];
+  sources: SourceRecord[]; promotion: string;
 }

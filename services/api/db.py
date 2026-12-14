@@ -49,6 +49,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
   entity_id TEXT, detail TEXT);
 CREATE TABLE IF NOT EXISTS user_sources (source_id TEXT PRIMARY KEY, record TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS user_templates (template_id TEXT PRIMARY KEY, record TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS user_vehicles (vehicle_id TEXT PRIMARY KEY, record TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'ACTIVE',
+  created_at TEXT NOT NULL, archived_at TEXT);
 CREATE TRIGGER IF NOT EXISTS versions_immutable_u BEFORE UPDATE ON study_versions BEGIN SELECT RAISE(ABORT, 'study_versions are immutable'); END;
 CREATE TRIGGER IF NOT EXISTS versions_immutable_d BEFORE DELETE ON study_versions BEGIN SELECT RAISE(ABORT, 'study_versions are immutable'); END;
 CREATE TRIGGER IF NOT EXISTS runs_immutable_u BEFORE UPDATE ON runs BEGIN SELECT RAISE(ABORT, 'runs are immutable'); END;
@@ -309,6 +311,35 @@ class Database:
 
     def user_templates(self) -> list[dict]:
         return [json.loads(r["record"]) for r in self.query("SELECT record FROM user_templates ORDER BY created_at")]
+
+    # ------------------------------------------------------------------ cars added in the workbench (ADR-0015)
+    def add_user_vehicle(self, vehicle_id: str, record: dict, sources: list[dict]) -> None:
+        """Store an added car and the new sources its figures cite, in one transaction."""
+        ts = now()
+        with self.transaction():
+            for s in sources:
+                self._conn.execute("INSERT INTO user_sources(source_id, record, created_at) VALUES (?,?,?)", (s["source_id"], json.dumps(s), ts))
+                self._conn.execute("INSERT INTO audit_log(at, actor, action, entity, entity_id, detail) VALUES (?,?,?,?,?,?)",
+                                   (ts, "workbench", "ADD_SOURCE", "source", s["source_id"], json.dumps({"title": s.get("title"), "for_vehicle": vehicle_id})))
+            self._conn.execute("INSERT INTO user_vehicles(vehicle_id, record, status, created_at) VALUES (?,?,?,?)",
+                               (vehicle_id, json.dumps(record), "ACTIVE", ts))
+            self._conn.execute("INSERT INTO audit_log(at, actor, action, entity, entity_id, detail) VALUES (?,?,?,?,?,?)",
+                               (ts, "workbench", "ADD_VEHICLE", "vehicle", vehicle_id,
+                                json.dumps({"name": record.get("name"), "sources": [s["source_id"] for s in sources]})))
+
+    def user_vehicles(self, include_archived: bool = False) -> list[dict]:
+        sql = "SELECT * FROM user_vehicles" + ("" if include_archived else " WHERE status='ACTIVE'") + " ORDER BY created_at, rowid"
+        out = []
+        for r in self.query(sql):
+            rec = json.loads(r["record"])
+            out.append({**rec, "vehicle_id": r["vehicle_id"], "status": r["status"], "created_at": r["created_at"], "archived_at": r["archived_at"]})
+        return out
+
+    def archive_user_vehicle(self, vehicle_id: str) -> bool:
+        cur = self.execute("UPDATE user_vehicles SET status='ARCHIVED', archived_at=? WHERE vehicle_id=? AND status='ACTIVE'", (now(), vehicle_id))
+        if cur.rowcount:
+            self.audit("ARCHIVE_VEHICLE", "vehicle", vehicle_id, {})
+        return bool(cur.rowcount)
 
 
 class ConflictError(RuntimeError):

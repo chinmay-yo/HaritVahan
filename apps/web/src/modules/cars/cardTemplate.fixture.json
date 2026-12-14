@@ -1,0 +1,542 @@
+{
+ "card_version": 1,
+ "powertrains": [
+  {
+   "id": "BEV",
+   "label": "Electric"
+  },
+  {
+   "id": "HEV",
+   "label": "Strong hybrid"
+  },
+  {
+   "id": "PETROL",
+   "label": "Petrol"
+  },
+  {
+   "id": "DIESEL",
+   "label": "Diesel"
+  },
+  {
+   "id": "CNG",
+   "label": "CNG"
+  }
+ ],
+ "source_kinds": [
+  {
+   "id": "manufacturer",
+   "label": "The maker's page or brochure for India",
+   "provenance_class": "INDIAN_PRIMARY"
+  },
+  {
+   "id": "road_test",
+   "label": "An independent road or mileage test in India",
+   "provenance_class": "INDIAN_PRIMARY"
+  },
+  {
+   "id": "listing",
+   "label": "An Indian listing, review site or owner reports",
+   "provenance_class": "INDIAN_ADAPTED"
+  },
+  {
+   "id": "overseas",
+   "label": "An overseas source or a sister model",
+   "provenance_class": "GLOBAL_PROXY"
+  }
+ ],
+ "figures": [
+  {
+   "key": "kerb_kg",
+   "label": "Kerb weight",
+   "for": [
+    "BEV",
+    "HEV",
+    "PETROL",
+    "DIESEL",
+    "CNG"
+   ],
+   "units": {
+    "BEV": [
+     "kg"
+    ],
+    "HEV": [
+     "kg"
+    ],
+    "PETROL": [
+     "kg"
+    ],
+    "DIESEL": [
+     "kg"
+    ],
+    "CNG": [
+     "kg"
+    ]
+   },
+   "range": {
+    "BEV": [
+     500,
+     4000
+    ],
+    "HEV": [
+     500,
+     4000
+    ],
+    "PETROL": [
+     500,
+     4000
+    ],
+    "DIESEL": [
+     500,
+     4000
+    ],
+    "CNG": [
+     500,
+     4000
+    ]
+   }
+  },
+  {
+   "key": "battery_kwh",
+   "label": "Battery capacity",
+   "for": [
+    "BEV",
+    "HEV"
+   ],
+   "units": {
+    "BEV": [
+     "kWh"
+    ],
+    "HEV": [
+     "kWh"
+    ]
+   },
+   "range": {
+    "BEV": [
+     10,
+     150
+    ],
+    "HEV": [
+     0.3,
+     30
+    ]
+   }
+  },
+  {
+   "key": "motor_kw",
+   "label": "Electric motor power",
+   "for": [
+    "BEV",
+    "HEV"
+   ],
+   "units": {
+    "BEV": [
+     "kW",
+     "PS",
+     "hp"
+    ],
+    "HEV": [
+     "kW",
+     "PS",
+     "hp"
+    ]
+   },
+   "range": {
+    "BEV": [
+     5,
+     600
+    ],
+    "HEV": [
+     5,
+     600
+    ]
+   }
+  },
+  {
+   "key": "engine",
+   "label": "Engine size",
+   "for": [
+    "HEV",
+    "PETROL",
+    "DIESEL",
+    "CNG"
+   ],
+   "units": {
+    "HEV": [
+     "cc",
+     "l"
+    ],
+    "PETROL": [
+     "cc",
+     "l"
+    ],
+    "DIESEL": [
+     "cc",
+     "l"
+    ],
+    "CNG": [
+     "cc",
+     "l"
+    ]
+   },
+   "range": {
+    "HEV": [
+     0.6,
+     6.0
+    ],
+    "PETROL": [
+     0.6,
+     6.0
+    ],
+    "DIESEL": [
+     0.6,
+     6.0
+    ],
+    "CNG": [
+     0.6,
+     6.0
+    ]
+   }
+  },
+  {
+   "key": "claimed",
+   "label": "Claimed range or mileage",
+   "for": [
+    "BEV",
+    "HEV",
+    "PETROL",
+    "DIESEL",
+    "CNG"
+   ],
+   "units": {
+    "BEV": [
+     "km"
+    ],
+    "HEV": [
+     "km/l"
+    ],
+    "PETROL": [
+     "km/l"
+    ],
+    "DIESEL": [
+     "km/l"
+    ],
+    "CNG": [
+     "km/kg"
+    ]
+   },
+   "range": {
+    "BEV": [
+     100,
+     1200
+    ],
+    "HEV": [
+     8,
+     40
+    ],
+    "PETROL": [
+     6,
+     35
+    ],
+    "DIESEL": [
+     6,
+     35
+    ],
+    "CNG": [
+     10,
+     45
+    ]
+   }
+  }
+ ],
+ "real_world_units": {
+  "BEV": [
+   "km/kWh",
+   "km"
+  ],
+  "HEV": [
+   "km/l"
+  ],
+  "PETROL": [
+   "km/l"
+  ],
+  "DIESEL": [
+   "km/l"
+  ],
+  "CNG": [
+   "km/kg"
+  ]
+ },
+ "max_real_world": 2,
+ "max_sources": 6,
+ "chemistries": {
+  "BEV": [
+   "LFP",
+   "NMC"
+  ],
+  "HEV": [
+   "NiMH",
+   "Li-ion"
+  ]
+ },
+ "drivetrains": [
+  {
+   "id": "standard",
+   "label": "Front-wheel drive with a manual or automatic gearbox"
+  },
+  {
+   "id": "suv",
+   "label": "SUV driveline, rear- or four-wheel drive"
+  }
+ ],
+ "tyre_rims": [
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "default_cycle": {
+  "BEV": "MIDC (ARAI)",
+  "HEV": "ARAI",
+  "PETROL": "ARAI",
+  "DIESEL": "ARAI",
+  "CNG": "ARAI"
+ },
+ "defaults": "Tyres, first-fill fluids, the gearbox or driveline, a hybrid's power electronics and its battery mass come from the team's assumptions register, as for the curated cars.",
+ "blank_cards": {
+  "BEV": {
+   "card_version": 1,
+   "powertrain": "BEV",
+   "brand": "",
+   "model": "",
+   "variant": "",
+   "maker": "",
+   "segment": "",
+   "sources": [
+    {
+     "ref": "S1",
+     "title": "",
+     "publisher": "",
+     "year": 2026,
+     "url": "",
+     "kind": "manufacturer"
+    }
+   ],
+   "figures": {
+    "kerb_kg": {
+     "value": null,
+     "unit": "kg",
+     "source": "S1",
+     "where": ""
+    },
+    "battery_kwh": {
+     "value": null,
+     "unit": "kWh",
+     "source": "S1",
+     "where": ""
+    },
+    "motor_kw": {
+     "value": null,
+     "unit": "kW",
+     "source": "S1",
+     "where": ""
+    },
+    "claimed": {
+     "value": null,
+     "unit": "km",
+     "source": "S1",
+     "where": "",
+     "cycle": "MIDC (ARAI)"
+    }
+   },
+   "real_world": [],
+   "tyre_size": "",
+   "chemistry": "LFP"
+  },
+  "HEV": {
+   "card_version": 1,
+   "powertrain": "HEV",
+   "brand": "",
+   "model": "",
+   "variant": "",
+   "maker": "",
+   "segment": "",
+   "sources": [
+    {
+     "ref": "S1",
+     "title": "",
+     "publisher": "",
+     "year": 2026,
+     "url": "",
+     "kind": "manufacturer"
+    }
+   ],
+   "figures": {
+    "kerb_kg": {
+     "value": null,
+     "unit": "kg",
+     "source": "S1",
+     "where": ""
+    },
+    "battery_kwh": {
+     "value": null,
+     "unit": "kWh",
+     "source": "S1",
+     "where": ""
+    },
+    "motor_kw": {
+     "value": null,
+     "unit": "kW",
+     "source": "S1",
+     "where": ""
+    },
+    "engine": {
+     "value": null,
+     "unit": "cc",
+     "source": "S1",
+     "where": ""
+    },
+    "claimed": {
+     "value": null,
+     "unit": "km/l",
+     "source": "S1",
+     "where": "",
+     "cycle": "ARAI"
+    }
+   },
+   "real_world": [],
+   "tyre_size": "",
+   "chemistry": "NiMH"
+  },
+  "PETROL": {
+   "card_version": 1,
+   "powertrain": "PETROL",
+   "brand": "",
+   "model": "",
+   "variant": "",
+   "maker": "",
+   "segment": "",
+   "sources": [
+    {
+     "ref": "S1",
+     "title": "",
+     "publisher": "",
+     "year": 2026,
+     "url": "",
+     "kind": "manufacturer"
+    }
+   ],
+   "figures": {
+    "kerb_kg": {
+     "value": null,
+     "unit": "kg",
+     "source": "S1",
+     "where": ""
+    },
+    "engine": {
+     "value": null,
+     "unit": "cc",
+     "source": "S1",
+     "where": ""
+    },
+    "claimed": {
+     "value": null,
+     "unit": "km/l",
+     "source": "S1",
+     "where": "",
+     "cycle": "ARAI"
+    }
+   },
+   "real_world": [],
+   "tyre_size": "",
+   "drivetrain": "standard"
+  },
+  "DIESEL": {
+   "card_version": 1,
+   "powertrain": "DIESEL",
+   "brand": "",
+   "model": "",
+   "variant": "",
+   "maker": "",
+   "segment": "",
+   "sources": [
+    {
+     "ref": "S1",
+     "title": "",
+     "publisher": "",
+     "year": 2026,
+     "url": "",
+     "kind": "manufacturer"
+    }
+   ],
+   "figures": {
+    "kerb_kg": {
+     "value": null,
+     "unit": "kg",
+     "source": "S1",
+     "where": ""
+    },
+    "engine": {
+     "value": null,
+     "unit": "cc",
+     "source": "S1",
+     "where": ""
+    },
+    "claimed": {
+     "value": null,
+     "unit": "km/l",
+     "source": "S1",
+     "where": "",
+     "cycle": "ARAI"
+    }
+   },
+   "real_world": [],
+   "tyre_size": "",
+   "drivetrain": "standard"
+  },
+  "CNG": {
+   "card_version": 1,
+   "powertrain": "CNG",
+   "brand": "",
+   "model": "",
+   "variant": "",
+   "maker": "",
+   "segment": "",
+   "sources": [
+    {
+     "ref": "S1",
+     "title": "",
+     "publisher": "",
+     "year": 2026,
+     "url": "",
+     "kind": "manufacturer"
+    }
+   ],
+   "figures": {
+    "kerb_kg": {
+     "value": null,
+     "unit": "kg",
+     "source": "S1",
+     "where": ""
+    },
+    "engine": {
+     "value": null,
+     "unit": "cc",
+     "source": "S1",
+     "where": ""
+    },
+    "claimed": {
+     "value": null,
+     "unit": "km/kg",
+     "source": "S1",
+     "where": "",
+     "cycle": "ARAI"
+    }
+   },
+   "real_world": [],
+   "tyre_size": "",
+   "drivetrain": "standard"
+  }
+ }
+}

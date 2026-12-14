@@ -347,9 +347,40 @@ def build_routes(wb: Workbench) -> list[Route]:
     async def vehicles_compare(r):
         return ok(wb.vehicles_compare(qp(r, "grid"), qp(r, "lifetime_km"), qp(r, "runs"), qp(r, "seed")))
 
+    async def _card(r):
+        try:
+            body = json.loads((await r.body()) or b"{}")
+        except json.JSONDecodeError as exc:
+            raise BadRequest(f"Malformed JSON: {exc}") from exc
+        return body
+
+    @reg("GET", "/api/v1/vehicles/card-template", "What a car card asks for, per powertrain, with a blank card to fill in", "vehicles")
+    async def vehicle_card_template(r):
+        return ok(wb.vehicle_card_template())
+
+    @reg("POST", "/api/v1/vehicles/check", "Check a car card and preview its result without storing anything", "vehicles",
+         S.VehicleCardRequest, query=car_q)
+    async def vehicle_check(r):
+        return ok(wb.vehicle_check(await _card(r), qp(r, "grid"), qp(r, "lifetime_km")))
+
+    @reg("POST", "/api/v1/vehicles", "Add a car to the comparison from a car card; its new sources start PENDING_APPROVAL", "vehicles",
+         S.VehicleCardRequest, edit=True)
+    async def vehicle_add(r):
+        return ok(wb.vehicle_add(await _card(r)), 201)
+
     @reg("GET", "/api/v1/vehicles/{vehicle_id}", "One car: components, materials, use phase, end of life and sources", "vehicles", query=car_q)
     async def vehicle_detail(r):
         return ok(wb.vehicle_detail(r.path_params["vehicle_id"], qp(r, "grid"), qp(r, "lifetime_km")))
+
+    @reg("GET", "/api/v1/vehicles/{vehicle_id}/card", "An added car's card, entry, values and new sources, to reuse or to move into the curated list",
+         "vehicles")
+    async def vehicle_card(r):
+        return ok(wb.vehicle_card(r.path_params["vehicle_id"]))
+
+    @reg("POST", "/api/v1/vehicles/{vehicle_id}/archive", "Remove a car that was added in the workbench (the audit log keeps it)", "vehicles",
+         edit=True)
+    async def vehicle_archive(r):
+        return ok(wb.vehicle_archive(r.path_params["vehicle_id"]), 201)
 
     @reg("GET", "/api/v1/vehicles/{vehicle_id}/network", "One car's component network: what each part adds to the lifetime total",
          "vehicles", query=car_q)

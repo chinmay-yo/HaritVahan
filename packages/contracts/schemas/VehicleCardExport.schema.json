@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/VehicleCardExport.schema.json",
+  "title": "VehicleCardExport",
+  "description": "An added car's card (to re-import), its model entry, value records and new sources (to move into the curated list).",
+  "type": "object",
+  "required": [
+    "vehicle_id",
+    "name",
+    "status",
+    "added_at",
+    "card",
+    "entry",
+    "values",
+    "sources",
+    "promotion"
+  ],
+  "properties": {
+    "vehicle_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ACTIVE",
+        "ARCHIVED"
+      ]
+    },
+    "added_at": {
+      "type": "string"
+    },
+    "card": {
+      "type": "object",
+      "required": [
+        "powertrain",
+        "brand",
+        "model",
+        "sources",
+        "figures"
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "vehicle_id",
+        "powertrain",
+        "kerb_kg",
+        "claimed",
+        "real_world",
+        "tyre",
+        "fluids",
+        "selection",
+        "added"
+      ]
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "key",
+          "value",
+          "unit",
+          "locator"
+        ],
+        "properties": {
+          "value": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_id",
+          "title",
+          "publisher",
+          "source_type",
+          "status"
+        ]
+      }
+    },
+    "promotion": {
+      "type": "string"
+    }
+  }
+}

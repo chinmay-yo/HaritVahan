@@ -15,7 +15,9 @@ and the vectorised Monte Carlo (shared draws across cars, so pairwise probabilit
 """
 from __future__ import annotations
 
+import json
 import math
+import zlib
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
@@ -27,7 +29,7 @@ from ..calculation import calculate
 from ..scenarios import resolve as resolve_inventory, scenario_from_template
 from ..scenarios.electricity import resolve_electricity
 from ..uncertainty.montecarlo import DEFAULT_RUNS, DEFAULT_SEED, run_monte_carlo
-from .data import Context, Value, VehicleDataError, assumption, dataset, factor_component_value, resolve
+from .data import Context, Value, VehicleDataError, assumption, dataset, factor_component_value, overlay_from, resolve
 
 GRIDS = ("today", "decarbonising", "solar")
 GROUP_OF = {"BEV": "electric", "HEV": "hybrid", "PETROL": "combustion", "DIESEL": "combustion", "CNG": "combustion"}
@@ -185,6 +187,8 @@ class Vehicle:
     fluids_kg: Value
     chemistry_note: str | None
     chemistry_source: str | None
+    origin: str = "REGISTER"  # REGISTER (the team's list) or USER (added in the workbench, ADR-0015)
+    added: dict | None = None  # when and how an added car came in
 
     @property
     def group(self) -> str:
@@ -223,54 +227,116 @@ def peer_ratio() -> tuple[float, float, float]:
 
 
 @lru_cache(maxsize=1)
-def vehicles() -> tuple[Vehicle, ...]:
-    ds = dataset()
-    pse = assumption("pack_specific_energy").value
+def peer_ratio_other() -> tuple[float, float, float]:
+    """Claimed-to-real ratio of the hybrid and combustion cars (used for an added car with no real-world figure)."""
+    ratios = []
+    for v in dataset()["vehicles"]:
+        if v["powertrain"] == "BEV" or "peer_ratio" in v["real_world"]["central"]:
+            continue
+        ctx = Context()
+        ratios.append(resolve(v["claimed"], ctx).value / resolve(v["real_world"]["central"], ctx).value)
+    if not ratios:
+        raise VehicleModelError("No hybrid or combustion car with a measured real-world figure")
+    return sum(ratios) / len(ratios), min(ratios), max(ratios)
+
+
+def _resolve_vehicle(v: dict, overlay: dict | None = None) -> Vehicle:
+    """One vehicles.json-style entry -> a resolved Vehicle (overlay = values recorded with cars added in the workbench)."""
+    pt = v["powertrain"]
+    if pt not in GROUP_OF:
+        raise VehicleModelError(f"Unknown powertrain {pt}")
     pr = peer_ratio()
+    ctx = Context(pack_specific_energy=assumption("pack_specific_energy").value, peer_ratio=pr, peer_ratio_other=peer_ratio_other(),
+                  overlay=overlay)
+    bat = v.get("battery") or {}
+    kwh = resolve(bat.get("kwh"), ctx, unit="kWh") if bat else None
+    ctx.battery_kwh = kwh.value if kwh else None
+    rw_spec = v["real_world"]
+    central = rw_spec["central"]
+    rw = resolve({**central, "low": rw_spec.get("low"), "high": rw_spec.get("high"),
+                  "provenance_class": rw_spec.get("provenance_class"), "data_status": rw_spec.get("data_status"),
+                  "note": rw_spec.get("note")}, ctx, unit=RW_UNIT[pt])
+    low, high = rw.low, rw.high
+    if "peer_ratio" in central:
+        claimed = resolve(central["peer_ratio"], ctx).value
+        if central.get("basis") == "per_unit":
+            po = ctx.peer_ratio_other
+            low, high = claimed / po[2], claimed / po[1]
+        else:
+            low, high = claimed / (pr[2] * ctx.battery_kwh), claimed / (pr[1] * ctx.battery_kwh)
+    if low is None:
+        low = rw.value * 0.9
+    if high is None:
+        high = rw.value * 1.1
+    if not (low <= rw.value <= high):
+        raise VehicleModelError(f"{v['vehicle_id']}: real-world range {low:.3f}-{high:.3f} does not bracket {rw.value:.3f}")
+    rw = Value(**{**rw.__dict__, "low": low, "high": high})
+    sel = v["selection"]
+    if sel.get("source"):
+        sel_v = resolve({"source": sel["source"], "key": sel["key"]}, ctx)
+        selection = {"label": sel["label"], "value": sel_v.value, "unit": sel_v.unit, "source_id": sel["source"]}
+    else:  # an added car need not carry a sales figure
+        selection = {"label": sel["label"], "value": None, "unit": None, "source_id": None}
+    out = Vehicle(
+        id=v["vehicle_id"], brand=v["brand"], maker=v["maker"], model=v["model"], variant=v["variant"], powertrain=pt,
+        segment=v["segment"], selection=selection,
+        kerb=resolve(v["kerb_kg"], ctx, unit="kg"), battery_kwh=kwh, chemistry=bat.get("chemistry"),
+        battery_mass=resolve(bat.get("mass_kg"), ctx, unit="kg") if bat.get("mass_kg") else None,
+        motor_kw=resolve(v.get("motor_kw"), ctx, unit="kW"), engine_l=resolve(v.get("engine_l"), ctx, unit="L"),
+        engine_kw=resolve(v.get("engine_kw"), ctx, unit="kW"), claimed=resolve(v["claimed"], ctx),
+        claimed_cycle=v["claimed"].get("cycle", ""), rw=rw, gearbox_kg=resolve(v.get("gearbox_kg"), ctx, unit="kg"),
+        pcu_kg=resolve(v.get("pcu_kg"), ctx, unit="kg"), fuel_system=v.get("fuel_system"),
+        pgm_g=(assumption(v.get("pgm_key") or f"pgm_g_{v['fuel_system']}", unit="g") if v.get("fuel_system") else None),
+        tyre_kg=resolve(v["tyre"]["kg"], ctx, unit="kg"), tyre_size=v["tyre"]["size"], fluids_kg=resolve(v["fluids"], ctx, unit="kg"),
+        chemistry_note=bat.get("chemistry_note"), chemistry_source=bat.get("chemistry_source"),
+        origin=v.get("origin", "REGISTER"), added=v.get("added"))
+    _check_vehicle(out)
+    return out
+
+
+@lru_cache(maxsize=1)
+def vehicles() -> tuple[Vehicle, ...]:
+    """The team's curated cars (data/reference/vehicles.json)."""
     out = []
     seen = set()
-    for v in ds["vehicles"]:
+    for v in dataset()["vehicles"]:
         if v["vehicle_id"] in seen:
             raise VehicleModelError(f"Duplicate vehicle id {v['vehicle_id']}")
         seen.add(v["vehicle_id"])
-        pt = v["powertrain"]
-        if pt not in GROUP_OF:
-            raise VehicleModelError(f"Unknown powertrain {pt}")
-        ctx = Context(pack_specific_energy=pse, peer_ratio=pr)
-        bat = v.get("battery") or {}
-        kwh = resolve(bat.get("kwh"), ctx, unit="kWh") if bat else None
-        ctx.battery_kwh = kwh.value if kwh else None
-        rw_spec = v["real_world"]
-        central = rw_spec["central"]
-        rw = resolve({**central, "low": rw_spec.get("low"), "high": rw_spec.get("high"),
-                      "provenance_class": rw_spec.get("provenance_class"), "data_status": rw_spec.get("data_status"),
-                      "note": rw_spec.get("note")}, ctx, unit=RW_UNIT[pt])
-        low, high = rw.low, rw.high
-        if "peer_ratio" in central:
-            claimed_km = resolve(central["peer_ratio"], ctx).value
-            low, high = claimed_km / (pr[2] * ctx.battery_kwh), claimed_km / (pr[1] * ctx.battery_kwh)
-        if low is None:
-            low = rw.value * 0.9
-        if high is None:
-            high = rw.value * 1.1
-        if not (low <= rw.value <= high):
-            raise VehicleModelError(f"{v['vehicle_id']}: real-world range {low:.3f}-{high:.3f} does not bracket {rw.value:.3f}")
-        rw = Value(**{**rw.__dict__, "low": low, "high": high})
-        sel = v["selection"]
-        sel_v = resolve({"source": sel["source"], "key": sel["key"]})
-        out.append(Vehicle(
-            id=v["vehicle_id"], brand=v["brand"], maker=v["maker"], model=v["model"], variant=v["variant"], powertrain=pt,
-            segment=v["segment"], selection={"label": sel["label"], "value": sel_v.value, "unit": sel_v.unit, "source_id": sel["source"]},
-            kerb=resolve(v["kerb_kg"], ctx, unit="kg"), battery_kwh=kwh, chemistry=bat.get("chemistry"),
-            battery_mass=resolve(bat.get("mass_kg"), ctx, unit="kg") if bat.get("mass_kg") else None,
-            motor_kw=resolve(v.get("motor_kw"), ctx, unit="kW"), engine_l=resolve(v.get("engine_l"), ctx, unit="L"),
-            engine_kw=resolve(v.get("engine_kw"), ctx, unit="kW"), claimed=resolve(v["claimed"], ctx),
-            claimed_cycle=v["claimed"].get("cycle", ""), rw=rw, gearbox_kg=resolve(v.get("gearbox_kg"), ctx, unit="kg"),
-            pcu_kg=resolve(v.get("pcu_kg"), ctx, unit="kg"), fuel_system=v.get("fuel_system"),
-            pgm_g=(assumption(v.get("pgm_key") or f"pgm_g_{v['fuel_system']}", unit="g") if v.get("fuel_system") else None),
-            tyre_kg=resolve(v["tyre"]["kg"], ctx, unit="kg"), tyre_size=v["tyre"]["size"], fluids_kg=resolve(v["fluids"], ctx, unit="kg"),
-            chemistry_note=bat.get("chemistry_note"), chemistry_source=bat.get("chemistry_source")))
-        _check_vehicle(out[-1])
+        out.append(_resolve_vehicle(v))
+    return tuple(out)
+
+
+def parse_extra(extra: str) -> dict:
+    """`extra` = canonical JSON {"vehicles": [...], "values": [...]} of the cars added in the workbench ("" = none)."""
+    if not extra:
+        return {"vehicles": [], "values": []}
+    data = json.loads(extra)
+    return {"vehicles": list(data.get("vehicles", [])), "values": list(data.get("values", []))}
+
+
+def make_extra(vehicles_: list[dict], values: list[dict]) -> str:
+    """Canonical, hashable form of the added cars, used as a cache key."""
+    if not vehicles_:
+        return ""
+    return json.dumps({"vehicles": vehicles_, "values": values}, sort_keys=True, separators=(",", ":"))
+
+
+@lru_cache(maxsize=16)
+def fleet(extra: str = "") -> tuple[Vehicle, ...]:
+    """Curated cars followed by the cars added in the workbench. Added cars never change a curated car's result."""
+    base = vehicles()
+    data = parse_extra(extra)
+    if not data["vehicles"]:
+        return base
+    overlay = overlay_from(data["values"])
+    seen = {v.id for v in base}
+    out = list(base)
+    for v in data["vehicles"]:
+        if v["vehicle_id"] in seen:
+            raise VehicleModelError(f"Duplicate vehicle id {v['vehicle_id']}")
+        seen.add(v["vehicle_id"])
+        out.append(_resolve_vehicle({**v, "origin": "USER"}, overlay))
     return tuple(out)
 
 
@@ -283,8 +349,8 @@ def _check_vehicle(v: Vehicle) -> None:
         raise VehicleModelError(f"{v.id}: missing {', '.join(missing)}")
 
 
-def vehicle(vehicle_id: str) -> Vehicle:
-    for v in vehicles():
+def vehicle(vehicle_id: str, extra: str = "") -> Vehicle:
+    for v in fleet(extra):
         if v.id == vehicle_id:
             return v
     raise KeyError(vehicle_id)
@@ -293,8 +359,18 @@ def vehicle(vehicle_id: str) -> Vehicle:
 # ---------------------------------------------------------------------------------------------------------------
 # parameters (deterministic central values; Monte Carlo replaces some with arrays)
 # ---------------------------------------------------------------------------------------------------------------
+@lru_cache(maxsize=16)
+def central_parameters(extra: str = "") -> dict:
+    """Central values. Per-car entries (kerb mass, real-world consumption) cover the curated cars and any added ones."""
+    if extra:
+        base = central_parameters()
+        cars = fleet(extra)
+        return {**base, "kerb": {v.id: v.kerb.value for v in cars}, "rw": {v.id: v.rw.value for v in cars}}
+    return _central_parameters()
+
+
 @lru_cache(maxsize=1)
-def central_parameters() -> dict:
+def _central_parameters() -> dict:
     a = lambda k: assumption(k).value  # noqa: E731
     mats = materials()
     packs = pack_factors()
@@ -523,7 +599,7 @@ def end_of_life(v: Vehicle, P: dict) -> dict:
 # ---------------------------------------------------------------------------------------------------------------
 # Monte Carlo
 # ---------------------------------------------------------------------------------------------------------------
-def _sample_parameters(runs: int, seed: int) -> dict:
+def _sample_parameters(runs: int, seed: int, extra: str = "") -> dict:
     rng = np.random.default_rng(seed)
     base = central_parameters()
     ranges = parameter_ranges()
@@ -573,6 +649,15 @@ def _sample_parameters(runs: int, seed: int) -> dict:
     P["kerb"] = {v.id: tri(v.kerb.low if v.kerb.low is not None else v.kerb.value, v.kerb.value,
                          v.kerb.high if v.kerb.high is not None else v.kerb.value) for v in vehicles()}
     P["rw"] = {v.id: tri(v.rw.low, v.rw.value, v.rw.high) for v in vehicles()}
+    # Added cars draw their own kerb mass and consumption from a stream seeded by the run seed and the car's id, so adding
+    # or removing a car never shifts the curated cars' draws; shared factors (grid, packs, materials) stay common draws.
+    for v in fleet(extra)[len(vehicles()):]:
+        r2 = np.random.default_rng([seed, zlib.crc32(v.id.encode())])
+        t2 = lambda lo, mode, hi: (np.full(runs, float(mode)) if max(hi, mode) - min(lo, mode) < 1e-12  # noqa: E731
+                                   else r2.triangular(min(lo, mode), mode, max(hi, mode), runs))
+        P["kerb"][v.id] = t2(v.kerb.low if v.kerb.low is not None else v.kerb.value, v.kerb.value,
+                             v.kerb.high if v.kerb.high is not None else v.kerb.value)
+        P["rw"][v.id] = t2(v.rw.low, v.rw.value, v.rw.high)
     return P
 
 
@@ -584,17 +669,18 @@ def _tri_from_u(u: np.ndarray, lo: float, mode: float, hi: float) -> np.ndarray:
     return np.where(u < c, lo + np.sqrt(u * (hi - lo) * (mode - lo)), hi - np.sqrt((1 - u) * (hi - lo) * (hi - mode)))
 
 
-def monte_carlo(grid: str, lifetime_km: float, runs: int = DEFAULT_RUNS, seed: int = DEFAULT_SEED) -> dict:
-    P = _sample_parameters(runs, seed)
+def monte_carlo(grid: str, lifetime_km: float, runs: int = DEFAULT_RUNS, seed: int = DEFAULT_SEED, extra: str = "") -> dict:
+    P = _sample_parameters(runs, seed, extra)
+    cars = fleet(extra)
     samples = {}
-    for v in vehicles():
+    for v in cars:
         r = evaluate(v, P, grid, lifetime_km)
         samples[v.id] = np.asarray(r["g_per_km"], dtype=float)
     stats = {vid: {"p5": float(np.percentile(s, 5)), "p50": float(np.percentile(s, 50)), "p95": float(np.percentile(s, 95)),
                    "mean": float(s.mean()), "std": float(s.std(ddof=1))} for vid, s in samples.items()}
     pairs = []
-    evs = [v for v in vehicles() if v.powertrain == "BEV"]
-    others = [v for v in vehicles() if v.powertrain != "BEV"]
+    evs = [v for v in cars if v.powertrain == "BEV"]
+    others = [v for v in cars if v.powertrain != "BEV"]
     for e in evs:
         for o in others:
             pairs.append({"ev": e.id, "other": o.id, "p_ev_lower": float(np.mean(samples[e.id] < samples[o.id]))})
@@ -618,8 +704,8 @@ def check_lifetime(lifetime_km: Any) -> float:
     return L
 
 
-def vehicle_result(v: Vehicle, grid: str, lifetime_km: float, *, detail: bool = False) -> dict:
-    P = central_parameters()
+def vehicle_result(v: Vehicle, grid: str, lifetime_km: float, *, detail: bool = False, extra: str = "") -> dict:
+    P = central_parameters(extra if v.origin == "USER" else "")
     r = evaluate(v, P, grid, lifetime_km)
     mats = materials()
     L = lifetime_km
@@ -642,7 +728,7 @@ def vehicle_result(v: Vehicle, grid: str, lifetime_km: float, *, detail: bool = 
         "id": v.id, "name": v.name, "brand": v.brand, "model": v.model, "variant": v.variant, "maker": v.maker,
         "powertrain": v.powertrain, "powertrain_label": POWERTRAIN_LABEL[v.powertrain], "group": v.group, "segment": v.segment,
         "kerb_kg": v.kerb.value, "battery_kwh": v.battery_kwh.value if v.battery_kwh else None, "chemistry": v.chemistry,
-        "selection": v.selection,
+        "selection": v.selection, "origin": v.origin, "added": v.added,
         "per_km": {"battery": _f(r["battery"]) / L * 1000.0, "vehicle": (_f(r["production"]) - _f(r["battery"])) / L * 1000.0,
                    "use": _f(r["use"]) / L * 1000.0, "maintenance": _f(r["maintenance"]) / L * 1000.0, "total": total / L * 1000.0},
         "lifetime_kg": {"battery": _f(r["battery"]), "vehicle": _f(r["production"]) - _f(r["battery"]), "assembly": _f(r["assembly"]),
@@ -681,21 +767,22 @@ def specs(v: Vehicle) -> list[dict]:
     return [{"label": label, **val.as_dict()} for label, val in rows if val is not None]
 
 
-def compare(grid: str = "today", lifetime_km: float = 150_000, runs: int = DEFAULT_RUNS, seed: int = DEFAULT_SEED) -> dict:
+def compare(grid: str = "today", lifetime_km: float = 150_000, runs: int = DEFAULT_RUNS, seed: int = DEFAULT_SEED, extra: str = "") -> dict:
     L = check_lifetime(lifetime_km)
     if grid not in GRIDS:
         raise VehicleModelError(f"grid must be one of {', '.join(GRIDS)}")
     if not (1000 <= int(runs) <= 20000):
         raise VehicleModelError("runs must be between 1,000 and 20,000")
-    P = central_parameters()
-    rows = [vehicle_result(v, grid, L) for v in vehicles()]
-    mc = monte_carlo(grid, L, int(runs), int(seed))
+    P = central_parameters(extra)
+    cars = fleet(extra)
+    rows = [vehicle_result(v, grid, L, extra=extra) for v in cars]
+    mc = monte_carlo(grid, L, int(runs), int(seed), extra)
     for row in rows:
         row["uncertainty"] = mc["statistics"][row["id"]]
     kms = np.arange(0, CURVE_MAX_KM + 1, CURVE_STEP_KM, dtype=float)
-    curves = {v.id: [[float(k), float(c) / 1000.0] for k, c in zip(kms, cumulative_curve(v, P, grid, L, kms))] for v in vehicles()}
+    curves = {v.id: [[float(k), float(c) / 1000.0] for k, c in zip(kms, cumulative_curve(v, P, grid, L, kms))] for v in cars}
     pairs = []
-    by_id = {v.id: v for v in vehicles()}
+    by_id = {v.id: v for v in cars}
     for p in mc["pairs"]:
         pairs.append({**p, "breakeven_km": breakeven_km(by_id[p["ev"]], by_id[p["other"]], P, grid, L)})
     return {
@@ -703,7 +790,7 @@ def compare(grid: str = "today", lifetime_km: float = 150_000, runs: int = DEFAU
         "boundary": dataset()["boundary"], "settings": {"grid": grid, "lifetime_km": L, "runs": int(runs), "seed": int(seed),
                                                         "annual_km": P["annual_km"]},
         "grid": grid_detail(grid, L), "vehicles": rows, "curves": {"unit": "t CO2e", "km": [float(k) for k in kms], "series": curves},
-        "pairs": pairs, "monte_carlo": {k: mc[k] for k in ("runs", "seed", "sampler")}, "checks": checks(),
+        "pairs": pairs, "monte_carlo": {k: mc[k] for k in ("runs", "seed", "sampler")}, "checks": checks(extra),
         "packs": pack_factors(), "assembly": assembly_per_vehicle().as_dict(),
         "real_world_rule": dataset()["real_world_rule"], "peer_ratio": dict(zip(("mean", "min", "max"), peer_ratio())),
     }
@@ -725,9 +812,10 @@ def grid_detail(grid: str, lifetime_km: float) -> dict:
             "years": lifetime_km / P["annual_km"], "charging_efficiency": P["eta"], "source_ids": sources}
 
 
-def checks() -> list[dict]:
-    """Plausibility checks shown beside the results."""
-    P = central_parameters()
+def checks(extra: str = "") -> list[dict]:
+    """Plausibility checks shown beside the results (added cars are checked too)."""
+    P = central_parameters(extra)
+    cars = fleet(extra)
     out = []
     icct = {k: resolve({"source": "SRC-ICCT-ELV-2026", "key": f"hatchback_{k}_pct"}).value for k in ("steel", "aluminium", "plastic", "rubber", "glass", "lead")}
     corridor = {"steel": (55, 80), "aluminium": (3, 15), "plastic": (3, 15), "rubber": (2, 7), "glass": (2, 5), "lead": (0.3, 1.2)}
@@ -743,15 +831,15 @@ def checks() -> list[dict]:
                     "status": "PASS" if all(r["ok"] for r in rows) else "WARN", "rows": rows, "source_ids": ["SRC-ICCT-ELV-2026"],
                     "note": "The template must give a plausible material split for a petrol hatchback; corridors allow for a newer, better-equipped car."})
     glider_rows = []
-    for v in vehicles():
+    for v in cars:
         comps = component_masses(v, P)
         glider = sum(float(comps[g]["mass"]) for g in GLIDER)
         glider_rows.append({"vehicle": v.id, "glider_share": glider / v.kerb.value, "ok": 0.5 <= glider / v.kerb.value <= 0.9})
     out.append({"id": "CAR-GLIDER", "label": "Body and interior take 50-90% of kerb mass once the powertrain is removed",
                 "status": "PASS" if all(r["ok"] for r in glider_rows) else "WARN", "rows": glider_rows, "source_ids": ["SRC-HV-VEHICLE-ASSUMPTIONS"]})
     recon = []
-    for v in vehicles():
-        r = vehicle_result(v, "today", 150_000)
+    for v in cars:
+        r = vehicle_result(v, "today", 150_000, extra=extra)
         s = r["per_km"]["battery"] + r["per_km"]["vehicle"] + r["per_km"]["use"] + r["per_km"]["maintenance"]
         recon.append({"vehicle": v.id, "ok": abs(s - r["per_km"]["total"]) < 1e-9 * max(1.0, s)})
     out.append({"id": "CAR-RECONCILE", "label": "Phases add up to each car's total", "status": "PASS" if all(r["ok"] for r in recon) else "FAIL",
@@ -759,7 +847,7 @@ def checks() -> list[dict]:
     return out
 
 
-def list_vehicles() -> dict:
+def list_vehicles(extra: str = "") -> dict:
     ds = dataset()
     return {"dataset_version": ds["dataset_version"], "statement": ds["statement"], "selection": ds["selection"],
             "functional_unit": ds["functional_unit"], "boundary": ds["boundary"], "grid_scenarios": ds["grid_scenarios"],
@@ -767,18 +855,18 @@ def list_vehicles() -> dict:
             "vehicles": [{"id": v.id, "name": v.name, "brand": v.brand, "maker": v.maker, "model": v.model, "variant": v.variant,
                           "powertrain": v.powertrain, "powertrain_label": POWERTRAIN_LABEL[v.powertrain], "group": v.group,
                           "segment": v.segment, "selection": v.selection, "chemistry": v.chemistry, "tyre_size": v.tyre_size,
-                          "specs": specs(v)} for v in vehicles()],
+                          "origin": v.origin, "added": v.added, "specs": specs(v)} for v in fleet(extra)],
             "limits": {"lifetime_km": [LIFETIME_MIN, LIFETIME_MAX], "runs": [1000, 20000], "grids": list(GRIDS)}}
 
 
-def vehicle_detail(vehicle_id: str, grid: str = "today", lifetime_km: float = 150_000) -> dict:
+def vehicle_detail(vehicle_id: str, grid: str = "today", lifetime_km: float = 150_000, extra: str = "") -> dict:
     L = check_lifetime(lifetime_km)
     if grid not in GRIDS:
         raise VehicleModelError(f"grid must be one of {', '.join(GRIDS)}")
-    v = vehicle(vehicle_id)
-    res = vehicle_result(v, grid, L, detail=True)
+    v = vehicle(vehicle_id, extra)
+    res = vehicle_result(v, grid, L, detail=True, extra=extra)
     mats = materials()
-    P = central_parameters()
+    P = central_parameters(extra)
     used = sorted({m["material"] for c in res["components"] for m in c.get("materials", [])} - {"traction_battery"})
     res["material_factors"] = [{"material": m, "label": mats[m]["label"], **mats[m]["factor"].as_dict(), "recovery": mats[m]["recovery"].value,
                                 "recovery_source_ids": list(mats[m]["recovery"].source_ids)} for m in used]
@@ -802,10 +890,31 @@ def vehicle_detail(vehicle_id: str, grid: str = "today", lifetime_km: float = 15
     return res
 
 
+def preview(entry: dict, values: list[dict], grid: str = "today", lifetime_km: float = 150_000, extra: str = "") -> dict:
+    """Result for a car that is not saved yet, as if it were added beside the current fleet. Changes nothing."""
+    L = check_lifetime(lifetime_km)
+    if grid not in GRIDS:
+        raise VehicleModelError(f"grid must be one of {', '.join(GRIDS)}")
+    data = parse_extra(extra)
+    trial = make_extra(data["vehicles"] + [entry], data["values"] + values)
+    v = vehicle(entry["vehicle_id"], trial)
+    P = central_parameters(trial)
+    comps = component_masses(v, P)
+    glider = sum(float(comps[g]["mass"]) for g in GLIDER) / v.kerb.value
+    row = vehicle_result(v, grid, L, extra=trial)
+    others = [vehicle_result(o, grid, L, extra=trial) for o in fleet(trial) if o.id != v.id]
+    rank = 1 + sum(1 for o in others if o["per_km"]["total"] < row["per_km"]["total"])
+    return {"vehicle": row, "specs": specs(v), "consumption": consumption(v), "glider_share": glider, "glider_ok": 0.5 <= glider <= 0.9,
+            "rank": rank, "of": len(others) + 1, "grid": grid_detail(grid, L), "settings": {"grid": grid, "lifetime_km": L},
+            "lowest": min(others, key=lambda o: o["per_km"]["total"])["name"] if others else None}
+
+
 def clear_caches() -> None:
-    for fn in (grid_today, pack_factors, materials, fuels, assembly_per_vehicle, peer_ratio, vehicles, central_parameters):
+    for fn in (grid_today, pack_factors, materials, fuels, assembly_per_vehicle, peer_ratio, peer_ratio_other, vehicles,
+               fleet, central_parameters, _central_parameters):
         fn.cache_clear()
 
 
 __all__ = ["GRIDS", "VehicleModelError", "VehicleDataError", "compare", "list_vehicles", "vehicle_detail", "vehicles", "vehicle",
+           "fleet", "make_extra", "parse_extra", "preview",
            "evaluate", "central_parameters", "end_of_life", "breakeven_km", "cumulative_curve", "monte_carlo", "check_lifetime"]

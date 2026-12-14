@@ -49,13 +49,34 @@ def _register() -> dict[str, dict[str, Any]]:
     return out
 
 
-def register_value(source_id: str, key: str):
+@dataclass(frozen=True)
+class OverlayValue:
+    """A value recorded for a car added through the workbench (ADR-0015): same shape as a register entry."""
+
+    key: str
+    value: float
+    unit: str
+    locator: str
+
+
+def register_value(source_id: str, key: str, overlay: dict[str, dict[str, Any]] | None = None):
+    """The value a recipe points at: the register first, then values recorded with cars added in the workbench."""
+    if overlay and key in overlay.get(source_id, {}):
+        return overlay[source_id][key]
     reg = _register()
-    if source_id not in reg:
+    if source_id not in reg and not (overlay and source_id in overlay):
         raise VehicleDataError(f"Unknown source '{source_id}'")
-    if key not in reg[source_id]:
+    if key not in reg.get(source_id, {}):
         raise VehicleDataError(f"Source '{source_id}' has no value '{key}'")
     return reg[source_id][key]
+
+
+def overlay_from(values: list[dict] | None) -> dict[str, dict[str, OverlayValue]]:
+    """{source_id: {key: value}} from the value records stored with added cars."""
+    out: dict[str, dict[str, OverlayValue]] = {}
+    for v in values or []:
+        out.setdefault(v["source_id"], {})[v["key"]] = OverlayValue(v["key"], float(v["value"]), v["unit"], v["locator"])
+    return out
 
 
 def factor_component_value(ref: str) -> tuple[float, str, list[str]]:
@@ -77,7 +98,9 @@ def factor_component_value(ref: str) -> tuple[float, str, list[str]]:
 class Context:
     battery_kwh: float | None = None
     pack_specific_energy: float | None = None
-    peer_ratio: tuple[float, float, float] | None = None  # mean, min, max claimed-to-real ratio
+    peer_ratio: tuple[float, float, float] | None = None  # mean, min, max claimed-to-real ratio (electric cars)
+    peer_ratio_other: tuple[float, float, float] | None = None  # the same for hybrid and combustion cars
+    overlay: dict[str, dict[str, Any]] | None = None  # values recorded with cars added in the workbench
 
 
 def _num(spec: Any, ctx: Context) -> tuple[float, list[str], list[dict], str]:
@@ -101,7 +124,7 @@ def _num(spec: Any, ctx: Context) -> tuple[float, list[str], list[dict], str]:
         v, _unit, sids = factor_component_value(spec["factor_ref"])
         return v, sids, [{"label": spec["factor_ref"], "value": v, "factor_ref": spec["factor_ref"]}], f"factor {spec['factor_ref']}"
     if "source" in spec:
-        sv = register_value(spec["source"], spec["key"])
+        sv = register_value(spec["source"], spec["key"], ctx.overlay)
         v = float(sv.value)
         text = f"{sv.value} {sv.unit} [{spec['source']}:{spec['key']}]"
         if "scale" in spec:
@@ -137,6 +160,11 @@ def _num(spec: Any, ctx: Context) -> tuple[float, list[str], list[dict], str]:
         return base + d, sids + ["SRC-HV-VEHICLE-ASSUMPTIONS"], inputs, f"{text} {'+' if d >= 0 else '-'} {abs(spec['pack_delta_kwh'])} kWh / {ctx.pack_specific_energy} kWh/kg"
     if "peer_ratio" in spec:
         claimed, sids, inputs, text = _num(spec["peer_ratio"], ctx)
+        if spec.get("basis") == "per_unit":  # km/l or km/kg: hybrid and combustion cars
+            if not ctx.peer_ratio_other:
+                raise VehicleDataError("A peer-ratio estimate needs the other cars' measured ratios")
+            mean = ctx.peer_ratio_other[0]
+            return claimed / mean, sids, inputs, f"{text} / {mean:.3f} (claimed-to-real ratio of the other hybrid and combustion cars)"
         if not ctx.peer_ratio or not ctx.battery_kwh:
             raise VehicleDataError("A peer-ratio estimate needs the other EVs' measured ratios")
         mean = ctx.peer_ratio[0]

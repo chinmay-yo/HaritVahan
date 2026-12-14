@@ -1,4 +1,4 @@
-// The ten cars as selectable cards, grouped by powertrain: lifetime g CO2e/km, its Monte Carlo range, the phase split
+// The cars as selectable cards (the team's ten, then any added in the workbench, marked Added), grouped by powertrain: lifetime g CO2e/km, its Monte Carlo range, the phase split
 // as a thin bar and the recyclability index.
 import { Icon } from "../../components";
 import type { VehicleComparison } from "../../services/types";
@@ -19,8 +19,9 @@ export function CarStrip({ rows, selected, onSelect }: { rows: Row[]; selected?:
             <div className={s.stripCards}>
               {list.map((r) => (
                 <button key={r.id} type="button" className={s.card} aria-pressed={r.id === selected} onClick={() => onSelect(r.id)} data-car={r.id}
-                  aria-label={`${r.name} ${r.variant}: ${gkm(r.per_km.total)} over its lifetime, ${Math.round(r.uncertainty.p5)} to ${Math.round(r.uncertainty.p95)} in 90% of runs; recyclability ${r.end_of_life.index.toFixed(1)} out of 10`}>
-                  <span className={s.cardTop}><Icon name={POWERTRAIN_ICON[r.powertrain]} size={13} />{r.powertrain_label}{r.battery_kwh ? `, ${r.battery_kwh} kWh` : ""}</span>
+                  aria-label={`${r.origin === "USER" ? "Added car: " : ""}${r.name} ${r.variant}: ${gkm(r.per_km.total)} over its lifetime, ${Math.round(r.uncertainty.p5)} to ${Math.round(r.uncertainty.p95)} in 90% of runs; recyclability ${r.end_of_life.index.toFixed(1)} out of 10`}>
+                  <span className={s.cardTop}><Icon name={POWERTRAIN_ICON[r.powertrain]} size={13} />{r.powertrain_label}{r.battery_kwh ? `, ${r.battery_kwh} kWh` : ""}
+                    {r.origin === "USER" && <span className={s.addedTag} aria-hidden="true">Added</span>}</span>
                   <span className={s.cardName}><small>{r.brand}</small><span>{r.model}</span></span>
                   <span className={s.cardFig}><b>{Math.round(r.per_km.total)}</b><span>g/km</span></span>
                   <span className={s.cardRange}>{Math.round(r.uncertainty.p5)}–{Math.round(r.uncertainty.p95)} in 90% of runs</span>

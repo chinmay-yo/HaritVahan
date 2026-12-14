@@ -59,7 +59,8 @@
           "group",
           "segment",
           "selection",
-          "specs"
+          "specs",
+          "origin"
         ],
         "properties": {
           "powertrain": {
@@ -146,6 +147,31 @@
                 "inputs": {
                   "type": "array"
                 }
+              }
+            }
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "REGISTER",
+              "USER"
+            ],
+            "description": "REGISTER = the team's curated list; USER = added in the workbench (ADR-0015)."
+          },
+          "added": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "via": {
+                "type": "string"
+              },
+              "card_version": {
+                "type": "integer"
               }
             }
           }

@@ -66,8 +66,8 @@ def _dominant_class(component_materials: list[dict], mats: dict) -> str:
         weight[cls] = weight.get(cls, 0.0) + float(m["kg_co2e"])
     return max(weight, key=lambda k: weight[k]) if weight else "GLOBAL_PROXY"
 
-def build_vehicle_network(v: Vehicle, grid: str, lifetime_km: float) -> dict[str, Any]:
-    res = vehicle_result(v, grid, lifetime_km, detail=True)
+def build_vehicle_network(v: Vehicle, grid: str, lifetime_km: float, extra: str = "") -> dict[str, Any]:
+    res = vehicle_result(v, grid, lifetime_km, detail=True, extra=extra)
     mats = materials()
     nodes: list[dict] = []
     add = nodes.append

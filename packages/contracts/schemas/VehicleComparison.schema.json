@@ -127,7 +127,8 @@
           "use_detail",
           "maintenance_kg",
           "end_of_life",
-          "uncertainty"
+          "uncertainty",
+          "origin"
         ],
         "properties": {
           "id": {
@@ -191,7 +192,31 @@
               "label",
               "value",
               "source_id"
-            ]
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "unit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "Why the car is in the comparison. Added cars may have no sales figure (value and source_id null)."
           },
           "per_km": {
             "type": "object",
@@ -486,6 +511,31 @@
               "mean",
               "std"
             ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "REGISTER",
+              "USER"
+            ],
+            "description": "REGISTER = the team's curated list; USER = added in the workbench (ADR-0015)."
+          },
+          "added": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "via": {
+                "type": "string"
+              },
+              "card_version": {
+                "type": "integer"
+              }
+            }
           }
         }
       }

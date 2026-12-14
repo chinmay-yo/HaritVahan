@@ -35,6 +35,9 @@
 .card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .card[aria-pressed="true"] { border-color: var(--harit); box-shadow: 0 0 0 1px var(--harit); }
 .cardTop { display: flex; align-items: center; gap: 6px; font-size: var(--fs-11); color: var(--muted); }
+/* An added car (ADR-0015) is marked in words, not colour alone. */
+.addedTag { margin-left: auto; padding: 0 6px; border-radius: var(--r-pill); border: 1px solid var(--rule-strong); color: var(--ink-2); font-size: var(--fs-11);
+  font-weight: 600; line-height: 16px; }
 .cardName { display: grid; line-height: 1.2; }
 .cardName small { font-size: var(--fs-12); color: var(--muted); }
 .cardName span { font-size: var(--fs-15); font-weight: 600; }
@@ -155,7 +158,7 @@
 .webHint { font-size: var(--fs-12); color: var(--muted); margin: var(--s-2) 0 0; }
 
 /* end of life */
-.ringStrip { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--s-3) var(--s-2); margin-bottom: var(--s-3); }
+.ringStrip { display: grid; grid-template-columns: repeat(var(--rings, 10), minmax(0, 1fr)); gap: var(--s-3) var(--s-2); margin-bottom: var(--s-3); }
 @media (max-width: 1100px) { .ringStrip { grid-template-columns: 1fr; } }
 .ring { display: grid; justify-items: center; gap: 4px; padding: var(--s-2) 2px; border: 1px solid transparent; border-radius: var(--r-card); background: transparent;
   cursor: pointer; font: inherit; color: inherit; text-align: center; }

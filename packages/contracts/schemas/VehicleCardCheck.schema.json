@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/VehicleCardCheck.schema.json",
+  "title": "VehicleCardCheck",
+  "description": "Result of checking a car card: problems in plain words, or a preview of the car's result. Nothing is stored.",
+  "type": "object",
+  "required": [
+    "ok",
+    "errors",
+    "warnings"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "step",
+          "field",
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "step": {
+            "type": "string",
+            "enum": [
+              "car",
+              "sources",
+              "figures"
+            ]
+          },
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "vehicle_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "new_sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^SRC-USER-"
+      }
+    },
+    "preview": {
+      "type": "object",
+      "required": [
+        "vehicle",
+        "specs",
+        "consumption",
+        "glider_share",
+        "glider_ok",
+        "rank",
+        "of",
+        "grid",
+        "settings"
+      ],
+      "properties": {
+        "glider_share": {
+          "type": "number"
+        },
+        "glider_ok": {
+          "type": "boolean"
+        },
+        "rank": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "of": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "lowest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vehicle": {
+          "type": "object",
+          "required": [
+            "id",
+            "per_km",
+            "origin"
+          ]
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "ok": {
+        "const": true
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "preview",
+      "vehicle_id"
+    ]
+  }
+}

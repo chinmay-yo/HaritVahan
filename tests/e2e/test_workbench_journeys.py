@@ -328,7 +328,7 @@ A11Y_SCRIPT = """
 def test_accessibility_basics_on_every_section(page):
     for hash_ in ("#/overview", "#/studies", "#/inventory", "#/provenance", "#/provenance?tab=pedigree", "#/scenarios", "#/results",
                   "#/results?tab=uncertainty", "#/results?tab=sensitivity", "#/validation", "#/methodology",
-                  "#/cars", "#/cars?tab=inside", "#/cars?tab=eol", "#/cars?tab=sources"):
+                  "#/cars", "#/cars?tab=inside", "#/cars?tab=eol", "#/cars?tab=sources", "#/cars?add=1"):
         go(page, hash_ + ("&" if "?" in hash_ else "?") + "study=ST-NMC811-VARIANT")
         page.wait_for_timeout(600)
         problems = page.evaluate(A11Y_SCRIPT)
@@ -398,3 +398,80 @@ def test_cars_section_compares_explains_and_scores_recyclability(page):
     expect(specs).not_to_contain_text("UNR")
     specs.locator("[data-source]").first.click()
     expect(page.get_by_test_id("source-drawer")).to_be_visible()
+
+
+def test_adding_a_car_checks_it_shows_where_it_lands_and_can_be_removed(page):
+    """ADR-0015: the car, its sources, its figures, a check that previews the result, then the car joins every view."""
+    from urllib.parse import unquote
+    go(page, "#/cars")
+    strip = page.get_by_test_id("car-strip")
+    expect(strip.locator("[data-car]")).to_have_count(10)
+    page.get_by_test_id("add-car").click()
+    dialog = page.get_by_test_id("add-car-dialog")
+    expect(dialog).to_be_visible()
+    expect(page).to_have_url(re.compile(r"add=1"))
+
+    # Nothing filled in: Next names what is missing and moves focus there.
+    page.get_by_test_id("add-car-next").click()
+    expect(dialog).to_contain_text("Enter the brand")
+    expect(page.get_by_test_id("car-brand")).to_be_focused()
+    page.get_by_test_id("pt-PETROL").click()
+    page.get_by_test_id("car-brand").fill("Testmake")
+    page.get_by_test_id("car-model").fill("Zip E2E")
+    page.get_by_test_id("add-car-next").click()
+
+    # Sources: what kind of document decides the provenance class shown beside it.
+    expect(page.get_by_test_id("source-S1")).to_contain_text("Indian Primary")
+    page.get_by_test_id("src-0-kind").select_option("listing")
+    expect(page.get_by_test_id("source-S1")).to_contain_text("Indian Adapted")
+    page.get_by_test_id("src-0-title").fill("Zip specifications and mileage")
+    page.get_by_test_id("src-0-publisher").fill("Example Listings")
+    assert not page.evaluate(A11Y_SCRIPT)
+    page.get_by_test_id("add-car-next").click()
+
+    # Figures in the source's own units; the plausible range is shown.
+    expect(dialog).to_contain_text("Plausible: 500 to 4,000 kg")
+    for key, value, where in (("kerb_kg", "940", "Dimensions"), ("engine", "1197", "Engine"), ("claimed", "22.4", "Fuel efficiency")):
+        page.get_by_test_id(f"fig-figures-{key}-value").fill(value)
+        page.get_by_test_id(f"fig-figures-{key}-where").fill(where)
+    page.get_by_test_id("fig-figures-engine-unit").select_option("cc")
+    page.get_by_test_id("car-tyre").fill("185/65 R15")
+    assert not page.evaluate(A11Y_SCRIPT)
+    page.get_by_test_id("add-car-next").click()
+
+    # The check: computed by the API, nothing stored yet.
+    preview = page.get_by_test_id("add-car-preview")
+    expect(preview).to_be_visible()
+    expect(page.get_by_test_id("add-car-rank")).to_contain_text("of 11")
+    expect(page.get_by_test_id("add-car-warnings")).to_contain_text("No real-world figure")
+    expect(dialog).to_contain_text("Real-world use estimated from the claimed figure")
+    assert not page.evaluate(A11Y_SCRIPT)
+    card = json.loads(unquote(page.get_by_test_id("download-draft-card").get_attribute("href").split(",", 1)[1]))
+    assert card["powertrain"] == "PETROL" and card["figures"]["engine"] == {"value": 1197, "unit": "cc", "source": "S1", "where": "Engine"}
+    page.get_by_test_id("add-car-submit").click()
+    expect(dialog).to_have_count(0)
+    expect(page).to_have_url(re.compile(r"car=testmake-zip-e2e"))
+    expect(strip.locator("[data-car]")).to_have_count(11)
+    added = strip.locator("[data-car=testmake-zip-e2e]")
+    expect(added).to_have_attribute("aria-pressed", "true")
+    expect(added).to_have_attribute("aria-label", re.compile(r"^Added car: Testmake Zip E2E"))
+    expect(page.get_by_test_id("car-phase-bars").locator("[data-car]")).to_have_count(11)
+
+    # A dropped card goes straight to the check; the same car cannot be added twice.
+    page.get_by_test_id("add-car").click()
+    page.get_by_test_id("card-file").set_input_files(files=[{"name": "zip.json", "mimeType": "application/json", "buffer": json.dumps(card).encode()}])
+    problems = page.get_by_test_id("add-car-problems")
+    expect(problems).to_contain_text("already in the comparison")
+    page.get_by_test_id("fix-car").click()
+    expect(page.get_by_test_id("car-model")).to_be_focused()
+    page.get_by_test_id("add-car-back").click()
+    expect(dialog).to_have_count(0)
+
+    # Removing it takes it out of every view.
+    page.get_by_role("tab", name="Sources and method").click()
+    panel = page.get_by_test_id("added-car")
+    expect(panel).to_contain_text("SRC-USER-TESTMAKE-ZIP-E2E-1")
+    page.get_by_test_id("remove-car").click()
+    page.get_by_test_id("confirm-action").click()
+    expect(strip.locator("[data-car]")).to_have_count(10)
+    expect(page.get_by_text("Removed Testmake Zip E2E")).to_be_visible()

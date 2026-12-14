@@ -37,7 +37,7 @@ export function EndOfLife({ cmp, car, detail, onSelect }: { cmp: VehicleComparis
           { key: "kerb", header: "Kerb weight", unit: "kg", align: "right", value: (r: Row) => r.end_of_life.kerb_kg, render: (r: Row) => fmtNum(r.end_of_life.kerb_kg, 0) },
           { key: "credit", header: "Avoided-burden credit (separate)", unit: "kg CO₂e", align: "right", value: (r: Row) => -r.end_of_life.credit_kg, render: (r: Row) => fmtNum(-r.end_of_life.credit_kg, 0) },
         ], rows: [...cmp.vehicles].sort((a, b) => b.end_of_life.index - a.end_of_life.index), rowKey: (r: Row) => r.id, onRowClick: (r: Row) => onSelect(r.id), exportName: "cars_recyclability" }}>
-        <div className={s.ringStrip}>
+        <div className={s.ringStrip} style={{ "--rings": Math.min(12, Math.max(10, cmp.vehicles.length)) }}>
           {groupRows(cmp.vehicles).map(({ group, rows }) => (
             <div key={group.key} role="group" aria-label={group.label} className={s.stripGroup} style={{ "--span": rows.length }}>
               <div className={s.stripLabel}>{group.label}</div>

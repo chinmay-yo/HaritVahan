@@ -5,6 +5,7 @@ import type {
   ProvenanceClassDef, ReproduceResult, ResolvedScenario, RunEnvelope, RunSummary, ScenarioTemplate, ScenariosResponse, SearchResult,
   SourceRecord, SpreadResponse, StudyDetail, StudySummary, SupplyChainResponse, InventoryValidation, ValidationReport, VersionDiff,
   GridScenario, VehicleCatalog, VehicleComparison, VehicleDetail, VehicleNetwork,
+  VehicleAdded, VehicleCard, VehicleCardCheck, VehicleCardExport, VehicleCardTemplate,
 } from "./types";
 
 export const API_BASE = "/api/v1";
@@ -143,6 +144,13 @@ export const api = {
     get<VehicleDetail>(`/vehicles/${encodeURIComponent(id)}`, { grid, lifetime_km }, s),
   vehicleNetwork: (id: string, grid: GridScenario, lifetime_km: number, s?: AbortSignal) =>
     get<VehicleNetwork>(`/vehicles/${encodeURIComponent(id)}/network`, { grid, lifetime_km }, s),
+  // adding cars (ADR-0015): check stores nothing; add and archive are edits
+  vehicleCardTemplate: (s?: AbortSignal) => get<VehicleCardTemplate>("/vehicles/card-template", undefined, s),
+  checkVehicleCard: (card: VehicleCard, grid: GridScenario, lifetime_km: number, signal?: AbortSignal) =>
+    request<VehicleCardCheck>("POST", "/vehicles/check", { body: card, query: { grid, lifetime_km }, signal }),
+  addVehicle: (card: VehicleCard) => post<VehicleAdded>("/vehicles", card),
+  archiveVehicle: (id: string) => post<{ vehicle_id: string; status: "ARCHIVED" }>(`/vehicles/${encodeURIComponent(id)}/archive`),
+  vehicleCard: (id: string, s?: AbortSignal) => get<VehicleCardExport>(`/vehicles/${encodeURIComponent(id)}/card`, undefined, s),
 
   annotations: (id: string, s?: AbortSignal) => get<{ annotations: Annotation[] }>(`/studies/${id}/annotations`, undefined, s),
   addAnnotation: (id: string, body: { body: string; author?: string; target_type?: string; target_id?: string | null }) => post<Annotation>(`/studies/${id}/annotations`, body),

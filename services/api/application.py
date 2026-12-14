@@ -24,6 +24,8 @@ from lca_core.study import PatchError, apply_patch, content_hash, validate_paylo
 from lca_core.uncertainty import DEFAULT_RUNS, DEFAULT_SEED, run_monte_carlo
 from lca_core.validation import comparability, reproduce_benchmark, run_validation
 from lca_core import vehicles as cars
+from lca_core.vehicles import drafts as car_cards
+from lca_core.vehicles.data import VehicleDataError
 from lca_core.vehicles.network import indian_grouping
 
 from .db import ConflictError, Database
@@ -715,8 +717,13 @@ class Workbench:
         except cars.VehicleModelError as exc:
             raise BadRequest(str(exc)) from exc
 
+    def _extra(self) -> str:
+        """The cars added in the workbench, in the canonical form the cars model takes (ADR-0015)."""
+        added = self.db.user_vehicles()
+        return cars.make_extra([a["entry"] for a in added], [v for a in added for v in a["values"]])
+
     def vehicles(self) -> dict:
-        return cars.list_vehicles()
+        return cars.list_vehicles(self._extra())
 
     def vehicles_compare(self, grid: str | None, lifetime_km: str | None, runs: str | None, seed: str | None) -> dict:
         g, L = self._car_settings(grid, lifetime_km)
@@ -725,22 +732,94 @@ class Workbench:
             s = int(seed) if seed not in (None, "") else DEFAULT_SEED
         except ValueError as exc:
             raise BadRequest("runs and seed must be whole numbers") from exc
-        return _cached_compare(g, L, n, s)
+        return _cached_compare(g, L, n, s, self._extra())
 
     def vehicle_detail(self, vehicle_id: str, grid: str | None, lifetime_km: str | None) -> dict:
         g, L = self._car_settings(grid, lifetime_km)
         try:
-            return cars.vehicle_detail(vehicle_id, g, L)
+            return cars.vehicle_detail(vehicle_id, g, L, self._extra())
         except KeyError as exc:
             raise NotFound(f"Vehicle '{vehicle_id}' not found") from exc
         except cars.VehicleModelError as exc:
             raise BadRequest(str(exc)) from exc
 
+    # ---- adding cars (ADR-0015)
+    def vehicle_card_template(self) -> dict:
+        return car_cards.template()
+
+    def _known_sources(self) -> dict[str, dict]:
+        out = car_cards.known_register_sources()
+        for s in self.db.user_sources():
+            out[s["source_id"]] = {"source_type": s.get("source_type"), "geography": s.get("geography"), "title": s.get("title")}
+        return out
+
+    def _build_card(self, card: Any) -> dict:
+        added = self.db.user_vehicles(include_archived=True)
+        names = {" ".join(x for x in (v.brand, v.model, v.variant) if x).lower() for v in cars.fleet(self._extra())}
+        ids = {v.id for v in cars.vehicles()} | {a["vehicle_id"] for a in added}
+        return car_cards.build(card, taken_ids=ids, taken_names=names, known_sources=self._known_sources())
+
+    def vehicle_check(self, card: Any, grid: str | None = None, lifetime_km: str | None = None) -> dict:
+        """Check a car card and preview its result. Stores nothing."""
+        g, L = self._car_settings(grid, lifetime_km)
+        if g not in cars.GRIDS:
+            raise BadRequest(f"grid must be one of {', '.join(cars.GRIDS)}")
+        built = self._build_card(card)
+        if built.get("errors"):
+            return {"ok": False, "errors": built["errors"], "warnings": built.get("warnings", [])}
+        try:
+            pv = cars.preview(built["entry"], built["values"], g, L, self._extra())
+        except (cars.VehicleModelError, VehicleDataError) as exc:
+            msg = str(exc)
+            if "too little mass for the body" in msg:
+                msg = ("The kerb weight is too low for this battery, motor or engine: almost nothing would be left for the body. "
+                       "Check the kerb weight and the battery or engine size.")
+            return {"ok": False, "errors": [{"step": "figures", "field": "figures.kerb_kg", "message": msg}], "warnings": built["warnings"]}
+        errors = []
+        if not pv["glider_ok"]:
+            errors.append({"step": "figures", "field": "figures.kerb_kg",
+                           "message": f"Once the powertrain is taken out, the body would be {pv['glider_share']:.0%} of the kerb weight; "
+                                      "50 to 90% is plausible. Check the kerb weight and the battery or engine size."})
+        return {"ok": not errors, "errors": errors, "warnings": built["warnings"], "vehicle_id": built["vehicle_id"], "name": built["name"],
+                "new_sources": [s["source_id"] for s in built["sources"]], "preview": pv}
+
+    def vehicle_add(self, card: Any) -> dict:
+        chk = self.vehicle_check(card)
+        if not chk["ok"]:
+            raise BadRequest("The car card has problems; check it first", {"errors": chk["errors"], "warnings": chk["warnings"]})
+        built = self._build_card(card)
+        record = {"name": built["name"], "entry": built["entry"], "values": built["values"], "card": card,
+                  "source_ids": [s["source_id"] for s in built["sources"]]}
+        self.db.add_user_vehicle(built["vehicle_id"], record, built["sources"])
+        return {"vehicle_id": built["vehicle_id"], "name": built["name"], "status": "ACTIVE", "new_sources": record["source_ids"],
+                "warnings": built["warnings"], "preview": chk["preview"],
+                "note": "Added to the comparison. Its new sources start as PENDING_APPROVAL until someone reviews them."}
+
+    def vehicle_archive(self, vehicle_id: str) -> dict:
+        if any(v.id == vehicle_id for v in cars.vehicles()):
+            raise BadRequest("Cars from the team's list are reference data; remove one by changing data/reference/vehicles.json.")
+        if not self.db.archive_user_vehicle(vehicle_id):
+            raise NotFound(f"No added car '{vehicle_id}'")
+        return {"vehicle_id": vehicle_id, "status": "ARCHIVED"}
+
+    def vehicle_card(self, vehicle_id: str) -> dict:
+        rec = next((a for a in self.db.user_vehicles(include_archived=True) if a["vehicle_id"] == vehicle_id), None)
+        if rec is None:
+            if any(v.id == vehicle_id for v in cars.vehicles()):
+                raise BadRequest("Cars from the team's list have no car card; their entry is in data/reference/vehicles.json.")
+            raise NotFound(f"No added car '{vehicle_id}'")
+        sources = [s for s in self.db.user_sources() if s["source_id"] in rec.get("source_ids", [])]
+        return {"vehicle_id": vehicle_id, "name": rec.get("name"), "status": rec["status"], "added_at": rec["created_at"],
+                "card": rec["card"], "entry": rec["entry"], "values": rec["values"], "sources": sources,
+                "promotion": "To move this car into the curated list: add the new source records to data/reference/sources.json, add "
+                             "each value to its source's values_used, and add the entry to data/reference/vehicles.json."}
+
     def vehicle_network(self, vehicle_id: str, grid: str | None, lifetime_km: str | None) -> dict:
         g, L = self._car_settings(grid, lifetime_km)
+        extra = self._extra()
         try:
-            net = cars.network(vehicle_id, g, L)
-            v = cars.vehicle(vehicle_id)
+            net = cars.network(vehicle_id, g, L, extra)
+            v = cars.vehicle(vehicle_id, extra)
         except KeyError as exc:
             raise NotFound(f"Vehicle '{vehicle_id}' not found") from exc
         except cars.VehicleModelError as exc:
@@ -782,8 +861,8 @@ class Workbench:
 
 
 @functools.lru_cache(maxsize=48)
-def _cached_compare(grid: str, lifetime_km: float, runs: int, seed: int) -> dict:
+def _cached_compare(grid: str, lifetime_km: float, runs: int, seed: int, extra: str = "") -> dict:
     try:
-        return cars.compare(grid, lifetime_km, runs, seed)
+        return cars.compare(grid, lifetime_km, runs, seed, extra)
     except cars.VehicleModelError as exc:
         raise BadRequest(str(exc)) from exc

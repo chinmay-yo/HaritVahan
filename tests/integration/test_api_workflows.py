@@ -186,7 +186,7 @@ def test_inventory_validation_checks_without_side_effects(api):
 def test_cars_module_compares_explains_and_rejects_bad_settings(api):
     cat = api.get("/api/v1/vehicles").json()
     ids = [v["id"] for v in cat["vehicles"]]
-    evs = [v for v in cat["vehicles"] if v["powertrain"] == "BEV"]
+    evs = [v for v in cat["vehicles"] if v["powertrain"] == "BEV" and v["origin"] == "REGISTER"]  # the team's list
     assert len(evs) <= 5 and len({v["brand"] for v in evs}) == len(evs)
     a = api.get("/api/v1/vehicles/compare", params={"runs": 2000, "seed": 1}).json()
     b = api.get("/api/v1/vehicles/compare", params={"runs": 2000, "seed": 1}).json()

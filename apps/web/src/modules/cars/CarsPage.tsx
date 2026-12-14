@@ -1,12 +1,15 @@
 // Cars (ADR-0014): cradle-to-grave screening comparison of popular electric, strong-hybrid and combustion cars sold in
 // India, by phase and by component, with a recyclability index at end of life. All numbers come from lca_core.vehicles
-// through /api/v1/vehicles; settings live in the URL (?grid=&life=&car=&vs=&tab=) so every view can be linked.
-import { ErrorState, Notice, PageHeader, Panel, Segmented, Skeleton, Tabs } from "../../components";
+// through /api/v1/vehicles; settings live in the URL (?grid=&life=&car=&vs=&tab=&add=) so every view can be linked.
+// Cars added in the workbench (ADR-0015) join every view and are marked Added.
+import { Button, ErrorState, Icon, Notice, PageHeader, Panel, Segmented, Skeleton, Tabs } from "../../components";
 import { useWorkbench } from "../../app/workbench";
 import { setQuery } from "../../app/router";
 import { fmtNum } from "../../lib/format";
 import { api } from "../../services/api";
 import { useQuery } from "../../services/query";
+import { AddCarDialog } from "./AddCarDialog";
+import { AddedCarPanel } from "./AddedCar";
 import { CarSources } from "./CarSources";
 import { CarStrip } from "./CarStrip";
 import { CarWeb } from "./CarWeb";
@@ -39,11 +42,15 @@ export function CarsPage() {
   const detail = useQuery(car ? `cars:detail:${car.id}:${grid}:${lifetime}` : null, (sig) => api.vehicleDetail(car!.id, grid, lifetime, sig));
   const select = (id: string) => setQuery({ car: id, vs: null });
   const statement = cmp.data?.statement ?? catalog.data?.statement;
+  const added = rows.filter((r) => r.origin === "USER").length;
 
   return (
     <div className={s.page}>
       <PageHeader title="Cars"
-        description={<>Lifetime greenhouse-gas emissions of ten cars popular in India: five electric cars from five brands, two strong hybrids, and the best-selling petrol, diesel and CNG cars. Each is followed from making its parts and battery to driving {kmText(lifetime)} and servicing it, then scored for how much of it is recovered when it is scrapped.</>} />
+        description={<>Lifetime greenhouse-gas emissions of ten cars popular in India: five electric cars from five brands, two strong hybrids, and the best-selling petrol, diesel and CNG cars{added ? <>, plus {added === 1 ? "one car" : `${added} cars`} added in this workbench</> : null}. Each is followed from making its parts and battery to driving {kmText(lifetime)} and servicing it, then scored for how much of it is recovered when it is scrapped.</>}
+        actions={<Button onClick={() => setQuery({ add: "1" })} disabled={wb.readOnly} testId="add-car"
+          title={wb.readOnly ? "This deployment is a read-only demo: adding cars is disabled" : "Add a car to the comparison from its published figures"}>
+          <Icon name="plus" size={14} />Add a car</Button>} />
       {statement && <Notice tone="info" testId="cars-statement">{statement}</Notice>}
 
       <div className={s.settings} data-testid="car-settings">
@@ -95,6 +102,7 @@ export function CarsPage() {
                   </>
                 )}
                 {tab === "eol" && <EndOfLife cmp={cmp.data} car={car} detail={detail.data?.id === car.id ? detail.data : undefined} onSelect={select} />}
+                {tab === "sources" && car.origin === "USER" && <AddedCarPanel car={car} onRemoved={() => setQuery({ car: null, vs: null })} />}
                 {tab === "sources" && (catalog.data
                   ? <CarSources catalog={catalog.data} cmp={cmp.data} detail={detail.data?.id === car.id ? detail.data : undefined} />
                   : catalog.error ? <ErrorState error={catalog.error} title="The car catalogue did not load" onRetry={catalog.refetch} /> : <Skeleton lines={8} />)}
@@ -102,6 +110,10 @@ export function CarsPage() {
             </div>
           </>
         )}
+      {query.add === "1" && (
+        <AddCarDialog grid={grid} lifetime={lifetime} rows={rows} onClose={() => setQuery({ add: null })}
+          onAdded={(id) => setQuery({ add: null, car: id, vs: null })} />
+      )}
     </div>
   );
 }

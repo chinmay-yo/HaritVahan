@@ -36,6 +36,9 @@ RESPONSE_REFS = {
     ("GET", "/api/v1/vehicles/compare"): "VehicleComparison",
     ("GET", "/api/v1/vehicles/{vehicle_id}"): "VehicleDetail",
     ("GET", "/api/v1/vehicles/{vehicle_id}/network"): "VehicleNetwork",
+    ("GET", "/api/v1/vehicles/card-template"): "VehicleCardTemplate",
+    ("POST", "/api/v1/vehicles/check"): "VehicleCardCheck",
+    ("GET", "/api/v1/vehicles/{vehicle_id}/card"): "VehicleCardExport",
 }
 
 

@@ -89,3 +89,47 @@ class SaveTemplateRequest(_Req):
 REQUEST_MODELS = [CreateStudyRequest, UpdateStudyRequest, DuplicateRequest, NewVersionRequest, CalculateRequest, MonteCarloRequest,
                   CompareRequest, CompareRunsRequest, SpreadRequest, ReproduceRequest, AnnotationRequest, AnnotationStatusRequest,
                   SaveTemplateRequest]
+
+
+class CardSource(BaseModel):
+    """One document the car's figures come from: a new one, or an existing register source by id."""
+    model_config = ConfigDict(extra="forbid")
+    ref: str = Field(description="Short label the figures cite, for example S1")
+    existing: str | None = Field(default=None, description="Id of a source already in the register")
+    title: str | None = None
+    publisher: str | None = None
+    year: int | None = None
+    url: str | None = None
+    kind: Literal["manufacturer", "road_test", "listing", "overseas"] | None = None
+
+
+class CardFigure(BaseModel):
+    """A figure as the source gives it, with the source label and where in the source it appears."""
+    model_config = ConfigDict(extra="forbid")
+    value: float | str | None = None
+    unit: str | None = None
+    source: str | None = None
+    where: str | None = None
+    low: float | None = None
+    high: float | None = None
+    cycle: str | None = None
+    label: str | None = None
+
+
+class VehicleCardRequest(BaseModel):
+    """A car card (ADR-0015): the car, its sources and its figures. Checked in plain words by POST /vehicles/check."""
+    model_config = ConfigDict(extra="allow")
+    card_version: int = 1
+    powertrain: Literal["BEV", "HEV", "PETROL", "DIESEL", "CNG"]
+    brand: str
+    model: str
+    variant: str = ""
+    maker: str = ""
+    segment: str = ""
+    chemistry: str | None = None
+    drivetrain: Literal["standard", "suv"] | None = None
+    tyre_size: str
+    sources: list[CardSource]
+    figures: dict[str, CardFigure]
+    real_world: list[CardFigure] = Field(default_factory=list)
+    selection: CardFigure | None = None

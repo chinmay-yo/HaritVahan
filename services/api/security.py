@@ -25,6 +25,8 @@ EDIT_PATTERNS = (
     ("PATCH", "/api/v1/annotations/"),
     ("POST", "/api/v1/reference/sources"),
     ("POST", "/api/v1/studies/{id}/templates"),
+    ("POST", "/api/v1/vehicles"),
+    ("POST", "/api/v1/vehicles/{id}/archive"),
 )
 
 
@@ -37,6 +39,11 @@ def is_edit(method: str, path: str) -> bool:
     if method == "POST" and path.startswith("/api/v1/studies/") and len(parts) >= 6:
         return parts[5] in ("versions", "duplicate", "archive", "unarchive", "ingest", "annotations", "templates")
     if method == "POST" and path.rstrip("/") == "/api/v1/reference/sources":
+        return True
+    # cars added in the workbench (ADR-0015); checking a card stores nothing and stays open
+    if method == "POST" and path.rstrip("/") == "/api/v1/vehicles":
+        return True
+    if method == "POST" and path.startswith("/api/v1/vehicles/") and len(parts) == 6 and parts[5] == "archive":
         return True
     return False
 

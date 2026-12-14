@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/VehicleCardTemplate.schema.json",
+  "title": "VehicleCardTemplate",
+  "description": "What a car card asks for, per powertrain, with a blank card for each (ADR-0015).",
+  "type": "object",
+  "required": [
+    "card_version",
+    "powertrains",
+    "source_kinds",
+    "figures",
+    "real_world_units",
+    "max_real_world",
+    "max_sources",
+    "chemistries",
+    "drivetrains",
+    "tyre_rims",
+    "default_cycle",
+    "defaults",
+    "blank_cards"
+  ],
+  "properties": {
+    "card_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "powertrains": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "BEV",
+              "HEV",
+              "PETROL",
+              "DIESEL",
+              "CNG"
+            ]
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "source_kinds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "provenance_class"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "provenance_class": {
+            "enum": [
+              "INDIAN_PRIMARY",
+              "INDIAN_ADAPTED",
+              "GLOBAL_PROXY"
+            ]
+          }
+        }
+      }
+    },
+    "figures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "for",
+          "units",
+          "range"
+        ]
+      }
+    },
+    "real_world_units": {
+      "type": "object"
+    },
+    "max_real_world": {
+      "type": "integer"
+    },
+    "max_sources": {
+      "type": "integer"
+    },
+    "chemistries": {
+      "type": "object"
+    },
+    "drivetrains": {
+      "type": "array"
+    },
+    "tyre_rims": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "default_cycle": {
+      "type": "object"
+    },
+    "defaults": {
+      "type": "string"
+    },
+    "blank_cards": {
+      "type": "object",
+      "required": [
+        "BEV",
+        "HEV",
+        "PETROL",
+        "DIESEL",
+        "CNG"
+      ]
+    }
+  }
+}
