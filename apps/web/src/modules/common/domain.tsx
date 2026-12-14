@@ -79,6 +79,7 @@ export function ExchangeLink({ id, children }: { id: string; children?: ReactNod
 
 export const SETTING_LABELS: Record<string, string> = {
   cell_origin: "Cell origin",
+  material_sourcing: "Cell materials",
   cea_edition: "CEA edition",
   td_loss_option: "T&D loss assumption",
   include_non_co2: "Grid CH₄ and N₂O",
@@ -95,6 +96,8 @@ export const SETTING_LABELS: Record<string, string> = {
 export const VALUE_LABELS: Record<string, string> = {
   IMPORTED_CHINA: "Imported cells (China)",
   DOMESTIC_INDIA: "Domestic cells (India)",
+  IMPORTED: "Imported cell materials",
+  INDIA_LOCALISED: "Made in India: cathode material and aluminium",
   CEA_V22_FY2025_26: "CEA v22.0, FY 2025-26",
   CEA_V21_FY2024_25: "CEA v21.0, FY 2024-25",
   CEA_V20_FY2023_24: "CEA v20.0, FY 2023-24",

@@ -2917,6 +2917,7 @@
               "by_stage",
               "by_material",
               "by_provenance",
+              "by_factor_origin",
               "by_gas",
               "by_data_status"
             ],
@@ -2965,6 +2966,33 @@
                 }
               },
               "by_provenance": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "key",
+                    "value",
+                    "share"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "number"
+                    },
+                    "share": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "by_factor_origin": {
                 "type": "array",
                 "minItems": 3,
                 "maxItems": 3,
@@ -5986,6 +6014,15 @@
                 "title": "Cell Origin",
                 "type": "string"
               },
+              "material_sourcing": {
+                "default": "IMPORTED",
+                "enum": [
+                  "IMPORTED",
+                  "INDIA_LOCALISED"
+                ],
+                "title": "Material Sourcing",
+                "type": "string"
+              },
               "cea_edition": {
                 "default": "CEA_V22_FY2025_26",
                 "title": "Cea Edition",
@@ -6200,6 +6237,15 @@
               "DOMESTIC_INDIA"
             ],
             "title": "Cell Origin",
+            "type": "string"
+          },
+          "material_sourcing": {
+            "default": "IMPORTED",
+            "enum": [
+              "IMPORTED",
+              "INDIA_LOCALISED"
+            ],
+            "title": "Material Sourcing",
             "type": "string"
           },
           "cea_edition": {

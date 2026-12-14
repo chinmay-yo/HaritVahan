@@ -15,7 +15,7 @@ def go(page, hash_: str):
 
 def test_overview_puts_result_context_uncertainty_and_provenance_first(page):
     go(page, "#/overview")
-    expect(page.get_by_test_id("headline-total")).to_have_text("90.1")
+    expect(page.get_by_test_id("headline-total")).to_have_text("88.5")
     bar = page.get_by_test_id("context-bar")
     expect(bar).to_contain_text("1 kWh of nominal battery-pack energy")
     expect(bar).to_contain_text("Cradle-to-gate, 5 stages")
@@ -23,8 +23,10 @@ def test_overview_puts_result_context_uncertainty_and_provenance_first(page):
     expect(bar).to_contain_text("IPCC AR6 GWP100")
     unc = page.get_by_test_id("overview-uncertainty")
     expect(unc).to_contain_text("10,000 Monte Carlo runs, seed 20261216")
-    expect(unc).to_contain_text("85.3 – 99.0")
-    expect(page.get_by_test_id("provenance-sentence")).to_contain_text("99.8% on global proxies")
+    expect(unc).to_contain_text("84.2 – 97.9")
+    expect(page.get_by_test_id("provenance-sentence")).to_contain_text("95.7% on global proxies")
+    # Second lens (ADR-0016): emission factors alone, shown beside the inventory classes, never instead of them
+    expect(page.get_by_test_id("factor-origin-sentence")).to_contain_text("4.3% of this result is computed with Indian data")
     expect(page.get_by_test_id("overview-validation")).to_contain_text("Overall warning")
     # Provenance segments are distinguishable without colour: legend carries codes and the strip carries textures.
     legend = page.get_by_test_id("provenance-strip")
@@ -49,7 +51,7 @@ def test_journey_a_create_study_add_exchange_and_reproduce(page):
     expect(page).to_have_url(re.compile(r"#/overview\?study=ST-"))
     expect(page.locator("h1")).to_contain_text("LFP battery pack")
     expect(page.get_by_test_id("ctx-study")).to_have_value(re.compile("ST-"))
-    expect(page.get_by_test_id("headline-total")).to_have_text("90.1")
+    expect(page.get_by_test_id("headline-total")).to_have_text("88.5")
 
     # Manual entry goes through the validated import mapping and creates version 2.
     page.click("[data-nav=inventory]")
@@ -99,7 +101,7 @@ def test_journey_b_scenario_builder_lists_changes_and_saves_a_new_version(page):
     page.get_by_test_id("save-new-scenario").click()
     saved = page.get_by_test_id("scenario-saved-delta")
     expect(saved).to_contain_text("Saved and calculated")
-    expect(saved).to_contain_text("103.4")
+    expect(saved).to_contain_text("101.7")
     expect(page.get_by_test_id("ctx-scenario")).to_have_value(re.compile("SC-E2E-DOMESTIC"))
     # The comparison shows only the variables that changed.
     page.goto(f"{page.base}/#/results?study=ST-LFP-CASE&tab=compare")
@@ -110,6 +112,24 @@ def test_journey_b_scenario_builder_lists_changes_and_saves_a_new_version(page):
     expect(res).to_contain_text("+11.56")
     expect(page.get_by_test_id("changed-variables")).to_contain_text("Cell origin")
     expect(page.get_by_test_id("compare-waterfall")).to_be_visible()
+
+
+def test_made_in_india_materials_move_the_cells_too(page):
+    go(page, "#/scenarios?study=ST-LFP-CASE")
+    page.get_by_label("Made in India: cathode material and aluminium").check()
+    expect(page.get_by_label("Domestic cells (India)")).to_be_checked()
+    diff = page.get_by_test_id("scenario-diff")
+    expect(diff).to_contain_text("Cell materials")
+    expect(diff).to_contain_text("Cell origin")
+    # Imported cells bring their own materials: going back resets the sourcing as well
+    page.get_by_label("Imported cells (China)").check()
+    expect(page.get_by_label("Imported cell materials")).to_be_checked()
+    expect(page.get_by_test_id("scenario-diff")).not_to_contain_text("Cell materials")
+    expect(page.get_by_test_id("scenario-diff")).not_to_contain_text("Cell origin")
+    go(page, "#/overview?study=ST-LFP-CASE&scenario=SC-MADE-IN-INDIA")
+    expect(page.get_by_test_id("headline-total")).to_have_text("115.9")
+    expect(page.get_by_test_id("overview-scope")).to_contain_text("Made in India: cathode material and aluminium")
+    expect(page.get_by_test_id("factor-origin-sentence")).to_contain_text("45.4% from Indian primary sources")
 
 
 def test_pack_versus_powertrain_comparison_is_blocked_with_a_reason(page):
@@ -187,7 +207,7 @@ def test_journey_e_validation_and_reproducible_export(page, tmp_path):
         names = z.namelist()
         assert any(n.endswith("reproduce.py") for n in names)
         pkg = json.loads(z.read(next(n for n in names if n.endswith("package.json"))))
-    assert abs(pkg["deterministic_result"]["total"]["value"] - 90.11092002430902) < 1e-9
+    assert abs(pkg["deterministic_result"]["total"]["value"] - 88.4549419689372) < 1e-9
     assert pkg["reproduction"]["expected_total"] == pkg["deterministic_result"]["total"]["value"]
     assert pkg["deterministic_result"]["blended_framework"] is True
     # A Monte Carlo run is exported only when it matches the current study version (stale runs are left out).
@@ -209,7 +229,7 @@ def test_supply_chain_network_flows_explains_and_drills_down(page):
     go(page, "#/overview?study=ST-LFP-CASE")
     net = page.get_by_test_id("overview-supply-chain")
     svg = page.get_by_test_id("overview-supply-chain-svg")
-    expect(svg.locator("[data-node=GATE]")).to_have_attribute("aria-label", re.compile(r"Factory gate: 90\.1"))
+    expect(svg.locator("[data-node=GATE]")).to_have_attribute("aria-label", re.compile(r"Factory gate: 88\.5"))
     expect(svg.locator('[data-node="HUB:cell"]')).to_have_attribute("aria-label", re.compile("China"))
     # Particles flow until paused (WCAG 2.2.2); the pause is a toggle button.
     assert svg.locator("animateMotion").count() > 0
@@ -293,7 +313,7 @@ def test_layout_at_presentation_and_laptop_sizes(browser, server):
         ctx = browser.new_context(viewport={"width": w, "height": h})
         pg = ctx.new_page()
         pg.goto(f"{server}/#/overview")
-        expect(pg.get_by_test_id("headline-total")).to_have_text("90.1")
+        expect(pg.get_by_test_id("headline-total")).to_have_text("88.5")
         overflow = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1")
         assert not overflow, f"horizontal page overflow at {w}x{h}"
         ctx.close()

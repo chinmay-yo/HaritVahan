@@ -270,6 +270,57 @@
       },
       "scenario_overridable": true,
       "min_value": 0.1
+    },
+    {
+      "param_id": "localised_material_mass_kg_per_kwh",
+      "label": "Cell-material mass made in India (cathode material, aluminium foil and can)",
+      "value": 2.872196,
+      "unit": "kg",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": false,
+      "notes": "Mass basis for the Indian-supplier freight leg in the Made-in-India pathway."
+    },
+    {
+      "param_id": "imported_material_mass_kg_per_kwh",
+      "label": "Cell-material mass still imported in the Made-in-India pathway",
+      "value": 2.789776,
+      "unit": "kg",
+      "data_status": "SOURCED",
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "uncertainty": {
+        "kind": "FIXED"
+      },
+      "scenario_overridable": false,
+      "notes": "Cell mass minus the India-made cathode material and aluminium."
+    },
+    {
+      "param_id": "road_indian_materials_km",
+      "label": "Road distance, Indian cell-material suppliers → Indian cell plant",
+      "value": 1500.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 600,
+        "high": 2000,
+        "justification": "Assumption A8: Odisha/Chhattisgarh smelters to Tamil Nadu (≈1,500–1,800 km) versus nearer cathode plants.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      },
+      "scenario_overridable": true,
+      "min_value": 0.0
     }
   ],
   "exchanges": [
@@ -573,7 +624,10 @@
       "data_status": "SOURCED",
       "aggregates_stages": [
         "RAW_MATERIAL_EXTRACTION"
-      ]
+      ],
+      "active_when": {
+        "material_sourcing": "IMPORTED"
+      }
     },
     {
       "exchange_id": "X07",
@@ -728,7 +782,10 @@
       "data_status": "SOURCED",
       "aggregates_stages": [
         "RAW_MATERIAL_EXTRACTION"
-      ]
+      ],
+      "active_when": {
+        "material_sourcing": "IMPORTED"
+      }
     },
     {
       "exchange_id": "X10",
@@ -875,7 +932,10 @@
       "data_status": "SOURCED",
       "aggregates_stages": [
         "RAW_MATERIAL_EXTRACTION"
-      ]
+      ],
+      "active_when": {
+        "material_sourcing": "IMPORTED"
+      }
     },
     {
       "process_id": "PROC-CELL-MFG",
@@ -984,6 +1044,196 @@
       }
     },
     {
+      "exchange_id": "X27",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "LFP cathode active material — made in India",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "cam_lfp",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 726.0,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 1.89358372456964,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-LFP-CAM-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP",
+        "SRC-VERMA-2026-MINERALS",
+        "SRC-IUPAC-2021-ATOMIC"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 2,
+        "technological": 3,
+        "notes": "Representative cell BOM with an India-specific cathode-material footprint."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "adaptation": {
+        "method": "Cathode material synthesised in India: the cell design quantity (EES 2025 BOM) is kept and the factor comes from an India-specific LCA (Indian grid, imported precursors), converted per kg with the iron-limited stoichiometric CAM mass.",
+        "parameters": {
+          "study_value_kgco2e_per_kwh_pack": 27.6,
+          "cam_kg_per_kwh_pack": 1.9991
+        },
+        "equation": "kg CAM per kWh × (27.6 kgCO2e/kWh_pack ÷ m_CAM,study)",
+        "references": [
+          "SRC-VERMA-2026-MINERALS",
+          "SRC-IUPAC-2021-ATOMIC"
+        ],
+        "original_value_note": "Imported-material case (X06) keeps the global factor EF-LFP-CAM (7.6 kgCO2e/kg)."
+      },
+      "active_when": {
+        "material_sourcing": "INDIA_LOCALISED"
+      },
+      "notes": "PLI-ACC localisation pathway: LFP cathode plants are at pilot or announced scale in India (IISD 2024)."
+    },
+    {
+      "exchange_id": "X28",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Aluminium current-collector foil — Indian primary aluminium",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "aluminium_foil",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 45.2,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 0.11789254042775171,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-AL-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP",
+        "SRC-CCTS-GEI-2025",
+        "SRC-NALCO-ES-2024"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 2,
+        "technological": 3,
+        "notes": "Representative cell BOM with Indian primary-aluminium baselines; foil rolling excluded."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "adaptation": {
+        "method": "Made in India from Indian primary aluminium: the cell design quantity (EES 2025 BOM) is kept and the global dataset is replaced by the production-weighted CCTS smelter and refinery baselines (EF-AL-IN).",
+        "parameters": {
+          "indian_factor": "EF-AL-IN"
+        },
+        "equation": "kg foil per kWh × EF-AL-IN",
+        "references": [
+          "SRC-CCTS-GEI-2025",
+          "SRC-NALCO-ES-2024"
+        ],
+        "original_value_note": "Imported-material case (X09) keeps EF-AL-FOIL (global market dataset)."
+      },
+      "active_when": {
+        "material_sourcing": "INDIA_LOCALISED"
+      },
+      "notes": "Semi-fabrication (foil rolling and annealing) is not in EF-AL-IN, so this is a lower bound for the Indian-made part."
+    },
+    {
+      "exchange_id": "X29",
+      "process_id": "PROC-CELL",
+      "process_name": "Cell materials (aggregated cradle-to-gate datasets)",
+      "stage": "MATERIAL_PROCESSING",
+      "flow_name": "Cell housing (aluminium can) — Indian primary aluminium",
+      "flow_category": "MATERIAL",
+      "scope_level": "CELL",
+      "component_group": "cell",
+      "material_key": "aluminium",
+      "quantity": {
+        "mode": "LITERAL",
+        "original_value": 330.0,
+        "original_unit": "g",
+        "conversion_method": "g per cell ÷ 383.4 Wh per cell = kg per kWh_cell; 1 kWh_cell per kWh pack energy",
+        "conversion_factor": 0.0026082420448617634,
+        "canonical_value": 0.860719874804382,
+        "canonical_unit": "kg",
+        "uncertainty": {
+          "kind": "LOGNORMAL_PEDIGREE",
+          "basic_variance": 0.0006
+        }
+      },
+      "factor_id": "EF-AL-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2025,
+      "source_ids": [
+        "SRC-EES-2025-LFP",
+        "SRC-CCTS-GEI-2025",
+        "SRC-NALCO-ES-2024"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 2,
+        "technological": 3,
+        "notes": "Representative cell BOM with Indian primary-aluminium baselines; can forming excluded."
+      },
+      "data_status": "SOURCED",
+      "aggregates_stages": [
+        "RAW_MATERIAL_EXTRACTION"
+      ],
+      "adaptation": {
+        "method": "Made in India from Indian primary aluminium: the cell design quantity (EES 2025 BOM) is kept and the global dataset is replaced by the production-weighted CCTS smelter and refinery baselines (EF-AL-IN).",
+        "parameters": {
+          "indian_factor": "EF-AL-IN"
+        },
+        "equation": "kg can per kWh × EF-AL-IN",
+        "references": [
+          "SRC-CCTS-GEI-2025",
+          "SRC-NALCO-ES-2024"
+        ],
+        "original_value_note": "Imported-material case (X12) keeps EF-AL-HOUSING (13.8 kgCO2e/kg)."
+      },
+      "active_when": {
+        "material_sourcing": "INDIA_LOCALISED"
+      },
+      "notes": "Semi-fabrication (can drawing and forming) is not in EF-AL-IN, so this is a lower bound for the Indian-made part."
+    },
+    {
       "exchange_id": "X15",
       "process_id": "PROC-PACK",
       "process_name": "Pack components (aggregated cradle-to-gate datasets)",
@@ -1006,31 +1256,40 @@
           "basic_variance": 0.0006
         }
       },
-      "factor_id": "EF-STEEL",
-      "geography": "GLO",
-      "data_geography": "GLO",
+      "factor_id": "EF-STEEL-IN",
+      "geography": "IN",
+      "data_geography": "IN",
       "reference_year": 2025,
       "source_ids": [
-        "SRC-SHUKLA-2026-GREET"
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-MOS-STEEL-2024"
       ],
       "retrieved_at": "2026-12-13",
-      "provenance_class": "GLOBAL_PROXY",
-      "global_proxy": {
-        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
-        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack (enclosure, BMS, busbars)."
-      },
+      "provenance_class": "INDIAN_ADAPTED",
       "pedigree": {
         "reliability": 3,
         "completeness": 3,
         "temporal": 1,
-        "geographical": 4,
+        "geographical": 2,
         "technological": 4,
-        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components (related technology)."
+        "notes": "BatPaC automotive pack proportions (global) with an Indian material factor."
       },
       "data_status": "SOURCED",
       "aggregates_stages": [
         "RAW_MATERIAL_EXTRACTION"
-      ]
+      ],
+      "adaptation": {
+        "method": "Bought from Indian suppliers (domestic freight leg): the BatPaC/GREET automotive pack proportion is kept for the quantity and the global steel factor is replaced by the Indian factor EF-STEEL-IN.",
+        "parameters": {
+          "quantity_basis": "BatPaC/GREET pack proportions (Shukla et al. 2026, Table S2)",
+          "indian_factor": "EF-STEEL-IN"
+        },
+        "equation": "kg per kWh (BatPaC share × pack mass) × EF_India",
+        "references": [
+          "SRC-MOS-STEEL-2024"
+        ],
+        "original_value_note": "Global factor used before register v1.2.0: EF-STEEL (2.18 kgCO2e/kg)."
+      }
     },
     {
       "exchange_id": "X16",
@@ -1055,31 +1314,40 @@
           "basic_variance": 0.0006
         }
       },
-      "factor_id": "EF-STAINLESS",
-      "geography": "GLO",
-      "data_geography": "GLO",
+      "factor_id": "EF-STAINLESS-IN",
+      "geography": "IN",
+      "data_geography": "IN",
       "reference_year": 2025,
       "source_ids": [
-        "SRC-SHUKLA-2026-GREET"
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-JSL-ESG-FY25"
       ],
       "retrieved_at": "2026-12-13",
-      "provenance_class": "GLOBAL_PROXY",
-      "global_proxy": {
-        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
-        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack (enclosure, BMS, busbars)."
-      },
+      "provenance_class": "INDIAN_ADAPTED",
       "pedigree": {
         "reliability": 3,
         "completeness": 3,
         "temporal": 1,
-        "geographical": 4,
+        "geographical": 2,
         "technological": 4,
-        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components (related technology)."
+        "notes": "BatPaC automotive pack proportions (global) with an Indian material factor."
       },
       "data_status": "SOURCED",
       "aggregates_stages": [
         "RAW_MATERIAL_EXTRACTION"
-      ]
+      ],
+      "adaptation": {
+        "method": "Bought from Indian suppliers (domestic freight leg): the BatPaC/GREET automotive pack proportion is kept for the quantity and the global stainless-steel factor is replaced by the Indian factor EF-STAINLESS-IN.",
+        "parameters": {
+          "quantity_basis": "BatPaC/GREET pack proportions (Shukla et al. 2026, Table S2)",
+          "indian_factor": "EF-STAINLESS-IN"
+        },
+        "equation": "kg per kWh (BatPaC share × pack mass) × EF_India",
+        "references": [
+          "SRC-JSL-ESG-FY25"
+        ],
+        "original_value_note": "Global factor used before register v1.2.0: EF-STAINLESS (7.0 kgCO2e/kg)."
+      }
     },
     {
       "exchange_id": "X17",
@@ -1304,7 +1572,7 @@
         "notes": "Default factor × assumed distance and load."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
       "active_when": {
         "cell_origin": "IMPORTED_CHINA"
       },
@@ -1349,7 +1617,7 @@
         "notes": "Indian factor (2015) × assumed distance and payload."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
       "active_when": {
         "cell_origin": "IMPORTED_CHINA"
       },
@@ -1401,9 +1669,10 @@
         "notes": "Default factor × assumed distance and load."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
       "active_when": {
-        "cell_origin": "DOMESTIC_INDIA"
+        "cell_origin": "DOMESTIC_INDIA",
+        "material_sourcing": "IMPORTED"
       },
       "global_proxy": {
         "reason": "International shipping default factor (GLEC); no India-specific container data.",
@@ -1446,9 +1715,10 @@
         "notes": "Indian factor (2015) × assumed distance and payload."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
       "active_when": {
-        "cell_origin": "DOMESTIC_INDIA"
+        "cell_origin": "DOMESTIC_INDIA",
+        "material_sourcing": "IMPORTED"
       },
       "adaptation": {
         "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
@@ -1498,7 +1768,7 @@
         "notes": "Indian factor (2015) × assumed distance and payload."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
       "active_when": {
         "cell_origin": "DOMESTIC_INDIA"
       },
@@ -1550,7 +1820,156 @@
         "notes": "Indian factor (2015) × assumed distance and payload."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
+      "adaptation": {
+        "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
+        "parameters": {
+          "payload_param": "road_payload_t"
+        },
+        "equation": "EF_tkm = 0.7375 kgCO2/vkm ÷ payload_t",
+        "references": [
+          "SRC-INDIAGHGP-2015-ROAD",
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "exchange_id": "X30",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Sea freight — still-imported cell materials (graphite, copper foil, electrolyte, separator, binders) → Chennai",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "sea_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "imported_material_mass_kg_per_kwh",
+        "distance_param": "sea_distance_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-SEA-CONTAINER",
+      "geography": "INTL",
+      "data_geography": "GLO",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-GLEC-V31-2024",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "GLOBAL_PROXY",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 4,
+        "technological": 3,
+        "notes": "Default factor × assumed distance and load."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
+      "active_when": {
+        "material_sourcing": "INDIA_LOCALISED"
+      },
+      "global_proxy": {
+        "reason": "International shipping default factor (GLEC); no India-specific container data.",
+        "future_data_target": "Carrier-specific (Clean Cargo) trade-lane factors for China–India."
+      }
+    },
+    {
+      "exchange_id": "X31",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Road freight — still-imported cell materials, Chennai port → Indian cell plant",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "road_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "imported_material_mass_kg_per_kwh",
+        "distance_param": "road_port_plant_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-ROAD-HDV-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Indian factor (2015) × assumed distance and payload."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
+      "active_when": {
+        "material_sourcing": "INDIA_LOCALISED"
+      },
+      "adaptation": {
+        "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
+        "parameters": {
+          "payload_param": "road_payload_t"
+        },
+        "equation": "EF_tkm = 0.7375 kgCO2/vkm ÷ payload_t",
+        "references": [
+          "SRC-INDIAGHGP-2015-ROAD",
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
+      "exchange_id": "X32",
+      "process_id": "PROC-LOGISTICS",
+      "process_name": "Inbound logistics to the factory gate",
+      "stage": "INBOUND_LOGISTICS",
+      "flow_name": "Road freight — Indian-made cathode material and aluminium, Indian suppliers → cell plant",
+      "flow_category": "TRANSPORT",
+      "scope_level": "LOGISTICS",
+      "component_group": "logistics",
+      "material_key": "road_freight",
+      "quantity": {
+        "mode": "TRANSPORT",
+        "mass_param": "localised_material_mass_kg_per_kwh",
+        "distance_param": "road_indian_materials_km",
+        "canonical_unit": "tkm",
+        "conversion_method": "tkm = mass_kg/1000 × distance_km"
+      },
+      "factor_id": "EF-ROAD-HDV-IN",
+      "geography": "IN",
+      "data_geography": "IN",
+      "reference_year": 2024,
+      "source_ids": [
+        "SRC-INDIAGHGP-2015-ROAD",
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "retrieved_at": "2026-12-13",
+      "provenance_class": "INDIAN_ADAPTED",
+      "pedigree": {
+        "reliability": 3,
+        "completeness": 3,
+        "temporal": 4,
+        "geographical": 2,
+        "technological": 2,
+        "notes": "Indian factor (2015) × assumed distance and payload."
+      },
+      "data_status": "ASSUMPTION",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
+      "active_when": {
+        "material_sourcing": "INDIA_LOCALISED"
+      },
       "adaptation": {
         "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
         "parameters": {
@@ -1570,7 +1989,9 @@
     "Cell inventory: EES 2025 LFP/graphite prismatic cell (peer-reviewed, CC BY 3.0).",
     "Pack-level components: BatPaC v5.0 / R&D GREET 2023 automotive LFP pack proportions (Global Proxy for e-2W/3W).",
     "Liquid coolant excluded (assumption A7: air-cooled e-2W/3W design).",
-    "Baseline scenario: cells imported from China (most 'Indian' packs today), pack assembled in India (abstract §4.2 scenario A)."
+    "Pack steel and stainless parts come from Indian suppliers in every scenario: Ministry of Steel national average and Jindal Stainless inventory.",
+    "Baseline scenario: cells imported from China (most 'Indian' packs today), pack assembled in India (abstract §4.2 scenario A).",
+    "Made-in-India pathway (ADR-0016): cells made in India with Indian cathode material (Verma et al. 2026) and Indian primary aluminium (CCTS baselines)."
   ],
   "synthetic": false,
   "notes": "Blended framework: Global Proxy and Indian Adapted inputs remain. Not a verified result for any specific commercial vehicle."

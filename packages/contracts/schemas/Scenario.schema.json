@@ -12,6 +12,15 @@
           "title": "Cell Origin",
           "type": "string"
         },
+        "material_sourcing": {
+          "default": "IMPORTED",
+          "enum": [
+            "IMPORTED",
+            "INDIA_LOCALISED"
+          ],
+          "title": "Material Sourcing",
+          "type": "string"
+        },
         "cea_edition": {
           "default": "CEA_V22_FY2025_26",
           "title": "Cea Edition",

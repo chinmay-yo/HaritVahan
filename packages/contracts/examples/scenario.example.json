@@ -5,6 +5,7 @@
   "kind": "ALTERNATIVE",
   "settings": {
     "cell_origin": "DOMESTIC_INDIA",
+    "material_sourcing": "IMPORTED",
     "cea_edition": "CEA_V22_FY2025_26",
     "td_loss_option": "ALL_INDIA_TD_2022_23",
     "include_non_co2": true,

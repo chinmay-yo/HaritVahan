@@ -40,6 +40,23 @@ def test_journey_b_scenario_delta_is_explained(api):
     assert {r["exchange_id"] for r in c["deltas"]["by_exchange"]} >= {"X13", "X14"}
 
 
+def test_made_in_india_pathway_is_explained_and_guarded(api):
+    c = api.post("/api/v1/studies/ST-LFP-CASE/compare", json={"scenario_a": "SC-DOMESTIC-CELLS", "scenario_b": "SC-MADE-IN-INDIA"}).json()
+    assert c["comparability"]["comparable"] and c["deltas"]["reconciles"]
+    assert ("SETTING", "material_sourcing") in {(x["kind"], x["key"]) for x in c["changed_variables"]["changes"]}
+    assert {r["exchange_id"] for r in c["deltas"]["by_exchange"]} >= {"X06", "X27", "X12", "X29"}
+    res = api.post("/api/v1/studies/ST-LFP-CASE/calculate", json={"scenario_id": "SC-MADE-IN-INDIA"}).json()["result"]
+    origin = {b["key"]: b["share"] for b in res["contributions"]["by_factor_origin"]}
+    assert origin["INDIAN_PRIMARY"] > 0.4 and res["factor_origin_method"]
+    x27 = api.get("/api/v1/studies/ST-LFP-CASE/exchanges/X27").json()["exchange"]
+    assert x27["provenance_class"] == "INDIAN_ADAPTED" and x27["adaptation"]["references"]
+    st = api.get("/api/v1/studies/ST-LFP-CASE").json()
+    bad = {"scenario_id": "SC-BAD-MIX", "name": "Imported cells with Indian materials",
+           "settings": {"cell_origin": "IMPORTED_CHINA", "material_sourcing": "INDIA_LOCALISED"}}
+    r = api.post("/api/v1/studies/ST-LFP-CASE/versions", json={"base_version_id": st["current_version_id"], "ops": [{"op": "add_scenario", "scenario": bad}]})
+    assert r.status_code == 400 and "cells made in India" in r.text
+
+
 def test_journey_c_exchange_is_not_a_black_box(api):
     d = api.get("/api/v1/studies/ST-LFP-CASE/exchanges/X06").json()
     e = d["exchange"]
@@ -168,7 +185,15 @@ def test_supply_chain_reconciles_and_moves_the_cell_plant(api):
     cell = lambda net: next(n for n in net["nodes"] if n["id"] == "HUB:cell")  # noqa: E731
     dom = api.get("/api/v1/studies/ST-LFP-CASE/supply-chain?scenario_id=SC-DOMESTIC-CELLS").json()
     assert cell(b)["region"] == "CN" and cell(dom)["region"].startswith("IN")
-    assert {i["exchange_id"] for i in b["inactive"]} == {"X14", "X23", "X24", "X25"}
+    assert {i["exchange_id"] for i in b["inactive"]} == {"X14", "X23", "X24", "X25", "X27", "X28", "X29", "X30", "X31", "X32"}
+    # Made in India: the Indian-made cathode material and aluminium reach the Indian cell plant by road, not by sea
+    mii = api.get("/api/v1/studies/ST-LFP-CASE/supply-chain?scenario_id=SC-MADE-IN-INDIA").json()
+    assert mii["reconciles"] and cell(mii)["region"].startswith("IN")
+    target = {n["id"]: n["target"] for n in mii["nodes"]}
+    node = lambda xid: next(n for n in mii["nodes"] if n.get("exchange_id") == xid)  # noqa: E731
+    assert target[node("X27")["id"]] == node("X32")["id"] and target[node("X32")["id"]] == "HUB:cell"
+    assert target[node("X01")["id"]] == node("X30")["id"] and node("X30")["region"] == "INTL"
+    assert {i["exchange_id"] for i in mii["inactive"]} >= {"X06", "X09", "X12", "X13", "X23", "X24"}
     assert api.get("/api/v1/studies/NOPE/supply-chain").status_code == 404
 
 

@@ -3,7 +3,7 @@
 This file has two parts:
 
 - **[Part 1](#part-1-terminology)** explains every term used in the project, grouped by topic, with what each one means in HaritVahan.
-- **[Part 2](#part-2-how-we-implemented-the-solution)** explains how the solution is built, step by step, and ends with a worked example of where the headline number, 90.1 kg CO₂e per kWh, comes from.
+- **[Part 2](#part-2-how-we-implemented-the-solution)** explains how the solution is built, step by step, and ends with a worked example of where the headline number, 88.5 kg CO₂e per kWh, comes from.
 
 All numbers here come from the running application and the repository's reference data (`data/reference/`). For the product overview see [product.md](product.md); for the finale demo see [demo.md](demo.md).
 
@@ -49,7 +49,7 @@ All numbers here come from the running application and the repository's referenc
 | **Design exclusion** | Something left out because of how the representative product is designed | The e-2W/3W pack is air-cooled, so liquid coolant is excluded (ADR-0010) |
 | **Foreground and background data** | Foreground: the system you model yourself (quantities). Background: generic datasets for upstream supply chains (factors) | Quantities come from cell and pack designs; factors from published datasets |
 | **Primary and secondary data** | Primary: measured directly for this system. Secondary: taken from literature or databases | Most inputs are secondary today; see provenance classes below |
-| **Contribution analysis / hotspot** | Splitting a total into what each input adds, to find the biggest drivers | Three inputs make up 63% of the baseline |
+| **Contribution analysis / hotspot** | Splitting a total into what each input adds, to find the biggest drivers | Three inputs make up 64% of the baseline |
 | **Reconciliation** | Checking that the parts add up to the whole | Contributions must equal the total within 10⁻⁹, or the calculation fails |
 
 ### 1.2 Data quality and provenance
@@ -64,8 +64,9 @@ All numbers here come from the running application and the repository's referenc
 | **Unresolved** | No traceable value exists | Excluded from the total with a warning, **never counted as zero** (pack-assembly electricity, X20) |
 | **Effective class** | The class used when one input mixes classes | The least India-specific of the exchange's class and the factor component's class |
 | **Provenance share** | How much of a result rests on each class | Share = positive contributions in that class ÷ all positive contributions. Weighted by contribution at factor-component level, never by counting rows; credits are left out of the denominator |
+| **Emission-factor origin (second lens)** | The same contributions grouped by where the emission factor alone comes from, whatever the quantity basis | Shown beside the classes, never instead of them (ADR-0016). Example: 45.4% of the Made-in-India result is computed with Indian Primary factors, although no exchange is Indian Primary, because the quantities still come from global designs |
 | **Blended framework** | A model that mixes Indian and global data, and says so | Shown whenever any proxy or adapted input remains; HaritVahan never claims to be a wholly Indian-primary database |
-| **Source register** | The list of every document the model uses | `data/reference/sources.json`: 74 records, 354 values |
+| **Source register** | The list of every document the model uses | `data/reference/sources.json`: 80 records, 407 values |
 | **Source record** | One document in the register | Publisher, title, link, type, access method, licence, allowed use, attribution, dates, geography, limitations, status |
 | **Locator** | Where in the document a value appears | A page, table or figure, so a person can re-verify it |
 | **Values used** | The exact values taken from a source | Each with a key, value, unit and locator |
@@ -83,17 +84,17 @@ All numbers here come from the running application and the repository's referenc
 
 | Term | Meaning | In HaritVahan |
 |---|---|---|
-| **Deterministic result** | The single answer from the central value of every input | 90.1 kg CO₂e per kWh for the baseline |
+| **Deterministic result** | The single answer from the central value of every input | 88.5 kg CO₂e per kWh for the baseline |
 | **Uncertainty** | How much the answer could vary because the input data are imperfect | Estimated by Monte Carlo from pedigree scores and evidence-based ranges |
-| **Scenario spread** | How much the answer changes between deliberate choices (where cells are made, which grid) | Shown on its own chart (75.4–104.2) and never merged with data uncertainty |
+| **Scenario spread** | How much the answer changes between deliberate choices (where cells are made, which grid) | Shown on its own chart (73.7–115.9) and never merged with data uncertainty |
 | **Probability distribution** | The range of values an input can take and how likely each is | Lognormal (from pedigree scores), triangular (low, most likely, high), uniform, normal |
 | **σ ln and GSD** | The spread of a lognormal distribution: σ in log space, and the geometric standard deviation e^σ | Graphite quantity: σ ln 0.055, GSD 1.056, so 95% of draws lie within ×/÷ 1.116 |
 | **Not quantified** | An input with no evidence for a range | Held fixed and listed, never given an invented spread |
 | **Monte Carlo simulation** | Rerunning the calculation thousands of times with inputs drawn from their distributions | 10,000 runs by default |
 | **Seed** | The starting number of the random generator; the same seed gives the same draws | 20261216, with NumPy's PCG64 generator, so the result reproduces exactly |
 | **Shared sampling** | One random draw per factor per run, used by every exchange that uses that factor | Keeps correlated inputs consistent |
-| **Median, mean** | The middle value of the runs; the average | Median 91.7, mean 91.9 |
-| **Percentiles (P5, P95)** | The value below which 5% (or 95%) of runs fall | P5 85.3, P95 99.0: 90% of runs fall in between |
+| **Median, mean** | The middle value of the runs; the average | Median 90.6, mean 90.8 |
+| **Percentiles (P5, P95)** | The value below which 5% (or 95%) of runs fall | P5 84.2, P95 97.9: 90% of runs fall in between |
 | **Standard deviation, coefficient of variation (CV)** | The typical distance from the mean; the standard deviation divided by the mean | Standard deviation 4.2, CV 4.5% |
 | **Histogram** | A bar chart of how often each range of results occurred | 40 bins on the Overview and Results |
 | **Sensitivity analysis** | Finding which inputs drive the uncertainty | Spearman rank correlation for every sampled input |
@@ -129,10 +130,10 @@ All numbers here come from the running application and the repository's referenc
 | **Nominal pack energy (kWh)** | The rated energy a pack stores | The functional unit: 1 kWh |
 | **e-2W, e-3W** | Electric two-wheelers (scooters, motorcycles) and three-wheelers (autos, cargo) | The case-study pack is for these vehicles |
 | **LFP** | Lithium iron phosphate, a cathode chemistry: cobalt-free, robust, lower energy density | The case-study chemistry |
-| **NMC811** | Lithium nickel manganese cobalt oxide, 8 parts nickel to 1 manganese to 1 cobalt: higher energy density | The chemistry variant: 97.7 kg CO₂e per kWh |
+| **NMC811** | Lithium nickel manganese cobalt oxide, 8 parts nickel to 1 manganese to 1 cobalt: higher energy density | The chemistry variant: 96.3 kg CO₂e per kWh |
 | **Cathode active material (CAM)** | The material at the positive electrode that stores lithium | LFP cathode: 14.4 kg CO₂e per kWh of pack |
 | **Anode, graphite** | The negative electrode material | 75% synthetic and 25% natural graphite in the case study: 20.5 kg CO₂e per kWh |
-| **Synthetic and natural graphite** | Synthetic graphite is made by heating carbon to very high temperatures (energy-intensive); natural graphite is mined and purified | Natural graphite only: 75.4 kg CO₂e per kWh (−16.3%) |
+| **Synthetic and natural graphite** | Synthetic graphite is made by heating carbon to very high temperatures (energy-intensive); natural graphite is mined and purified | Natural graphite only: 73.7 kg CO₂e per kWh (−16.6%) |
 | **Binders: PVDF, CMC, SBR** | Polymers that hold electrode particles together | PVDF on the cathode; CMC and SBR on the anode |
 | **Conductive carbon black** | Carbon added to help electrons move | Below the cut-off; excluded with a logged reason |
 | **Current collectors** | Thin metal foils carrying current out of the electrodes | Aluminium foil (cathode), copper foil (anode) |
@@ -153,15 +154,18 @@ All numbers here come from the running application and the repository's referenc
 
 | Term | Meaning | In HaritVahan |
 |---|---|---|
-| **Scenario** | A named, saved set of choices and parameter changes | 11 templates; each records an owner, a confidence level and sources |
+| **Scenario** | A named, saved set of choices and parameter changes | 12 templates; each records an owner, a confidence level and sources |
 | **Baseline scenario** | The reference case every scenario is compared with | Cells imported from China, CEA v22.0, all-India losses |
 | **Parameter, override** | A named input (such as a distance) and a scenario's changed value for it | Overrides are checked against stated bounds and whether the parameter may be changed |
 | **Cell origin** | Where cells are manufactured | Imported (China grid plus a sea leg) or domestic (Indian grid) |
+| **Cell-material sourcing, Made-in-India pathway** | Whether the cathode material and the aluminium foil and can are imported or made in India | `INDIA_LOCALISED` needs domestic cells. It swaps in Indian cathode material (13.8 kg CO₂e/kg, Verma et al. 2026) and Indian primary aluminium (18.1, CCTS baselines). Graphite, copper foil, electrolyte and separator stay imported. Total 115.9, 68% on Indian data |
+| **CCTS, GEI** | India's Carbon Credit Trading Scheme, and the greenhouse-gas emission intensity (t CO₂e per tonne of product) it notifies for each obligated plant | The 2023-24 baselines of all 8 aluminium smelters and 5 refineries give the Indian aluminium factor |
+| **PLI-ACC** | The Production Linked Incentive scheme for Advanced Chemistry Cell batteries, which rewards cell making and local value addition in India | The policy reason for the Made-in-India pathway |
 | **Tonne-km** | One tonne moved one kilometre: the unit of freight | Road freight factor per tonne-km (India GHG Platform 2015), divided by the assumed payload |
 | **TEU, TEU-km** | Twenty-foot equivalent unit: one standard container. TEU-km is one container moved one km | Sea freight uses GLEC Framework v3.1 factors per TEU-km divided by the assumed cargo per TEU (10 t); TEU-km is never converted to tonne-km by a unit rule |
 | **GLEC Framework** | The Global Logistics Emissions Council's freight emissions method | Source of the container-ship factors |
 | **Rail gap** | No traceable Indian rail freight factor exists | Choosing rail marks the road legs unresolved, with a warning, instead of inventing a value |
-| **Recycled content** | The share of a metal that comes from scrap instead of ore | Aluminium and steel at 20%: 87.6 kg CO₂e per kWh (−2.8%) |
+| **Recycled content** | The share of a metal that comes from scrap instead of ore | Aluminium and steel at 20%: 85.8 kg CO₂e per kWh (−3.0%) |
 | **End of life (EOL)** | What happens after use: collection, recycling, disposal | A separate extension, never added to the core total |
 | **BWMR 2022** | India's Battery Waste Management Rules 2022, which put producers responsible for collecting and recycling batteries (extended producer responsibility) and set minimum material-recovery targets | Recovery targets of 70%, 80% and 90% by dry weight are scenario options |
 | **Avoided burden, credit** | Recycled material replaces new material, so the emissions of making the new material are counted as avoided | Credits for aluminium and steel only, with a net-scrap correction (EN 15804 Module D style); copper, active materials and stainless steel are listed as not credited |
@@ -204,7 +208,7 @@ The 17 checks are listed in [Part 2, step 7](#step-7-validate).
 | **Well-to-wheel (WTW)** | Fuel supply (well-to-tank) plus burning it (tank-to-wheel) | Fuel supply of 19.3 g CO₂e/MJ for petrol and diesel, 15 for CNG |
 | **E20** | Petrol with 20% ethanol | Ethanol at 40 g CO₂e/MJ over its life cycle: 2.56 kg CO₂e per litre of E20 |
 | **Electricity settings** | Three grids for charging electric cars | Today's grid 0.889 kg CO₂e/kWh; decarbonising grid 0.721 (3.4% lower each year, averaged over 12.5 years); rooftop solar 0.041 (IPCC AR5 median) |
-| **Payback (break-even) distance** | How far an electric car must drive before its larger production footprint is paid back by lower driving emissions | Windsor against Scorpio-N: about 9,000 km; "no payback" if the lines do not cross within 6,00,000 km |
+| **Payback (break-even) distance** | How far an electric car must drive before its larger production footprint is paid back by lower driving emissions | Windsor against Scorpio-N: about 8,000 km; "no payback" if the lines do not cross within 6,00,000 km |
 | **Probability lower** | The share of Monte Carlo runs in which the electric car is lower than the other car | Windsor against Scorpio-N: 100%; against Hycross: 73% |
 | **Recyclability index** | 10 × mass recovered as material at end of life ÷ kerb mass | 7.7–7.9 out of 10; energy recovery does not count |
 | **Recovery rates** | Share of each material recovered as material in India today | Steel 95%, aluminium 90%, copper 85%, plastics 15%, glass 20%, traction battery 90% (the BWMR minimum) |
@@ -237,7 +241,7 @@ The 17 checks are listed in [Part 2, step 7](#step-7-validate).
 | **React, TypeScript, esbuild** | A UI library, typed JavaScript, and a fast bundler | The workbench |
 | **Hash URL state** | Keeping the page, study, scenario, filters and tabs in the address | Every view can be linked and bookmarked |
 | **Design tokens, themes** | Named colours, sizes and spacing used everywhere | Paper and Night themes; provenance shown as colour + texture + code |
-| **Container (OCI image), Docker, Podman** | A packaged application that runs the same everywhere | Image `haritvahan:1.2.0`; data in the `/data` volume |
+| **Container (OCI image), Docker, Podman** | A packaged application that runs the same everywhere | Image `haritvahan:1.3.0`; data in the `/data` volume |
 | **CI** | Continuous integration: tests run automatically on every push | GitHub Actions: Python tests and data-drift check, web checks, browser journeys, container build and smoke test |
 | **Unit, integration, contract, regression, end-to-end tests** | Tests of a single function, of the API, of data formats, against known-good results, and of whole user journeys in a browser | 201 Python, 31 front-end and 19 browser tests |
 | **ADR** | Architecture decision record: a short note of a hard-to-reverse choice and why | 15 records in `docs/decisions/` |
@@ -253,8 +257,8 @@ The 17 checks are listed in [Part 2, step 7](#step-7-validate).
 ```text
  Source documents          Evidence register          Reference data            Studies
  CEA, IPCC, papers,  ──►   sources.json        ──►    factors, electricity, ──► product system,
- specs, road tests          74 records,                case studies,             inventory, scenarios
-                            354 values + locators      benchmarks, cars          (immutable versions)
+ specs, road tests          80 records,                case studies,             inventory, scenarios
+                            407 values + locators      benchmarks, cars          (immutable versions)
                                                                                      │
                                                                                      ▼
  Workbench  ◄──  API  ◄──  Exports  ◄──  Validation  ◄──  Monte Carlo  ◄──  Engine  ◄──  Scenario resolver
@@ -292,6 +296,7 @@ Four principles shaped every step:
 The **scenario resolver** (`lca_core/scenarios/resolver.py`) applies a scenario's settings:
 
 - **Cell origin:** it switches between imported cells (China-grid electricity, then finished cells shipped to Chennai and trucked to the pack plant) and domestic cells (Indian-grid electricity, with cell materials shipped to Chennai and trucked to an Indian cell plant).
+- **Cell materials:** with domestic cells, the Made-in-India pathway swaps the imported cathode material, aluminium foil and can for India-made ones with the same quantities and Indian factors. It splits the freight into a sea leg for what is still imported and a road leg from Indian suppliers (ADR-0016).
 - **Overrides and gaps:** parameter overrides are checked against their bounds. Rail marks road legs unresolved, because no Indian rail factor is sourced.
 - **Grid:** it picks the CEA edition and the loss option.
 
@@ -324,6 +329,7 @@ The API saves each calculation as an **immutable run**. Identical inputs return 
 
 - **Rules for each exchange:** `lca_core/provenance/rules.py` rejects a missing class or source, an adapted value without an adaptation note, a proxy without a reason, synthetic data labelled as primary, and "Indian Primary" data that is not Indian.
 - **Shares (ADR-0007):** every positive contribution is attributed to the effective class of each factor component, the least India-specific of the exchange's and the component's classes. An "adapted" Indian electricity exchange therefore still shows its global-proxy upstream part honestly.
+- **Second lens (ADR-0016):** the same contributions are also grouped by the class of the emission factor alone. This shows how much of the result is computed with Indian emission data even where the quantity is global. It sits beside the shares and never replaces them.
 
 ### Step 6: quantify uncertainty
 
@@ -383,7 +389,7 @@ The API saves each calculation as an **immutable run**. Identical inputs return 
 `lca_core/vehicles/` reuses the engine's results:
 
 - **Data as recipes:** every value in `vehicles.json` is a recipe pointing into the register: a source key, a scaled value, a mean of several sources, a battery-size adjustment, or a peer-ratio estimate. Bare numbers are rejected.
-- **Battery:** pack size × the core engine's own pack result (LFP 90.1, NMC811 97.7 kg CO₂e per kWh) with their Monte Carlo ranges. Hybrid packs are counted by mass.
+- **Battery:** pack size × the core engine's own pack result (LFP 88.5, NMC811 96.3 kg CO₂e per kWh) with their Monte Carlo ranges. Hybrid packs are counted by mass.
 - **Rest of production:**
   - powertrain parts are sized from each car's specification; the body takes the rest of the kerb weight;
   - each part's materials × material factors (for example Indian steel 2.54 and aluminium 7.75 kg CO₂e/kg at a 50% recycled share);
@@ -410,18 +416,18 @@ The API saves each calculation as an **immutable run**. Identical inputs return 
 
 The model takes added cars as a separate layer, and each one draws its random inputs from its own stream, seeded by the run seed and the car's id. **Adding or removing a car never changes a curated car's result**, and tests check this.
 
-### Worked example: where 90.1 comes from
+### Worked example: where 88.5 comes from
 
 **By stage** (baseline, kg CO₂e per kWh of pack):
 
 | Stage | kg CO₂e | Share |
 |---|---:|---:|
 | Raw-material extraction | inside the material datasets | — |
-| Material processing | 66.3 | 73.6% |
-| Cell and component manufacture | 23.3 | 25.9% |
+| Material processing | 64.6 | 73.1% |
+| Cell and component manufacture | 23.3 | 26.4% |
 | Pack assembly | 0 (X20 unresolved, excluded and flagged) | — |
 | Inbound logistics to the factory gate | 0.5 | 0.5% |
-| **Total** | **90.1** | |
+| **Total** | **88.5** | |
 
 **The largest exchanges:**
 
@@ -433,10 +439,12 @@ The model takes added cars as a separate layer, and each one draws its random in
 | X12 Cell housing (aluminium can) | quantity × the aluminium factor | 11.9 |
 | X10 Electrolyte | quantity × the electrolyte factor | 5.1 |
 
-These five make up 73.6 of the 90.1. All of them are global proxies, which is why the baseline is 99.8% Global Proxy. Only the Indian road-freight legs (0.2%) count as Indian Adapted.
+These five make up 73.6 of the 88.5. All of them are made in China in this scenario and are global proxies, which is why 95.7% of the baseline is Global Proxy. The Indian Adapted 4.3% is the India-located part: pack steel (2.6, Ministry of Steel average 2.54 kg CO₂/kg), stainless parts (1.0, Jindal Stainless's inventory) and the Indian road-freight legs.
 
-**What changes when cells are made in India.** X13 is replaced by X14: 37.5 kWh per kWh × 0.889 kg CO₂e/kWh = 33.3. Finished cells are no longer shipped; cell materials are shipped to Chennai and trucked to the Indian cell plant instead. The total becomes 101.7 (+12.8%), and the Indian Adapted share rises to 30.6%, because the delivered Indian electricity is now in the inventory.
+**What changes when cells are made in India.** X13 is replaced by X14: 37.5 kWh per kWh × 0.889 kg CO₂e/kWh = 33.3. Finished cells are no longer shipped; cell materials are shipped to Chennai and trucked to the Indian cell plant instead. The total becomes 100.0 (+13.1%), and the Indian Adapted share rises to 34.7%, because the delivered Indian electricity is now in the inventory.
 
-**How sure we are.** Across 10,000 runs the median is 91.7, and 90% of runs fall between 85.3 and 99.0. The median sits slightly above 90.1 because the lognormal and triangular spreads are skewed upward (cell production energy can rise to 55 kWh per kWh but fall only to 30). Cell production energy drives most of the spread, so metered data from a cell plant would narrow it the most.
+**What changes when the cathode material and aluminium are made in India too.** X06 becomes X27: 1.894 kg per kWh × 13.81 kg CO₂e/kg = 26.1 (Indian grid; global dataset 14.4). X12 becomes X29: 0.861 kg per kWh × 18.12 = 15.6 (CCTS smelter and refinery baselines; global 11.9). The foil, X28, is 2.1. The total becomes 115.9 (+31.1%). The Indian Adapted share is 68.0%, and 45.4% of the result is computed with Indian Primary emission factors. The lesson is that localising on today's coal-heavy supply raises the footprint, so clean power has to come with it.
 
-**How to check it yourself.** Open the Overview and click the headline to see the stage table. Click a stage, then an exchange, then its source: four clicks from 90.1 to the document and its locator. Or export the ZIP package and run `python reproduce.py package.json`, which rebuilds 90.110920024 from the exported inputs and prints MATCH.
+**How sure we are.** Across 10,000 runs the median is 90.6, and 90% of runs fall between 84.2 and 97.9. The median sits slightly above 88.5 because the lognormal and triangular spreads are skewed upward (cell production energy can rise to 55 kWh per kWh but fall only to 30). Cell production energy drives most of the spread, so metered data from a cell plant would narrow it the most.
+
+**How to check it yourself.** On the Overview, select "Show how this total is built" to see the stage table. Select a stage, then an exchange, then its source: four clicks from 88.5 to the document and its locator. Or export the ZIP package and run `python reproduce.py package.json`, which rebuilds 88.454941969 from the exported inputs and prints MATCH.

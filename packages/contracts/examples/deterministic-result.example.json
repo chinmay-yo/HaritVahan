@@ -17,9 +17,9 @@
     }
   },
   "pedigree_version": "ecoinvent-v3-pedigree-2013 (Weidema et al. 2013)",
-  "factor_library_version": "1.0.0",
+  "factor_library_version": "1.1.0",
   "electricity_model_version": "1.0.0",
-  "input_hash": "20cf298ebaf15e1d82454c4ab6972df2b0058bf80a83ef84781d5ddd7f389cd5",
+  "input_hash": "9397f93c0b642f36522de7d0e2f99c4f65aca9501a2beee042ade861a2961804",
   "calculated_at": "2026-12-13T00:00:00+00:00",
   "product_system": {
     "id": "PS-LFP-E2W3W-PACK",
@@ -34,6 +34,7 @@
     "kind": "BASELINE",
     "settings": {
       "cell_origin": "IMPORTED_CHINA",
+      "material_sourcing": "IMPORTED",
       "cea_edition": "CEA_V22_FY2025_26",
       "td_loss_option": "ALL_INDIA_TD_2022_23",
       "include_non_co2": true,
@@ -74,7 +75,7 @@
     "cut_off_rule": "Exclude flows below ~1% of mass AND of GHG where evidence supports; every exclusion logged."
   },
   "total": {
-    "value": 90.11092002430902,
+    "value": 88.4549419689372,
     "unit": "kgCO2e",
     "per": "1 kWh of nominal battery-pack energy",
     "label": "Core cradle-to-gate GWP100"
@@ -112,6 +113,7 @@
             "gwp": 1.0,
             "value": 20.1225,
             "provenance_class": "GLOBAL_PROXY",
+            "factor_origin": "GLOBAL_PROXY",
             "source_ids": [
               "SRC-MEE-2022-GRID"
             ],
@@ -127,6 +129,7 @@
             "gwp": 29.8,
             "value": 0.006239859521331946,
             "provenance_class": "GLOBAL_PROXY",
+            "factor_origin": "GLOBAL_PROXY",
             "source_ids": [
               "SRC-IPCC-2006-V2",
               "SRC-IPCC-AR6-WG1-CH7"
@@ -143,6 +146,7 @@
             "gwp": 273.0,
             "value": 0.08574572060353798,
             "provenance_class": "GLOBAL_PROXY",
+            "factor_origin": "GLOBAL_PROXY",
             "source_ids": [
               "SRC-IPCC-2006-V2",
               "SRC-IPCC-AR6-WG1-CH7"
@@ -159,6 +163,7 @@
             "gwp": 1.0,
             "value": 1.5886110075,
             "provenance_class": "GLOBAL_PROXY",
+            "factor_origin": "GLOBAL_PROXY",
             "source_ids": [
               "SRC-IPCC-AR5-WG3-A3"
             ],
@@ -203,6 +208,7 @@
             "gwp": 1.0,
             "value": 19.031220657277,
             "provenance_class": "GLOBAL_PROXY",
+            "factor_origin": "GLOBAL_PROXY",
             "source_ids": [
               "SRC-EES-2025-LFP",
               "SRC-KALLITSIS-2024"
@@ -219,6 +225,7 @@
             "gwp": 1.0,
             "value": 1.440610328638498,
             "provenance_class": "GLOBAL_PROXY",
+            "factor_origin": "GLOBAL_PROXY",
             "source_ids": [
               "SRC-EES-2025-LFP",
               "SRC-KALLITSIS-2024"
@@ -247,8 +254,8 @@
       {
         "key": "MATERIAL_PROCESSING",
         "label": "Material processing",
-        "value": 66.29021681891506,
-        "share": 0.735651315079594,
+        "value": 64.63423876354325,
+        "share": 0.7307024042392217,
         "exchange_ids": [
           "X01",
           "X02",
@@ -269,7 +276,7 @@
         "key": "CELL_COMPONENT_MANUFACTURE",
         "label": "Cell / component manufacture",
         "value": 23.339821475208947,
-        "share": 0.2590121315919604,
+        "share": 0.26386113602793626,
         "exchange_ids": [
           "X13",
           "X17"
@@ -288,7 +295,7 @@
         "key": "INBOUND_LOGISTICS",
         "label": "Inbound logistics to factory gate",
         "value": 0.4808817301850001,
-        "share": 0.005336553328445361,
+        "share": 0.005436459732841967,
         "exchange_ids": [
           "X21",
           "X22",
@@ -302,25 +309,25 @@
         "key": "cell",
         "label": "cell",
         "value": 61.026674509650505,
-        "share": 0.6772395009748815
+        "share": 0.6899182018691651
       },
       {
         "key": "cell_manufacturing",
         "label": "cell_manufacturing",
         "value": 21.803096587624868,
-        "share": 0.24195842836520917
+        "share": 0.2464881679000081
       },
       {
         "key": "pack",
         "label": "pack",
-        "value": 6.800267196848638,
-        "share": 0.07546551733146377
+        "value": 5.144289141476829,
+        "share": 0.05815717049798476
       },
       {
         "key": "logistics",
         "label": "logistics",
         "value": 0.4808817301850001,
-        "share": 0.005336553328445361
+        "share": 0.005436459732841967
       }
     ],
     "by_material": [
@@ -328,123 +335,123 @@
         "key": "electricity",
         "label": "electricity",
         "value": 21.803096587624868,
-        "share": 0.24195842836520917
+        "share": 0.2464881679000081
       },
       {
         "key": "graphite",
         "label": "graphite",
         "value": 20.4718309859155,
-        "share": 0.22718479603130073
+        "share": 0.2314379562094406
       },
       {
         "key": "cam_lfp",
         "label": "cam_lfp",
         "value": 14.391236306729263,
-        "share": 0.1597057970648504
+        "share": 0.16269567291992623
       },
       {
         "key": "aluminium",
         "label": "aluminium",
         "value": 11.877934272300472,
-        "share": 0.13181459327122824
+        "share": 0.13428231377362337
       },
       {
         "key": "electrolyte",
         "label": "electrolyte",
         "value": 5.060219092331769,
-        "share": 0.056155448096264965
+        "share": 0.057206742548186515
       },
       {
         "key": "copper_foil",
         "label": "copper_foil",
         "value": 3.574123630672927,
-        "share": 0.03966360158911643
+        "share": 0.04040614974263456
       },
       {
-        "key": "stainless_steel",
-        "label": "stainless_steel",
-        "value": 3.032665650897469,
-        "share": 0.03365480732057062
+        "key": "steel",
+        "label": "steel",
+        "value": 2.599278308372663,
+        "share": 0.029385337331242087
       },
       {
         "key": "pvdf",
         "label": "pvdf",
         "value": 2.4063901930099116,
-        "share": 0.02670475667500393
-      },
-      {
-        "key": "steel",
-        "label": "steel",
-        "value": 2.2308766583670887,
-        "share": 0.024757006784141923
+        "share": 0.02720470037564397
       },
       {
         "key": "aluminium_foil",
         "label": "aluminium_foil",
         "value": 1.8037558685446013,
-        "share": 0.020017061950516165
+        "share": 0.02039180432878502
       },
       {
         "key": "electronics",
         "label": "electronics",
         "value": 1.5367248875840798,
-        "share": 0.01705370322675122
+        "share": 0.017372968127928146
       },
       {
         "key": "separator",
         "label": "separator",
         "value": 1.3000000182576943,
-        "share": 0.014426664580796602
+        "share": 0.014696748302816323
+      },
+      {
+        "key": "stainless_steel",
+        "label": "stainless_steel",
+        "value": 1.008285945520086,
+        "share": 0.011398865038814527
       },
       {
         "key": "sea_freight",
         "label": "sea_freight",
         "value": 0.29997127656000006,
-        "share": 0.0033289114846355742
+        "share": 0.003391232529046723
       },
       {
         "key": "road_freight",
         "label": "road_freight",
         "value": 0.180910453625,
-        "share": 0.0020076418438097865
+        "share": 0.002045227203795244
       },
       {
         "key": "cmc",
         "label": "cmc",
         "value": 0.10140845070422534,
-        "share": 0.00112537360263183
+        "share": 0.0011464418883439778
       },
       {
         "key": "sbr",
         "label": "sbr",
         "value": 0.039775691184141884,
-        "share": 0.0004414081131722069
+        "share": 0.0004496717797645489
       }
     ],
     "by_flow_category": [
       {
         "key": "MATERIAL",
         "label": "MATERIAL",
-        "value": 66.29021681891506,
-        "share": 0.735651315079594
+        "value": 64.63423876354325,
+        "share": 0.7307024042392217
       },
       {
         "key": "ELECTRICITY",
         "label": "ELECTRICITY",
         "value": 21.803096587624868,
-        "share": 0.24195842836520917
+        "share": 0.2464881679000081
       },
       {
         "key": "COMPONENT",
         "label": "COMPONENT",
         "value": 1.5367248875840798,
-        "share": 0.01705370322675122
+        "share": 0.017372968127928146
       },
       {
         "key": "TRANSPORT",
         "label": "TRANSPORT",
         "value": 0.4808817301850001,
-        "share": 0.005336553328445361
+        "share": 0.005436459732841967
       }
     ],
     "by_scope_level": [
@@ -452,59 +459,59 @@
         "key": "CELL",
         "label": "CELL",
         "value": 82.82977109727537,
-        "share": 0.9191979293400907
+        "share": 0.9364063697691731
       },
       {
         "key": "PACK",
         "label": "PACK",
-        "value": 6.800267196848638,
-        "share": 0.07546551733146377
+        "value": 5.144289141476829,
+        "share": 0.05815717049798476
       },
       {
         "key": "LOGISTICS",
         "label": "LOGISTICS",
         "value": 0.4808817301850001,
-        "share": 0.005336553328445361
+        "share": 0.005436459732841967
       }
     ],
     "by_data_status": [
       {
         "key": "SOURCED",
         "label": "SOURCED",
-        "value": 89.63003829412402,
-        "share": 0.9946634466715546
+        "value": 87.9740602387522,
+        "share": 0.994563540267158
       },
       {
         "key": "ASSUMPTION",
         "label": "ASSUMPTION",
         "value": 0.4808817301850001,
-        "share": 0.005336553328445361
+        "share": 0.005436459732841967
       }
     ],
     "by_gas": [
       {
         "key": "CO2E",
-        "gas_amount_kg": 69.71552399055915,
-        "value": 69.71552399055915,
-        "share": 0.7736634358161268
+        "gas_amount_kg": 65.46026762681467,
+        "value": 65.46026762681467,
+        "share": 0.7400408181806553
       },
       {
         "key": "CO2",
-        "gas_amount_kg": 20.303410453625,
-        "value": 20.303410453625,
-        "share": 0.22531576026687766
+        "gas_amount_kg": 22.902688761997663,
+        "value": 22.902688761997663,
+        "share": 0.2589192672811929
       },
       {
         "key": "N2O",
         "gas_amount_kg": 0.00031408688865764827,
         "value": 0.08574572060353798,
-        "share": 0.000951557486932844
+        "share": 0.0009693717354271667
       },
       {
         "key": "CH4_FOSSIL",
         "gas_amount_kg": 0.00020939125910509886,
         "value": 0.006239859521331946,
-        "share": 6.924643006251221e-05
+        "share": 7.054280272461434e-05
       }
     ],
     "by_characterisation_basis": [
@@ -512,37 +519,37 @@
         "key": "ecoinvent-based, as reported",
         "label": "ecoinvent-based, as reported",
         "value": 49.288575899843515,
-        "share": 0.5469767247581874
+        "share": 0.5572167569467428
       },
       {
         "key": "CO2 only (GWP = 1)",
         "label": "CO2 only (GWP = 1)",
-        "value": 20.303410453625,
-        "share": 0.22531576026687766
+        "value": 22.902688761997663,
+        "share": 0.2589192672811929
       },
       {
         "key": "ReCiPe 2016 (H) climate change",
         "label": "ReCiPe 2016 (H) climate change",
         "value": 10.438098591549297,
-        "share": 0.11583611163589756
+        "share": 0.11800469661960608
       },
       {
         "key": "As reported (basis unspecified)",
         "label": "As reported (basis unspecified)",
-        "value": 8.100267215106332,
-        "share": 0.08989218191226037
+        "value": 3.8450108513618604,
+        "share": 0.043468581469559
       },
       {
         "key": "IPCC AR5 (life-cycle medians)",
         "label": "IPCC AR5 (life-cycle medians)",
         "value": 1.5886110075,
-        "share": 0.01762950602514594
+        "share": 0.017959550615700745
       },
       {
         "key": "IPCC AR6 GWP100",
         "label": "IPCC AR6 GWP100",
         "value": 0.39195685668487,
-        "share": 0.00434971540163093
+        "share": 0.0044311470671985044
       }
     ],
     "by_provenance": [
@@ -555,22 +562,43 @@
       {
         "key": "INDIAN_ADAPTED",
         "label": "Indian Adapted",
-        "value": 0.180910453625,
-        "share": 0.0020076418438097865
+        "value": 3.7884747075177487,
+        "share": 0.04282942957385185
       },
       {
         "key": "GLOBAL_PROXY",
         "label": "Global Proxy",
-        "value": 89.93000957068404,
-        "share": 0.9979923581561901
+        "value": 84.66646726141947,
+        "share": 0.9571705704261482
+      }
+    ],
+    "by_factor_origin": [
+      {
+        "key": "INDIAN_PRIMARY",
+        "label": "Indian Primary",
+        "value": 3.7884747075177487,
+        "share": 0.04282942957385185
+      },
+      {
+        "key": "INDIAN_ADAPTED",
+        "label": "Indian Adapted",
+        "value": 0.0,
+        "share": 0.0
+      },
+      {
+        "key": "GLOBAL_PROXY",
+        "label": "Global Proxy",
+        "value": 84.66646726141947,
+        "share": 0.9571705704261482
       }
     ]
   },
   "provenance_share_method": "Share(class) = \u03a3 positive characterised contributions attributed to the class \u00f7 \u03a3 all positive contributions inside the core cradle-to-gate boundary. Attribution is made at the factor-component level: the effective class of a component is the least India-specific of the exchange class and the component class (e.g. the coal fuel-chain uplift inside an Indian Adapted electricity exchange counts as Global Proxy). Negative contributions (credits) are reported separately and never enter the denominator. Row counts are never used.",
-  "positive_total": 90.11092002430904,
+  "factor_origin_method": "Emission-factor origin (ADR-0016): the same positive contributions grouped by the class of the emission-factor component alone (its own class, else the factor's provenance hint), ignoring where the quantity came from. It answers 'how much of the footprint is computed with Indian emission data?' and never replaces the inventory provenance share above, which needs Indian evidence for both the quantity and the factor.",
+  "positive_total": 88.45494196893722,
   "negative_total": 0.0,
   "synthetic_share": 0.0,
-  "assumption_share": 0.005336553328445361,
+  "assumption_share": 0.005436459732841967,
   "excluded": [
     {
       "exchange_id": "X04",
@@ -635,22 +663,52 @@
     {
       "exchange_id": "X14",
       "flow_name": "Electricity, cell manufacturing \u2014 India grid (domestic cells)",
-      "reason": "Inactive in this scenario ({'cell_origin': 'DOMESTIC_INDIA'})"
+      "reason": "Inactive in this scenario: applies only when cell origin = DOMESTIC_INDIA"
+    },
+    {
+      "exchange_id": "X27",
+      "flow_name": "LFP cathode active material \u2014 made in India",
+      "reason": "Inactive in this scenario: applies only when material sourcing = INDIA_LOCALISED"
+    },
+    {
+      "exchange_id": "X28",
+      "flow_name": "Aluminium current-collector foil \u2014 Indian primary aluminium",
+      "reason": "Inactive in this scenario: applies only when material sourcing = INDIA_LOCALISED"
+    },
+    {
+      "exchange_id": "X29",
+      "flow_name": "Cell housing (aluminium can) \u2014 Indian primary aluminium",
+      "reason": "Inactive in this scenario: applies only when material sourcing = INDIA_LOCALISED"
     },
     {
       "exchange_id": "X23",
       "flow_name": "Sea freight \u2014 imported cell materials \u2192 Chennai",
-      "reason": "Inactive in this scenario ({'cell_origin': 'DOMESTIC_INDIA'})"
+      "reason": "Inactive in this scenario: applies only when cell origin = DOMESTIC_INDIA; material sourcing = IMPORTED"
     },
     {
       "exchange_id": "X24",
       "flow_name": "Road freight \u2014 cell materials, Chennai port \u2192 Indian cell plant",
-      "reason": "Inactive in this scenario ({'cell_origin': 'DOMESTIC_INDIA'})"
+      "reason": "Inactive in this scenario: applies only when cell origin = DOMESTIC_INDIA; material sourcing = IMPORTED"
     },
     {
       "exchange_id": "X25",
       "flow_name": "Road freight \u2014 cells, Indian cell plant \u2192 pack plant",
-      "reason": "Inactive in this scenario ({'cell_origin': 'DOMESTIC_INDIA'})"
+      "reason": "Inactive in this scenario: applies only when cell origin = DOMESTIC_INDIA"
+    },
+    {
+      "exchange_id": "X30",
+      "flow_name": "Sea freight \u2014 still-imported cell materials (graphite, copper foil, electrolyte, separator, binders) \u2192 Chennai",
+      "reason": "Inactive in this scenario: applies only when material sourcing = INDIA_LOCALISED"
+    },
+    {
+      "exchange_id": "X31",
+      "flow_name": "Road freight \u2014 still-imported cell materials, Chennai port \u2192 Indian cell plant",
+      "reason": "Inactive in this scenario: applies only when material sourcing = INDIA_LOCALISED"
+    },
+    {
+      "exchange_id": "X32",
+      "flow_name": "Road freight \u2014 Indian-made cathode material and aluminium, Indian suppliers \u2192 cell plant",
+      "reason": "Inactive in this scenario: applies only when material sourcing = INDIA_LOCALISED"
     }
   ],
   "electricity": {
@@ -923,6 +981,59 @@
       }
     },
     {
+      "param_id": "localised_material_mass_kg_per_kwh",
+      "label": "Cell-material mass made in India (cathode material, aluminium foil and can)",
+      "value": 2.872196,
+      "unit": "kg",
+      "data_status": "SOURCED",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "uncertainty": {
+        "kind": "FIXED",
+        "source_ids": []
+      }
+    },
+    {
+      "param_id": "imported_material_mass_kg_per_kwh",
+      "label": "Cell-material mass still imported in the Made-in-India pathway",
+      "value": 2.789776,
+      "unit": "kg",
+      "data_status": "SOURCED",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-EES-2025-LFP"
+      ],
+      "uncertainty": {
+        "kind": "FIXED",
+        "source_ids": []
+      }
+    },
+    {
+      "param_id": "road_indian_materials_km",
+      "label": "Road distance, Indian cell-material suppliers \u2192 Indian cell plant",
+      "value": 1500.0,
+      "unit": "km",
+      "data_status": "ASSUMPTION",
+      "origin": "PRODUCT_SYSTEM",
+      "baseline_value": null,
+      "source_ids": [
+        "SRC-HV-ASSUMPTIONS"
+      ],
+      "uncertainty": {
+        "kind": "UNIFORM",
+        "low": 600.0,
+        "high": 2000.0,
+        "justification": "Assumption A8: Odisha/Chhattisgarh smelters to Tamil Nadu (\u22481,500\u20131,800 km) versus nearer cathode plants.",
+        "source_ids": [
+          "SRC-HV-ASSUMPTIONS"
+        ]
+      }
+    },
+    {
       "param_id": "grid_ef_CN",
       "label": "China national average grid CO2 factor (2022)",
       "value": 0.5366,
@@ -1059,9 +1170,9 @@
     }
   ],
   "reconciliation": {
-    "sum_of_contributions": 90.11092002430901,
-    "total": 90.11092002430902,
-    "abs_diff": 1.4210854715202004e-14,
+    "sum_of_contributions": 88.4549419689372,
+    "total": 88.4549419689372,
+    "abs_diff": 0.0,
     "tolerance": 1e-09,
     "ok": true
   },

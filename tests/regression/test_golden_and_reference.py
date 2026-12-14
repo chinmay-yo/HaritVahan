@@ -26,6 +26,8 @@ def test_deterministic_results_match_golden(psid):
             assert r["cell_level_subtotal"] == pytest.approx(exp["cell_level_subtotal"], abs=1e-9)
         for k, v in exp["provenance"].items():
             assert {p["key"]: p["share"] for p in r["contributions"]["by_provenance"]}[k] == pytest.approx(v, abs=1e-12)
+        for k, v in exp["factor_origin"].items():
+            assert {p["key"]: p["share"] for p in r["contributions"]["by_factor_origin"]}[k] == pytest.approx(v, abs=1e-12)
         assert sorted(u["exchange_id"] for u in r["unresolved"]) == exp["unresolved"]
         if "eol_net" in exp:
             assert r["eol_extension"]["net"] == pytest.approx(exp["eol_net"], abs=1e-9)

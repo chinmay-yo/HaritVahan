@@ -29,6 +29,8 @@
 .stat span { font-size: var(--fs-11); color: var(--muted); }
 .stat b { font-family: var(--font-figure); font-size: var(--fs-19); font-weight: 600; font-variant-numeric: tabular-nums; }
 .sentence { margin: 0; font-size: var(--fs-13); line-height: 1.5; color: var(--ink-2); }
+.originLens { display: grid; gap: var(--s-1); padding-top: var(--s-2); border-top: 1px solid var(--rule); }
+.originLabel { font-size: var(--fs-12); color: var(--muted); }
 
 .network { margin-bottom: var(--s-5); }
 

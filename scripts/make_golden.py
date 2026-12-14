@@ -16,7 +16,7 @@ from lca_core.calculation import calculate  # noqa: E402
 from lca_core.scenarios import resolve, scenario_from_template  # noqa: E402
 from lca_core.uncertainty import run_monte_carlo  # noqa: E402
 
-TEMPLATES = ["TPL-BASELINE", "TPL-DOMESTIC-CELLS", "TPL-CEA-V21", "TPL-CEA-V20", "TPL-HV-PLANT", "TPL-GENERATION-ONLY",
+TEMPLATES = ["TPL-BASELINE", "TPL-DOMESTIC-CELLS", "TPL-MADE-IN-INDIA", "TPL-CEA-V21", "TPL-CEA-V20", "TPL-HV-PLANT", "TPL-GENERATION-ONLY",
              "TPL-LOW-CARBON-SITE", "TPL-RECYCLED-CONTENT-2031", "TPL-NATURAL-GRAPHITE", "TPL-EOL-BWMR-90", "TPL-RAIL-DOMESTIC"]
 
 
@@ -30,6 +30,7 @@ def main() -> int:
             r = calculate(inv)
             entry = {"total": r["total"]["value"], "cell_level_subtotal": r["cell_level_subtotal"],
                      "provenance": {p["key"]: p["share"] for p in r["contributions"]["by_provenance"]},
+                     "factor_origin": {p["key"]: p["share"] for p in r["contributions"]["by_factor_origin"]},
                      "unresolved": sorted(u["exchange_id"] for u in r["unresolved"])}
             if r["eol_extension"]:
                 entry["eol_net"] = r["eol_extension"]["net"]

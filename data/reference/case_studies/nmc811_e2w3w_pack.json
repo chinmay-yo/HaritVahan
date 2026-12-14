@@ -869,31 +869,40 @@
           "basic_variance": 0.0006
         }
       },
-      "factor_id": "EF-STEEL",
-      "geography": "GLO",
-      "data_geography": "GLO",
+      "factor_id": "EF-STEEL-IN",
+      "geography": "IN",
+      "data_geography": "IN",
       "reference_year": 2025,
       "source_ids": [
-        "SRC-SHUKLA-2026-GREET"
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-MOS-STEEL-2024"
       ],
       "retrieved_at": "2026-12-13",
-      "provenance_class": "GLOBAL_PROXY",
-      "global_proxy": {
-        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
-        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack."
-      },
+      "provenance_class": "INDIAN_ADAPTED",
       "pedigree": {
         "reliability": 3,
         "completeness": 3,
         "temporal": 1,
-        "geographical": 4,
+        "geographical": 2,
         "technological": 4,
-        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components."
+        "notes": "BatPaC automotive pack proportions (global) with an Indian material factor."
       },
       "data_status": "SOURCED",
       "aggregates_stages": [
         "RAW_MATERIAL_EXTRACTION"
-      ]
+      ],
+      "adaptation": {
+        "method": "Bought from Indian suppliers (domestic freight leg): the BatPaC/GREET automotive pack proportion is kept for the quantity and the global steel factor is replaced by the Indian factor EF-STEEL-IN.",
+        "parameters": {
+          "quantity_basis": "BatPaC/GREET pack proportions (Shukla et al. 2026, Table S2)",
+          "indian_factor": "EF-STEEL-IN"
+        },
+        "equation": "kg per kWh (BatPaC share × pack mass) × EF_India",
+        "references": [
+          "SRC-MOS-STEEL-2024"
+        ],
+        "original_value_note": "Global factor used before register v1.2.0: EF-STEEL (2.18 kgCO2e/kg)."
+      }
     },
     {
       "exchange_id": "N16",
@@ -918,31 +927,40 @@
           "basic_variance": 0.0006
         }
       },
-      "factor_id": "EF-STAINLESS",
-      "geography": "GLO",
-      "data_geography": "GLO",
+      "factor_id": "EF-STAINLESS-IN",
+      "geography": "IN",
+      "data_geography": "IN",
       "reference_year": 2025,
       "source_ids": [
-        "SRC-SHUKLA-2026-GREET"
+        "SRC-SHUKLA-2026-GREET",
+        "SRC-JSL-ESG-FY25"
       ],
       "retrieved_at": "2026-12-13",
-      "provenance_class": "GLOBAL_PROXY",
-      "global_proxy": {
-        "reason": "No Indian e-2W/3W pack teardown BOM available; BatPaC automotive pack proportions used.",
-        "future_data_target": "Teardown or supplier BOM for an Indian e-2W/3W pack."
-      },
+      "provenance_class": "INDIAN_ADAPTED",
       "pedigree": {
         "reliability": 3,
         "completeness": 3,
         "temporal": 1,
-        "geographical": 4,
+        "geographical": 2,
         "technological": 4,
-        "notes": "BatPaC automotive pack design proportions used for e-2W/3W pack-level components."
+        "notes": "BatPaC automotive pack proportions (global) with an Indian material factor."
       },
       "data_status": "SOURCED",
       "aggregates_stages": [
         "RAW_MATERIAL_EXTRACTION"
-      ]
+      ],
+      "adaptation": {
+        "method": "Bought from Indian suppliers (domestic freight leg): the BatPaC/GREET automotive pack proportion is kept for the quantity and the global stainless-steel factor is replaced by the Indian factor EF-STAINLESS-IN.",
+        "parameters": {
+          "quantity_basis": "BatPaC/GREET pack proportions (Shukla et al. 2026, Table S2)",
+          "indian_factor": "EF-STAINLESS-IN"
+        },
+        "equation": "kg per kWh (BatPaC share × pack mass) × EF_India",
+        "references": [
+          "SRC-JSL-ESG-FY25"
+        ],
+        "original_value_note": "Global factor used before register v1.2.0: EF-STAINLESS (7.0 kgCO2e/kg)."
+      }
     },
     {
       "exchange_id": "N17",
@@ -1166,7 +1184,7 @@
         "notes": "Default factor × assumed distance and load."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
       "active_when": {
         "cell_origin": "IMPORTED_CHINA"
       },
@@ -1211,7 +1229,7 @@
         "notes": "Indian factor (2015) × assumed distance and payload."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
       "active_when": {
         "cell_origin": "IMPORTED_CHINA"
       },
@@ -1263,7 +1281,7 @@
         "notes": "Default factor × assumed distance and load."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
       "active_when": {
         "cell_origin": "DOMESTIC_INDIA"
       },
@@ -1308,7 +1326,7 @@
         "notes": "Indian factor (2015) × assumed distance and payload."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
       "active_when": {
         "cell_origin": "DOMESTIC_INDIA"
       },
@@ -1360,7 +1378,7 @@
         "notes": "Indian factor (2015) × assumed distance and payload."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
       "active_when": {
         "cell_origin": "DOMESTIC_INDIA"
       },
@@ -1412,7 +1430,7 @@
         "notes": "Indian factor (2015) × assumed distance and payload."
       },
       "data_status": "ASSUMPTION",
-      "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments.",
+      "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments.",
       "adaptation": {
         "method": "India GHG Program HDV per-vehicle-km factor divided by an assumed average payload (t).",
         "parameters": {

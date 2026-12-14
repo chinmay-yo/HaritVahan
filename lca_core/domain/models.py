@@ -397,6 +397,8 @@ class ProductSystem(_Strict):
 # --------------------------------------------------------------------------------------
 class ScenarioSettings(_Strict):
     cell_origin: Literal["IMPORTED_CHINA", "DOMESTIC_INDIA"] = "IMPORTED_CHINA"
+    # Made-in-India pathway (ADR-0016): cell materials with an Indian producer use Indian data. Needs domestic cells.
+    material_sourcing: Literal["IMPORTED", "INDIA_LOCALISED"] = "IMPORTED"
     cea_edition: str = "CEA_V22_FY2025_26"
     td_loss_option: str = "ALL_INDIA_TD_2022_23"
     include_non_co2: bool = True
@@ -408,6 +410,13 @@ class ScenarioSettings(_Strict):
     eol_recovery_option: str = "BWMR_2026_27_90"
     electricity_location_override: str | None = None     # used by benchmark reproduction (e.g. DE_BENCHMARK)
     scope_level_filter: ScopeLevel | None = None         # used by benchmark reproduction (e.g. CELL)
+
+    @model_validator(mode="after")
+    def _localised_needs_domestic_cells(self) -> "ScenarioSettings":
+        if self.material_sourcing == "INDIA_LOCALISED" and self.cell_origin != "DOMESTIC_INDIA":
+            raise ValueError("India-localised cell materials need cells made in India (cell_origin = DOMESTIC_INDIA): "
+                             "imported cells arrive with their own foreign-made materials")
+        return self
 
     @model_validator(mode="after")
     def _low_carbon(self) -> "ScenarioSettings":

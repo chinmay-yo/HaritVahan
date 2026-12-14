@@ -1,7 +1,7 @@
 """Export the figures used by the finale deck from a running HaritVahan API into deck_data.json.
 
 Usage:  python docs/presentation/export_deck_data.py [http://127.0.0.1:8000/api/v1]
-The API must be serving the seeded reference studies. Monte Carlo runs for the baseline and domestic-cell scenarios are started
+The API must be serving the seeded reference studies. Monte Carlo runs for the baseline, domestic-cell and Made-in-India scenarios are started
 if they do not exist yet (10,000 runs, seed 20261216), so the deck always shows the same numbers as the workbench.
 """
 import json
@@ -38,8 +38,8 @@ def monte_carlo(scenario_id):
     return get(f"/runs/{runs[0]['run_id']}")["result"]
 
 
-def shares(result):
-    return [(b["key"], round(b["share"], 4), round(b["value"], 3)) for b in result["contributions"]["by_provenance"]]
+def shares(result, table="by_provenance"):
+    return [(b["key"], round(b["share"], 4), round(b["value"], 3)) for b in result["contributions"][table]]
 
 
 def cars():
@@ -67,9 +67,11 @@ def cars():
 def main():
     monte_carlo("SC-BASELINE")
     monte_carlo("SC-DOMESTIC-CELLS")
+    mii_mc = monte_carlo("SC-MADE-IN-INDIA")
     spread = post(f"/studies/{STUDY}/spread", {})
     calc = post(f"/studies/{STUDY}/calculate", {"scenario_id": "SC-BASELINE"})["result"]
     dom = post(f"/studies/{STUDY}/calculate", {"scenario_id": "SC-DOMESTIC-CELLS"})["result"]
+    mii = post(f"/studies/{STUDY}/calculate", {"scenario_id": "SC-MADE-IN-INDIA"})["result"]
     mc = monte_carlo("SC-BASELINE")
     val = get(f"/studies/{STUDY}/validation")
     eol = post(f"/studies/{STUDY}/calculate", {"scenario_id": "SC-EOL-BWMR-90"})["result"]["eol_extension"]
@@ -86,6 +88,11 @@ def main():
             "flowcat": [(b["key"], round(b["value"], 2)) for b in calc["contributions"]["by_flow_category"]],
         },
         "domestic_prov": shares(dom),
+        "origin": {"baseline": shares(calc, "by_factor_origin"), "domestic": shares(dom, "by_factor_origin"), "mii": shares(mii, "by_factor_origin")},
+        "mii": {"total": mii["total"]["value"], "prov": shares(mii), "p5": mii_mc["statistics"]["p5"], "p95": mii_mc["statistics"]["p95"],
+                "top": [(e["exchange_id"], e["flow_name"], round(e["value"], 2), e["provenance_class"]) for e in sorted(mii["contributions"]["by_exchange"], key=lambda e: -e["value"])[:6]]},
+        "factors": {"total": len(get("/reference/factors")["factors"]), "indian": sum(1 for f in get("/reference/factors")["factors"] if f["geography"] == "IN")},
+        "exchanges": len(calc["contributions"]["by_exchange"]) + len(calc["excluded"]) + len(calc["unresolved"]) + len(calc["inactive"]),
         "mc": {
             "median": mc["statistics"]["median"], "p5": mc["statistics"]["p5"], "p95": mc["statistics"]["p95"], "cv": mc["statistics"]["cv"],
             "runs": mc["settings"]["runs"], "seed": mc["settings"]["seed"], "hist": mc["histogram"],

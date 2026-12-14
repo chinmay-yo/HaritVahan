@@ -64,15 +64,39 @@ The delivered CO₂ component is Indian Primary; CH₄/N₂O ratios are Indian A
 
 Two scenarios are always distinguished: imported cells (manufactured on the China grid, shipped by sea to Chennai, then by road) and domestic cell manufacture on the selected CEA factor. The pack is assembled in India in both; "Indian pack" never implies "Indian cells". Cell production energy is 37.5 kWh per kWh of cell capacity (Degen et al. 2023 LFP factory model, triangular 30–37.5–55), modelled as electricity.
 
-### 3.3 Chemistry
+### 3.3 Indian materials and the Made-in-India pathway (ADR-0016)
+
+**Pack parts made from Indian metal, in every scenario.** Pack steel and stainless parts are bought from Indian suppliers (freight leg X26), so they use Indian factors. They are Indian Adapted, because their quantities still come from BatPaC/GREET automotive proportions.
+
+- Steel: 2.54 kgCO₂/kg, the national crude-steel average for FY 2023-24 (Ministry of Steel).
+- Stainless steel: 2.33 kgCO₂e/kg from Jindal Stainless's FY 2024-25 inventory (Scope 1, location-based Scope 2 and upstream Scope 3). Its range runs from Scope 1 + 2 alone (1.85) to the global average (7.0), because the Scope 3 categories are not itemised.
+
+**Indian primary aluminium.** `EF-AL-IN` comes from the baselines notified under the Carbon Credit Trading Scheme (GHG Emission Intensity Target Rules 2025, Schedule Table 1, FY 2023-24). It adds two terms:
+
+- the production-weighted mean of all eight smelters: 16.20 tCO₂e/t, within a plant range of 13.89–20.55;
+- the production-weighted mean of all five refineries (0.985 t per t alumina) × 1.9474 t alumina per t metal (NALCO's statutory environmental statement): 1.92.
+
+The total is 18.12 kgCO₂e/kg. The scheme's boundary is gate to gate, so bauxite mining and the coke, pitch, aluminium fluoride, caustic soda and fuel supply chains are outside it, and the factor is a lower bound.
+
+**Indian LFP cathode material.** `EF-LFP-CAM-IN` comes from Verma et al. (2026), an India-specific LCA of cathode material made from imported precursors on the Indian grid: 27.6 kgCO₂e per kWh of pack. That is divided by 1.999 kg of cathode material per kWh, the iron-limited stoichiometric mass from the study's 1.0118 kg of Fe₂O₃, to give 13.81 kgCO₂e/kg. The Li₂CO₃ and DAP bases would give 13.61 and 13.32. The factor is static: it does not follow the scenario's CEA edition.
+
+**The Made-in-India pathway.** The setting `material_sourcing = INDIA_LOCALISED` needs `cell_origin = DOMESTIC_INDIA`. It swaps three imported cell materials for India-made ones with identical quantities:
+
+- cathode material: X06 becomes X27;
+- aluminium foil: X09 becomes X28;
+- aluminium can: X12 becomes X29.
+
+The freight splits into three legs: X30 by sea and X31 by road for the still-imported materials, and X32 by road for the Indian ones (assumption A8). Graphite, copper foil, electrolyte, separator and binders stay imported until Indian product footprints exist. India's LFP cathode plants are at pilot or announced scale (IISD 2024), so this is a forward-looking pathway, not today's typical pack. The NMC811 variant has no India-made alternatives yet and warns if the setting is chosen.
+
+### 3.4 Chemistry
 
 LFP (case study, EES 2025 cell design scaled with BatPaC pack ratios) and NMC811 (variant with BatPaC/GREET composition). Chemistries are separate studies; the comparison warns when chemistries differ and blocks when functional unit, boundary or method differ.
 
-### 3.4 Freight
+### 3.5 Freight
 
-Sea freight uses GLEC v3.1 container factors per TEU-km divided by the assumed cargo per TEU; road freight uses an Indian heavy-duty diesel truck factor (India GHG Platform 2015) divided by the assumed payload. Distances and loads are assumptions A1–A6 below. Rail has no traceable Indian factor yet, so choosing rail marks the road legs unresolved (excluded with a warning) instead of inventing a value.
+Sea freight uses GLEC v3.1 container factors per TEU-km divided by the assumed cargo per TEU; road freight uses an Indian heavy-duty diesel truck factor (India GHG Platform 2015) divided by the assumed payload. Distances and loads are assumptions A1–A6 and A8 below. Rail has no traceable Indian factor yet, so choosing rail marks the road legs unresolved (excluded with a warning) instead of inventing a value.
 
-### 3.5 Recycled content and end of life
+### 3.6 Recycled content and end of life
 
 Recycled aluminium and steel shares are scenario parameters that change the inventory (primary/secondary factor mix). End of life uses avoided burden with net-scrap correction (EN 15804 Module D style): recycling process emissions of 7.5% of the cradle-to-gate result (range 5–10%, Gutsch and Leker 2024) and credits for aluminium (primary minus 0.7 kgCO₂e/kg secondary) and steel (2.34 BF-BOF minus 0.69 scrap-EAF, CO₂ only) at the BWMR recovery target (70%, 80% or 90%). Copper, active materials and stainless steel are not credited because no open secondary factor was found; they are listed as not credited.
 
@@ -96,6 +120,14 @@ No exchange is assigned Indian Primary by default; Indian Adapted requires an ad
 
 **Share method.** Share(class) = Σ positive characterised contributions attributed to the class ÷ Σ positive contributions in the core boundary. Attribution is at factor-component level: the effective class of a component is the least India-specific of the exchange class and the component class. Credits never enter the denominator. Row counts are never used.
 
+**Second lens: emission-factor origin (ADR-0016).** The same positive contributions are also grouped by the class of the emission-factor component alone: its own class, otherwise its factor's provenance hint, otherwise Global Proxy. User assumptions count as Global Proxy. This lens answers "how much of the footprint is computed with Indian emission data?". It is reported beside the inventory shares above and never instead of them, because those need Indian evidence for the quantity as well.
+
+| LFP scenario | Total | Inventory classes (IP / IA / GP) | Emission-factor origin (IP / IA / GP) |
+|---|---:|---|---|
+| Baseline, imported cells | 88.45 | 0% / 4.3% / 95.7% | 4.3% / 0% / 95.7% |
+| Domestic cells | 100.02 | 0% / 34.7% / 65.3% | 34.6% / 0.1% / 65.3% |
+| Made in India | 115.92 | 0% / 68.0% / 32.0% | 45.4% / 22.7% / 32.0% |
+
 ## 6. Validation
 
 Automated checks run on every study version and scenario (`lca_core/validation/checks.py`): units and dimensions; non-negative quantities and duplicates; mass balance against declared cell and pack masses (±2%); provenance completeness; unresolved exchanges; cut-off compliance; grid-factor direction (±10%); monotonicity for distance, recycled content and graphite route; electricity accounting; characterisation-basis families; synthetic share; source freshness and licences; plausibility corridors; reconciliation; EOL separation; benchmark reproduction; and a regression check against golden fixtures for unmodified seeded studies.
@@ -117,12 +149,14 @@ Automated checks run on every study version and scenario (`lca_core/validation/c
 | A5 | Average heavy-duty truck payload | 10 t | 7–16 t |
 | A6 | Average cargo per TEU | 10 t | 7–14 t |
 | A7 | e-2W/3W packs are modelled without liquid coolant (BatPaC glycol excluded as a representative-system choice; logged as a design exclusion) | — | — |
+| A8 | Road distance, Indian cell-material suppliers (Odisha and Chhattisgarh smelters, cathode plants) to a Tamil Nadu cell plant | 1,500 km | 600–2,000 km |
 
 Scenario-level assumptions (for example the illustrative 0.2 kgCO₂e/kWh low-carbon site factor, or 20% recycled aluminium and steel) are labelled as assumptions with an owner and a confidence level in each scenario record.
 
 ## 8. Limitations
 
-- Most material factors are global supply-chain averages (Global Proxy); Indian cathode, anode, foil and cell-plant data are the first replacement targets (see the Provenance page's replacement plan).
+- In the imported-cell baseline most of the footprint is made in China and stays Global Proxy (95.7%); only the India-located steps can carry Indian data. No exchange is Indian Primary yet, because none has an Indian quantity as well as an Indian factor. The first targets are an Indian pack teardown bill of materials, metered cell-plant energy, and product footprints from Indian graphite, electrolyte and foil makers (see the Provenance page's replacement plan).
+- The Indian aluminium and cathode factors are lower bounds or static values: CCTS intensities are gate to gate, and the cathode factor does not follow the scenario's grid edition.
 - Pack-assembly electricity (X20) has no traceable open value for e-2W/3W packs; it is unresolved and excluded with a warning. First data target: metered assembly-line energy from an Indian pack assembler.
 - The powertrain study is synthetic and exists only to exercise the schema, the per-kg reporting and the pack-versus-powertrain block.
 - The China grid factor is used as published, without a T&D gross-up; it is flagged for verification.
@@ -167,7 +201,7 @@ Scenario-level assumptions (for example the illustrative 0.2 kgCO₂e/kWh low-ca
 
 | Phase | Method | Main sources |
 |---|---|---|
-| Battery | kWh × HaritVahan's own pack result: LFP 90.1 and NMC811 97.7 kg CO₂e/kWh, with their Monte Carlo ranges and a car-pack overhead of 0.95–1.25 in the uncertainty runs. Hybrid packs are counted by mass: NiMH at 8 kg CO₂e/kg, and Li-ion at the pack factor × 1.5 for small-pack overhead. | Core engine, SRC-HV-VEHICLE-ASSUMPTIONS |
+| Battery | kWh × HaritVahan's own pack result: LFP 88.5 and NMC811 96.3 kg CO₂e/kWh, with their Monte Carlo ranges and a car-pack overhead of 0.95–1.25 in the uncertainty runs. Hybrid packs are counted by mass: NiMH at 8 kg CO₂e/kg, and Li-ion at the pack factor × 1.5 for small-pack overhead. | Core engine, SRC-HV-VEHICLE-ASSUMPTIONS |
 | Rest of production | Components from generic templates: electric drive unit, high-voltage kit, engine, gearbox or e-axle, power control unit, fuel and exhaust system, body, chassis, wheels, glazing, interior, electrical system and climate control. The powertrain parts are sized from each car's specification and the body takes the rest of the kerb weight, split by fixed shares. Each part's materials are multiplied by material factors, for example Indian steel 2.54 and aluminium 7.75 kg CO₂e/kg at a 50% recycled share. Assembly is Maruti Suzuki's reported Scope 1+2 per vehicle (337 kg CO₂e) applied to every car. | SRC-MOS-STEEL-2024, SRC-IAI-2023, SRC-MARUTI-BRSR-FY25, ICCT material split |
 | Driving | Fuel is counted well to wheel: IPCC 2006 combustion CO₂, CH₄ and N₂O, plus fuel supply (19.3 g/MJ for petrol and diesel, 15 g/MJ for CNG). Petrol is E20, with ethanol at 40 g/MJ over its life cycle, giving 2.56 kg CO₂e per litre. Electric cars use real-world kWh per km ÷ 0.88 charging efficiency × the grid factor at the plug. | SRC-IPCC-2006-V2-CH3, SRC-PIB-EBP-2026, SRC-RSC-JEC-UPSTREAM, road tests |
 | Maintenance | Four tyres every 50,000 km after the first set, a 12 V battery every 4 years, engine oil every 10,000 km, and coolant and brake fluid. | SRC-HV-VEHICLE-ASSUMPTIONS |
@@ -187,11 +221,11 @@ Scenario-level assumptions (for example the illustrative 0.2 kgCO₂e/kWh low-ca
 
 | Car | Powertrain | Battery | Production | Driving | Maintenance | Total, today's grid (90% range) | Decarbonising grid | Rooftop solar | Lifetime, today | Recyclability |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| MG Windsor EV | Battery electric, 38 kWh | 23 | 30 | 130 | 2 | **185** (176–216) | 161 | 61 | 27.8 t | 7.8/10 |
-| Tata Nexon EV | Battery electric, 45 kWh | 27 | 27 | 140 | 2 | **196** (185–212) | 170 | 63 | 29.5 t | 7.9/10 |
-| Maruti Suzuki e Vitara | Battery electric, 61 kWh | 37 | 34 | 153 | 2 | **226** (213–245) | 197 | 80 | 33.9 t | 7.9/10 |
-| Mahindra XEV 9e | Battery electric, 59 kWh | 35 | 40 | 175 | 2 | **252** (231–269) | 219 | 85 | 37.9 t | 7.9/10 |
-| VinFast VF 6 | Battery electric, 59.6 kWh | 36 | 37 | 179 | 2 | **254** (227–276) | 220 | 83 | 38.1 t | 7.9/10 |
+| MG Windsor EV | Battery electric, 38 kWh | 22 | 30 | 130 | 2 | **185** (176–216) | 160 | 61 | 27.7 t | 7.8/10 |
+| Tata Nexon EV | Battery electric, 45 kWh | 27 | 27 | 140 | 2 | **196** (184–211) | 169 | 62 | 29.4 t | 7.9/10 |
+| Maruti Suzuki e Vitara | Battery electric, 61 kWh | 36 | 34 | 153 | 2 | **225** (213–245) | 196 | 79 | 33.8 t | 7.9/10 |
+| Mahindra XEV 9e | Battery electric, 59 kWh | 35 | 40 | 175 | 2 | **252** (230–268) | 219 | 85 | 37.8 t | 7.9/10 |
+| VinFast VF 6 | Battery electric, 59.6 kWh | 35 | 37 | 179 | 2 | **253** (226–276) | 220 | 82 | 38.0 t | 7.9/10 |
 | Toyota Urban Cruiser Hyryder | Strong hybrid, 0.6 kWh | 1 | 32 | 119 | 2 | **153** (145–164) | 153 | 153 | 22.9 t | 7.7/10 |
 | Toyota Innova Hycross | Strong hybrid, 1.6 kWh | 2 | 45 | 149 | 2 | **198** (185–231) | 198 | 198 | 29.7 t | 7.7/10 |
 | Maruti Suzuki Swift | Petrol | 0 | 23 | 131 | 2 | **155** (144–191) | 155 | 155 | 23.3 t | 7.7/10 |
@@ -202,11 +236,11 @@ Scenario-level assumptions (for example the illustrative 0.2 kgCO₂e/kWh low-ca
 
 | Electric car | Toyota Urban Cruiser Hyryder | Toyota Innova Hycross | Maruti Suzuki Swift | Maruti Suzuki Ertiga | Mahindra Scorpio-N |
 |---|---:|---:|---:|---:|---:|
-| MG Windsor EV | no payback, 0% | 48,000 km, 73% | no payback, 6% | 1,26,000 km, 45% | 9,000 km, 100% |
-| Tata Nexon EV | no payback, 0% | 1,23,000 km, 65% | no payback, 3% | 2,10,000 km, 29% | 10,000 km, 100% |
+| MG Windsor EV | no payback, 0% | 45,000 km, 73% | no payback, 7% | 1,24,000 km, 46% | 8,000 km, 100% |
+| Tata Nexon EV | no payback, 0% | 1,15,000 km, 66% | no payback, 3% | 2,05,000 km, 30% | 10,000 km, 100% |
 | Maruti Suzuki e Vitara | no payback, 0% | no payback, 9% | no payback, 0% | no payback, 0% | 29,000 km, 100% |
 | Mahindra XEV 9e | no payback, 0% | no payback, 1% | no payback, 0% | no payback, 0% | 41,000 km, 100% |
-| VinFast VF 6 | no payback, 0% | no payback, 1% | no payback, 0% | no payback, 0% | 40,000 km, 100% |
+| VinFast VF 6 | no payback, 0% | no payback, 2% | no payback, 0% | no payback, 0% | 39,000 km, 100% |
 
 **What the results say.**
 

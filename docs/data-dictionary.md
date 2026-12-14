@@ -252,6 +252,7 @@ value = const × Π mul / Π div / Π (1 − one_minus_div).
 | Field | Type | Required | Default | Notes |
 |---|---|---|---|---|
 | `cell_origin` | 'IMPORTED_CHINA' / 'DOMESTIC_INDIA' | no | 'IMPORTED_CHINA' |  |
+| `material_sourcing` | 'IMPORTED' / 'INDIA_LOCALISED' | no | 'IMPORTED' |  |
 | `cea_edition` | str | no | 'CEA_V22_FY2025_26' |  |
 | `td_loss_option` | str | no | 'ALL_INDIA_TD_2022_23' |  |
 | `include_non_co2` | bool | no | True |  |

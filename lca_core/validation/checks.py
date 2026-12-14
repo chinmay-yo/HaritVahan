@@ -13,7 +13,7 @@ from ..calculation.engine import calculate
 from ..domain.enums import DataStatus, ExclusionType
 from ..domain.models import ProductSystem, Scenario
 from ..provenance.rules import validate_exchange_provenance
-from ..scenarios.resolver import clone_scenario, resolve
+from ..scenarios.resolver import clone_scenario, is_active, resolve
 from .benchmarks import corridor_assessment, reproduce_benchmark
 
 CHECK_CATALOGUE = {
@@ -76,7 +76,8 @@ def _units(ps: ProductSystem, inv) -> dict:
     return _check("UNITS", "PASS", "All units known; factor denominators match quantities; original values reproduce canonical values.")
 
 
-def _mass_balance(ps: ProductSystem) -> dict:
+def _mass_balance(ps: ProductSystem, scenario: Scenario) -> dict:
+    """Mass of the scenario's own inventory: alternatives that are inactive in it (e.g. India-made materials) are not counted."""
     dm = ps.declared_masses
     tol = dm.mass_balance_tolerance_pct
     details = []
@@ -85,6 +86,8 @@ def _mass_balance(ps: ProductSystem) -> dict:
     def mass_of(scope_groups: set[str]) -> float:
         tot = 0.0
         for e in ps.exchanges:
+            if not is_active(e, scenario.settings):
+                continue
             if e.component_group in scope_groups and e.quantity.mode == "LITERAL" and e.quantity.canonical_unit == "kg":
                 tot += float(e.quantity.canonical_value)
         return tot
@@ -306,7 +309,7 @@ def run_validation(ps: ProductSystem, scenario: Scenario, *, include_benchmark: 
     base = calculate(inv)
     checks = [
         _units(ps, inv),
-        _mass_balance(ps),
+        _mass_balance(ps, scenario),
         _quantities(ps),
         _provenance(ps),
         _check("UNRESOLVED", "WARN" if base["unresolved"] else "PASS",

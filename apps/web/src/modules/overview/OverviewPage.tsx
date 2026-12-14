@@ -23,8 +23,16 @@ function provenanceSentence(r: DeterministicResult): string {
   if (ip > 0) parts.push(`${fmtPct(ip)} rests on Indian primary data`);
   if (ia > 0) parts.push(`${fmtPct(ia)} on global values adjusted with Indian parameters`);
   if (gp > 0) parts.push(`${fmtPct(gp)} on global proxies`);
-  const tail = ip === 0 ? " No input is Indian primary yet, so this is a blended framework, not an Indian database." : "";
+  const tail = ip === 0 ? " No exchange has Indian evidence for both its quantity and its factor yet, so this is a blended framework, not an Indian database." : "";
   return `Of this result, ${parts.join(", ")}.${tail}`;
+}
+
+/** The second lens (ADR-0016): where the emission factors alone come from, whatever the quantity basis. */
+function factorOriginSentence(r: DeterministicResult): string {
+  const share = (k: string) => r.contributions.by_factor_origin?.find((b) => b.key === k)?.share ?? 0;
+  const ip = share("INDIAN_PRIMARY"), ia = share("INDIAN_ADAPTED");
+  if (ip + ia === 0) return "Every emission factor in this result comes from a global dataset.";
+  return `Counting the emission factors alone, ${fmtPct(ip + ia)} of this result is computed with Indian data: ${fmtPct(ip)} from Indian primary sources such as CEA, the Ministry of Steel and the CCTS smelter baselines, and ${fmtPct(ia)} from India-adapted studies.`;
 }
 
 const GLYPH: Record<string, string> = { PASS: "✓", WARN: "!", FAIL: "×", INFO: "i" };
@@ -175,6 +183,18 @@ export function OverviewPage() {
               ariaLabel: `${b.label}: ${fmtPct(b.share)} of the result, ${fmtNum(b.value, 2)} kg CO2e`,
             }))} />
           <p className={s.sentence} data-testid="provenance-sentence">{provenanceSentence(r)}</p>
+          {r.contributions.by_factor_origin && (
+            <div className={s.originLens} data-testid="factor-origin">
+              <span className={s.originLabel}>Emission factors alone</span>
+              <ShareBar testId="factor-origin-strip"
+                segments={r.contributions.by_factor_origin.map((b) => ({
+                  key: b.key, label: PROVENANCE[b.key as "GLOBAL_PROXY"]?.label ?? b.label, code: PROVENANCE[b.key as "GLOBAL_PROXY"]?.code,
+                  share: b.share, tone: provTone(b.key), valueLabel: `${fmtNum(b.value, 1)}`,
+                  ariaLabel: `Emission factors from ${b.label}: ${fmtPct(b.share)} of the result`,
+                }))} />
+              <p className={s.sentence} data-testid="factor-origin-sentence">{factorOriginSentence(r)}</p>
+            </div>
+          )}
           {r.synthetic_share > 0 && <Notice tone="syn">{fmtPct(r.synthetic_share)} of the result comes from synthetic placeholder values.</Notice>}
           <a className="hv-link" href={hrefFor("provenance")}>Review provenance</a>
         </div>
@@ -251,6 +271,7 @@ export function OverviewPage() {
                 {typeof elec.td_loss_fraction === "number" ? `, T&D ${fmtPct(elec.td_loss_fraction)} applied` : ", no T&D gross-up"}
               </button>) : "No Indian grid electricity in this scenario"],
             ["Cell origin", settingValue(r.scenario.settings.cell_origin)],
+            ["Cell materials", settingValue(r.scenario.settings.material_sourcing ?? "IMPORTED")],
             ["Domestic freight", `${settingValue(r.scenario.settings.domestic_leg_mode)} (assumed distances)`],
             ["End of life", r.scenario.settings.eol_enabled ? "Separate extension in Results; never added to the total" : "Not modelled in this scenario"],
             ["Data gaps", r.unresolved.length ? (

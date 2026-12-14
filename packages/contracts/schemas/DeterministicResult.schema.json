@@ -117,6 +117,7 @@
         "by_stage",
         "by_material",
         "by_provenance",
+        "by_factor_origin",
         "by_gas",
         "by_data_status"
       ],
@@ -165,6 +166,33 @@
           }
         },
         "by_provenance": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "value",
+              "share"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              },
+              "share": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "by_factor_origin": {
           "type": "array",
           "minItems": 3,
           "maxItems": 3,

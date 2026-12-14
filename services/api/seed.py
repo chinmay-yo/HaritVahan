@@ -6,14 +6,15 @@ from lca_core.study import content_hash, seed_payload
 
 from .db import Database
 
-LFP_TEMPLATES = ["TPL-BASELINE", "TPL-DOMESTIC-CELLS", "TPL-CEA-V21", "TPL-CEA-V20", "TPL-HV-PLANT", "TPL-GENERATION-ONLY",
+LFP_TEMPLATES = ["TPL-BASELINE", "TPL-DOMESTIC-CELLS", "TPL-MADE-IN-INDIA", "TPL-CEA-V21", "TPL-CEA-V20", "TPL-HV-PLANT", "TPL-GENERATION-ONLY",
                  "TPL-LOW-CARBON-SITE", "TPL-RECYCLED-CONTENT-2031", "TPL-NATURAL-GRAPHITE", "TPL-EOL-BWMR-90", "TPL-RAIL-DOMESTIC"]
 
 SEEDS = [
     {"study_id": "ST-LFP-CASE", "ps": "PS-LFP-E2W3W-PACK", "templates": LFP_TEMPLATES, "status": "IN_REVIEW",
      "title": "Case study — LFP e-2W/3W battery pack assembled in India",
-     "description": "Primary auditable case study (abstract §6 Phase 5): representative LFP pack per kWh, imported vs domestic cells, CEA electricity "
-                    "scenarios with delivered-electricity corrections, freight assumptions, recycled content and a separate EOL extension."},
+     "description": "Primary auditable case study (abstract §6 Phase 5): representative LFP pack per kWh, imported vs domestic cells, a Made-in-India "
+                    "pathway with Indian cathode-material and aluminium data, CEA electricity scenarios with delivered-electricity corrections, "
+                    "freight assumptions, recycled content and a separate EOL extension."},
     {"study_id": "ST-NMC811-VARIANT", "ps": "PS-NMC811-E2W3W-PACK", "templates": ["TPL-BASELINE", "TPL-DOMESTIC-CELLS", "TPL-LOW-CARBON-SITE",
                                                                                    "TPL-NATURAL-GRAPHITE", "TPL-EOL-BWMR-90"], "status": "DRAFT",
      "title": "Chemistry variant — NMC811 e-2W/3W battery pack",
@@ -48,7 +49,7 @@ def seed(db: Database, workbench=None) -> list[str]:
             prev = os.environ.get("HV_SYNC_JOBS")
             os.environ["HV_SYNC_JOBS"] = "1"
             try:
-                for scid in ("SC-BASELINE", "SC-DOMESTIC-CELLS"):
+                for scid in ("SC-BASELINE", "SC-DOMESTIC-CELLS", "SC-MADE-IN-INDIA"):
                     workbench.start_monte_carlo("ST-LFP-CASE", scid, 10_000, 20261216)
             finally:
                 if prev is None:

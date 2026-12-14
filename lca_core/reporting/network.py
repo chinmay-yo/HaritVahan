@@ -50,6 +50,8 @@ def freight_mode(material_key: str | None, flow_name: str) -> str:
 def freight_cargo(flow_name: str) -> str:
     """What a freight leg carries, from its curated name (cells, cell materials, pack or powertrain components)."""
     n = flow_name.lower()
+    if "indian-made" in n:
+        return "local_cell_materials"   # Made-in-India pathway: Indian suppliers → Indian cell plant (ADR-0016)
     if "cell materials" in n:
         return "cell_materials"
     if "pack components" in n:
@@ -158,7 +160,8 @@ def build_supply_chain(inv: Any, result: dict) -> dict:
             if ghost:
                 parent[nid], edge_kind[nid] = hub("cell", cell_region), kind
             else:
-                feeds.setdefault("cell_materials", []).append((nid, kind))
+                local = (e.geography or "").upper().startswith("IN")
+                feeds.setdefault("local_cell_materials" if local else "cell_materials", []).append((nid, kind))
         elif is_pack and group in PACK_GROUPS:
             if ghost:
                 parent[nid], edge_kind[nid] = final_hub, kind
@@ -176,7 +179,8 @@ def build_supply_chain(inv: Any, result: dict) -> dict:
     if is_pack and "HUB:cell" in nodes:
         feeds.setdefault("cells", []).append(("HUB:cell", "product"))
 
-    destinations = {"cell_materials": "HUB:cell" if "HUB:cell" in nodes else final_hub, "cells": final_hub,
+    cell_dest = "HUB:cell" if "HUB:cell" in nodes else final_hub
+    destinations = {"cell_materials": cell_dest, "local_cell_materials": cell_dest, "cells": final_hub,
                     "pack_components": final_hub, "components": final_hub}
 
     def link_chain(cargo: str, sources: list[tuple[str, str]], legs: list[dict], dest: str) -> None:

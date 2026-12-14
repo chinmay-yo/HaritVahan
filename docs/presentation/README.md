@@ -15,7 +15,7 @@ Google Slides and LibreOffice. Speaker notes are on every slide.
 ## Where the numbers come from
 
 Every result figure in the deck is read from `deck_data.json`, which `export_deck_data.py` exports from a running API. The deck
-therefore shows exactly what the workbench shows for the seeded case study (baseline 90.1 kg CO₂e per kWh of pack; Monte Carlo
+therefore shows exactly what the workbench shows for the seeded case study (baseline 88.5 kg CO₂e per kWh of pack, Made in India 115.9; Monte Carlo
 10,000 runs, seed 20261216) and for the Cars section (`/vehicles/compare` on each electricity setting over 1,50,000 km). Problem-statement figures on slide 2 come from the Round 1 abstract and its sources.
 
 ## Rebuilding
@@ -24,7 +24,7 @@ therefore shows exactly what the workbench shows for the seeded case study (base
 # 1. Start the API on a fresh database (seeded on first start)
 HV_DB_PATH=/tmp/hv-deck.sqlite3 python -m uvicorn services.api.app:app --port 8000 &
 
-# 2. Export the figures (starts the two Monte Carlo runs if they do not exist yet)
+# 2. Export the figures (starts the three Monte Carlo runs if they do not exist yet)
 python docs/presentation/export_deck_data.py http://127.0.0.1:8000/api/v1
 
 # 3. Build the deck (needs pptxgenjs 4, which brings jszip)

@@ -133,6 +133,9 @@ export function ScenariosPage() {
   // The first edit renames the draft so "Save as new" never collides with the starting scenario's name.
   const renamed = (d: Draft): Draft => (base && d.name === base.name ? { ...d, name: `${base.name}, edited` } : d);
   const setS = <K extends keyof ScenarioSettings>(k: K, v: ScenarioSettings[K]) => setDraft((d) => (d ? renamed({ ...d, settings: { ...d.settings, [k]: v } }) : d));
+  // Cell origin and material sourcing move together: India-made materials only make sense for cells made in India.
+  const setOrigin = (v: ScenarioSettings["cell_origin"]) => setDraft((d) => (d ? renamed({ ...d, settings: { ...d.settings, cell_origin: v, ...(v === "IMPORTED_CHINA" ? { material_sourcing: "IMPORTED" as const } : {}) } }) : d));
+  const setSourcing = (v: ScenarioSettings["material_sourcing"]) => setDraft((d) => (d ? renamed({ ...d, settings: { ...d.settings, material_sourcing: v, ...(v === "INDIA_LOCALISED" ? { cell_origin: "DOMESTIC_INDIA" as const } : {}) } }) : d));
   const setP = (id: string, v: number | undefined) => setDraft((d) => {
     if (!d) return d;
     const o = { ...d.parameter_overrides };
@@ -288,13 +291,25 @@ export function ScenariosPage() {
           </section>
 
           <section className={s.group} aria-labelledby="g-cell" data-testid="group-cell">
-            <div className={s.groupHead}><h2 className={s.groupTitle} id="g-cell">Cell origin and manufacturing location</h2><span className={s.groupNote}>The pack is assembled in India in every scenario ({st.product_system.boundary.gate_description}). This choice moves cell manufacture only.</span></div>
+            <div className={s.groupHead}><h2 className={s.groupTitle} id="g-cell">Cell origin and manufacturing location</h2><span className={s.groupNote}>The pack is assembled in India in every scenario ({st.product_system.boundary.gate_description}), with Indian steel and stainless parts. These choices move cell manufacture and, optionally, the cathode material and aluminium to India.</span></div>
             <div className={s.radios} role="radiogroup" aria-label="Cell origin">
               {(["IMPORTED_CHINA", "DOMESTIC_INDIA"] as const).map((v) => (
                 <label key={v} className={s.radio}>
-                  <input type="radio" name="cell_origin" value={v} checked={draft.settings.cell_origin === v} onChange={() => setS("cell_origin", v)} />
+                  <input type="radio" name="cell_origin" value={v} checked={draft.settings.cell_origin === v} onChange={() => setOrigin(v)} />
                   <span>{VALUE_LABELS[v]}</span>
                   <small>{v === "IMPORTED_CHINA" ? "Cells made on the China grid (MEE factor as published), shipped by sea to Chennai, then by road." : "Cells made in India on the selected CEA grid factor; no sea leg for cells."}</small>
+                </label>
+              ))}
+            </div>
+            <h3 className={s.subTitle} id="g-cell-materials">Cell materials</h3>
+            <div className={s.radios} role="radiogroup" aria-labelledby="g-cell-materials" data-testid="material-sourcing">
+              {(["IMPORTED", "INDIA_LOCALISED"] as const).map((v) => (
+                <label key={v} className={s.radio}>
+                  <input type="radio" name="material_sourcing" value={v} checked={(draft.settings.material_sourcing ?? "IMPORTED") === v} onChange={() => setSourcing(v)} />
+                  <span>{VALUE_LABELS[v]}</span>
+                  <small>{v === "IMPORTED"
+                    ? "Cathode material, foils, can and the rest from global supply chains, with global datasets."
+                    : "Indian LFP cathode material (India-specific study) and Indian primary aluminium (all eight CCTS smelters). Graphite, copper foil, electrolyte and separator stay imported. Selecting this also selects domestic cells."}</small>
                 </label>
               ))}
             </div>

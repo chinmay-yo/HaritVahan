@@ -1,136 +1,208 @@
 {
   "engine_version": "1.0.0",
-  "factor_library": "1.0.0",
+  "factor_library": "1.1.0",
   "results": {
     "PS-LFP-E2W3W-PACK": {
       "TPL-BASELINE": {
-        "total": 90.11092002430902,
+        "total": 88.4549419689372,
         "cell_level_subtotal": 82.82977109727537,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.0020076418438097865,
-          "GLOBAL_PROXY": 0.9979923581561901
+          "INDIAN_ADAPTED": 0.04282942957385185,
+          "GLOBAL_PROXY": 0.9571705704261482
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.04282942957385185,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9571705704261482
         },
         "unresolved": [
           "X20"
         ]
       },
       "TPL-DOMESTIC-CELLS": {
-        "total": 101.67467946000532,
+        "total": 100.0187014046335,
         "cell_level_subtotal": 94.35177348947167,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.30607072263564417,
-          "GLOBAL_PROXY": 0.6939292773643557
+          "INDIAN_ADAPTED": 0.3472071360882044,
+          "GLOBAL_PROXY": 0.6527928639117955
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.3458014387923859,
+          "INDIAN_ADAPTED": 0.001405697295818502,
+          "GLOBAL_PROXY": 0.6527928639117955
+        },
+        "unresolved": [
+          "X20"
+        ]
+      },
+      "TPL-MADE-IN-INDIA": {
+        "total": 115.9246290219943,
+        "cell_level_subtotal": 110.15568070491247,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.6802543216594421,
+          "GLOBAL_PROXY": 0.3197456783405579
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.4535243235726027,
+          "INDIAN_ADAPTED": 0.22672999808683936,
+          "GLOBAL_PROXY": 0.3197456783405579
         },
         "unresolved": [
           "X20"
         ]
       },
       "TPL-CEA-V21": {
-        "total": 103.40264755525531,
+        "total": 101.7466694998835,
         "cell_level_subtotal": 96.07974158472166,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.3164494214243766,
-          "GLOBAL_PROXY": 0.6835505785756233
+          "INDIAN_ADAPTED": 0.35705613191145896,
+          "GLOBAL_PROXY": 0.642943868088541
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.35560265748596737,
+          "INDIAN_ADAPTED": 0.0014534744254916681,
+          "GLOBAL_PROXY": 0.642943868088541
         },
         "unresolved": [
           "X20"
         ]
       },
       "TPL-CEA-V20": {
-        "total": 104.24194634437673,
+        "total": 102.58596828900491,
         "cell_level_subtotal": 96.91904037384307,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.3213663521013979,
-          "GLOBAL_PROXY": 0.6786336478986021
+          "INDIAN_ADAPTED": 0.3617202128657189,
+          "GLOBAL_PROXY": 0.6382797871342811
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.3602441131488212,
+          "INDIAN_ADAPTED": 0.0014760997168976888,
+          "GLOBAL_PROXY": 0.6382797871342811
         },
         "unresolved": [
           "X20"
         ]
       },
       "TPL-HV-PLANT": {
-        "total": 96.7856162089481,
+        "total": 95.12963815357628,
         "cell_level_subtotal": 89.46271023841445,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.2746978935417638,
-          "GLOBAL_PROXY": 0.725302106458236
+          "INDIAN_ADAPTED": 0.3174023336753044,
+          "GLOBAL_PROXY": 0.6825976663246955
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.3161412184196571,
+          "INDIAN_ADAPTED": 0.0012611152556472587,
+          "GLOBAL_PROXY": 0.6825976663246955
         },
         "unresolved": [
           "X20"
         ]
       },
       "TPL-GENERATION-ONLY": {
-        "total": 93.66208048018416,
+        "total": 92.00610242481234,
         "cell_level_subtotal": 86.3391745096505,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.2726307953679014,
-          "GLOBAL_PROXY": 0.7273692046320984
+          "INDIAN_ADAPTED": 0.31674781327503004,
+          "GLOBAL_PROXY": 0.6832521867249699
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.31674781327503004,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.6832521867249699
         },
         "unresolved": [
           "X20"
         ]
       },
       "TPL-LOW-CARBON-SITE": {
-        "total": 75.84958048018416,
+        "total": 74.19360242481234,
         "cell_level_subtotal": 68.5266745096505,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.10181555979920759,
-          "GLOBAL_PROXY": 0.8981844402007921
+          "INDIAN_ADAPTED": 0.15271170802765352,
+          "GLOBAL_PROXY": 0.8472882919723463
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.05162482513097135,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9483751748690287
         },
         "unresolved": [
           "X20"
         ]
       },
       "TPL-RECYCLED-CONTENT-2031": {
-        "total": 87.55087925315026,
+        "total": 85.82122086777733,
         "cell_level_subtotal": 80.57468502528789,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.0020663465080904995,
-          "GLOBAL_PROXY": 0.9979336534919094
+          "INDIAN_ADAPTED": 0.03808637319293205,
+          "GLOBAL_PROXY": 0.9619136268070678
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.03808637319293205,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9619136268070678
         },
         "unresolved": [
           "X20"
         ]
       },
       "TPL-NATURAL-GRAPHITE": {
-        "total": 75.40153035294752,
+        "total": 73.7455522975757,
         "cell_level_subtotal": 68.12038142591386,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.0023992941890990153,
-          "GLOBAL_PROXY": 0.997600705810901
+          "INDIAN_ADAPTED": 0.05137224672520746,
+          "GLOBAL_PROXY": 0.9486277532747925
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.05137224672520746,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9486277532747925
         },
         "unresolved": [
           "X20"
         ]
       },
       "TPL-EOL-BWMR-90": {
-        "total": 90.11092002430902,
+        "total": 88.4549419689372,
         "cell_level_subtotal": 82.82977109727537,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.0020076418438097865,
-          "GLOBAL_PROXY": 0.9979923581561901
+          "INDIAN_ADAPTED": 0.04282942957385185,
+          "GLOBAL_PROXY": 0.9571705704261482
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.04282942957385185,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9571705704261482
         },
         "unresolved": [
           "X20"
         ],
-        "eol_net": -6.405281466421648
+        "eol_net": -6.529479820574535
       },
       "TPL-RAIL-DOMESTIC": {
-        "total": 89.93000957068402,
+        "total": 88.2740315153122,
         "cell_level_subtotal": 82.82977109727537,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.040867786278311904,
+          "GLOBAL_PROXY": 0.9591322137216881
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.040867786278311904,
           "INDIAN_ADAPTED": 0.0,
-          "GLOBAL_PROXY": 1.0
+          "GLOBAL_PROXY": 0.9591322137216881
         },
         "unresolved": [
           "X20",
@@ -139,140 +211,212 @@
         ]
       },
       "MC-BASELINE-10000-20261216": {
-        "median": 91.68646755181933,
-        "p5": 85.34290007524375,
-        "p95": 98.99103092467965
+        "median": 90.5657104219053,
+        "p5": 84.2022282116547,
+        "p95": 97.86767501202925
       }
     },
     "PS-NMC811-E2W3W-PACK": {
       "TPL-BASELINE": {
-        "total": 97.71421988461886,
+        "total": 96.34706773977204,
         "cell_level_subtotal": 91.38944056166794,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.0014018623470232736,
-          "GLOBAL_PROXY": 0.9985981376529768
+          "INDIAN_ADAPTED": 0.03396173791379589,
+          "GLOBAL_PROXY": 0.9660382620862042
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.03396173791379589,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9660382620862042
         },
         "unresolved": [
           "N20"
         ]
       },
       "TPL-DOMESTIC-CELLS": {
-        "total": 105.2714281141871,
+        "total": 103.90427596934029,
         "cell_level_subtotal": 98.91714879123619,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.1933336138266032,
-          "GLOBAL_PROXY": 0.806666386173397
+          "INDIAN_ADAPTED": 0.2260507316816278,
+          "GLOBAL_PROXY": 0.7739492683183725
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.22516668659013406,
+          "INDIAN_ADAPTED": 0.0008840450914937193,
+          "GLOBAL_PROXY": 0.7739492683183725
+        },
+        "unresolved": [
+          "N20"
+        ]
+      },
+      "TPL-MADE-IN-INDIA": {
+        "total": 103.90427596934029,
+        "cell_level_subtotal": 98.91714879123619,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.2260507316816278,
+          "GLOBAL_PROXY": 0.7739492683183725
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.22516668659013406,
+          "INDIAN_ADAPTED": 0.0008840450914937193,
+          "GLOBAL_PROXY": 0.7739492683183725
         },
         "unresolved": [
           "N20"
         ]
       },
       "TPL-CEA-V21": {
-        "total": 106.40036726975042,
+        "total": 105.0332151249036,
         "cell_level_subtotal": 100.0460879467995,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.2011194969696172,
-          "GLOBAL_PROXY": 0.7988805030303828
+          "INDIAN_ADAPTED": 0.23358630211609568,
+          "GLOBAL_PROXY": 0.7664136978839045
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.23266641242098196,
+          "INDIAN_ADAPTED": 0.000919889695113727,
+          "GLOBAL_PROXY": 0.7664136978839045
         },
         "unresolved": [
           "N20"
         ]
       },
       "TPL-CEA-V20": {
-        "total": 106.94870914530975,
+        "total": 105.58155700046294,
         "cell_level_subtotal": 100.59442982235883,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.2048419028514305,
-          "GLOBAL_PROXY": 0.7951580971485696
+          "INDIAN_ADAPTED": 0.23718829100460712,
+          "GLOBAL_PROXY": 0.7628117089953931
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.23625126765450669,
+          "INDIAN_ADAPTED": 0.0009370233501004552,
+          "GLOBAL_PROXY": 0.7628117089953931
         },
         "unresolved": [
           "N20"
         ]
       },
       "TPL-HV-PLANT": {
-        "total": 102.07724012349638,
+        "total": 100.71008797864957,
         "cell_level_subtotal": 95.72296080054547,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.17037149155861095,
-          "GLOBAL_PROXY": 0.8296285084413891
+          "INDIAN_ADAPTED": 0.20381457353203755,
+          "GLOBAL_PROXY": 0.7961854264679626
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.20303629963355904,
+          "INDIAN_ADAPTED": 0.0007782738984785036,
+          "GLOBAL_PROXY": 0.7961854264679626
         },
         "unresolved": [
           "N20"
         ]
       },
       "TPL-GENERATION-ONLY": {
-        "total": 100.03653011403726,
+        "total": 98.66937796919045,
         "cell_level_subtotal": 93.68225079108635,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.16697882130241018,
-          "GLOBAL_PROXY": 0.83302117869759
+          "INDIAN_ADAPTED": 0.20106657477394507,
+          "GLOBAL_PROXY": 0.7989334252260551
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.20106657477394507,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.7989334252260551
         },
         "unresolved": [
           "N20"
         ]
       },
       "TPL-LOW-CARBON-SITE": {
-        "total": 88.39903011403727,
+        "total": 87.03187796919046,
         "cell_level_subtotal": 82.04475079108636,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.057313772324075196,
-          "GLOBAL_PROXY": 0.9426862276759248
+          "INDIAN_ADAPTED": 0.09423689405213424,
+          "GLOBAL_PROXY": 0.9057631059478659
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.037935684491487806,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9620643155085123
         },
         "unresolved": [
           "N20"
         ]
       },
       "TPL-RECYCLED-CONTENT-2031": {
-        "total": 95.54432573420102,
+        "total": 94.11219308796146,
         "cell_level_subtotal": 89.48849348645902,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.0014336998515859121,
-          "GLOBAL_PROXY": 0.9985663001484142
+          "INDIAN_ADAPTED": 0.029896660925823576,
+          "GLOBAL_PROXY": 0.9701033390741765
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.029896660925823576,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9701033390741765
         },
         "unresolved": [
           "N20"
         ]
       },
       "TPL-NATURAL-GRAPHITE": {
-        "total": 83.61004161163835,
+        "total": 82.24288946679154,
         "cell_level_subtotal": 77.28526228868743,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.001638342512269871,
-          "GLOBAL_PROXY": 0.9983616574877302
+          "INDIAN_ADAPTED": 0.03978597887981682,
+          "GLOBAL_PROXY": 0.9602140211201834
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.03978597887981682,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9602140211201834
         },
         "unresolved": [
           "N20"
         ]
       },
       "TPL-EOL-BWMR-90": {
-        "total": 97.71421988461886,
+        "total": 96.34706773977204,
         "cell_level_subtotal": 91.38944056166794,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
-          "INDIAN_ADAPTED": 0.0014018623470232736,
-          "GLOBAL_PROXY": 0.9985981376529768
+          "INDIAN_ADAPTED": 0.03396173791379589,
+          "GLOBAL_PROXY": 0.9660382620862042
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.03396173791379589,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9660382620862042
         },
         "unresolved": [
           "N20"
         ],
-        "eol_net": -2.5659181883193236
+        "eol_net": -2.6684545991828346
       },
       "TPL-RAIL-DOMESTIC": {
-        "total": 97.57723799899387,
+        "total": 96.21008585414705,
         "cell_level_subtotal": 91.38944056166794,
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.032586313065645606,
+          "GLOBAL_PROXY": 0.9674136869343545
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.032586313065645606,
           "INDIAN_ADAPTED": 0.0,
-          "GLOBAL_PROXY": 1.0
+          "GLOBAL_PROXY": 0.9674136869343545
         },
         "unresolved": [
           "N20",
@@ -281,9 +425,9 @@
         ]
       },
       "MC-BASELINE-10000-20261216": {
-        "median": 97.75696281311042,
-        "p5": 86.71815726504099,
-        "p95": 111.79549448228386
+        "median": 96.80305166062726,
+        "p5": 85.74416447921546,
+        "p95": 110.77233130668546
       }
     },
     "PS-E2W-POWERTRAIN-SYNTH": {
@@ -295,6 +439,11 @@
           "INDIAN_ADAPTED": 0.003821912939245385,
           "GLOBAL_PROXY": 0.9961780870607546
         },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.003821912939245385,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
         "unresolved": [
           "P03",
           "P08",
@@ -307,6 +456,30 @@
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
           "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.003821912939245385,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "unresolved": [
+          "P03",
+          "P08",
+          "P11"
+        ]
+      },
+      "TPL-MADE-IN-INDIA": {
+        "total": 110.95556250000001,
+        "cell_level_subtotal": null,
+        "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.003821912939245385,
+          "INDIAN_ADAPTED": 0.0,
           "GLOBAL_PROXY": 0.9961780870607546
         },
         "unresolved": [
@@ -323,6 +496,11 @@
           "INDIAN_ADAPTED": 0.003821912939245385,
           "GLOBAL_PROXY": 0.9961780870607546
         },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.003821912939245385,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
         "unresolved": [
           "P03",
           "P08",
@@ -335,6 +513,11 @@
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
           "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.003821912939245385,
+          "INDIAN_ADAPTED": 0.0,
           "GLOBAL_PROXY": 0.9961780870607546
         },
         "unresolved": [
@@ -351,6 +534,11 @@
           "INDIAN_ADAPTED": 0.003821912939245385,
           "GLOBAL_PROXY": 0.9961780870607546
         },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.003821912939245385,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
         "unresolved": [
           "P03",
           "P08",
@@ -365,6 +553,11 @@
           "INDIAN_ADAPTED": 0.003821912939245385,
           "GLOBAL_PROXY": 0.9961780870607546
         },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.003821912939245385,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
         "unresolved": [
           "P03",
           "P08",
@@ -377,6 +570,11 @@
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
           "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.003821912939245385,
+          "INDIAN_ADAPTED": 0.0,
           "GLOBAL_PROXY": 0.9961780870607546
         },
         "unresolved": [
@@ -393,6 +591,11 @@
           "INDIAN_ADAPTED": 0.004221309869030517,
           "GLOBAL_PROXY": 0.9957786901309694
         },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.004221309869030517,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9957786901309694
+        },
         "unresolved": [
           "P03",
           "P08",
@@ -405,6 +608,11 @@
         "provenance": {
           "INDIAN_PRIMARY": 0.0,
           "INDIAN_ADAPTED": 0.003821912939245385,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.003821912939245385,
+          "INDIAN_ADAPTED": 0.0,
           "GLOBAL_PROXY": 0.9961780870607546
         },
         "unresolved": [
@@ -421,6 +629,11 @@
           "INDIAN_ADAPTED": 0.003821912939245385,
           "GLOBAL_PROXY": 0.9961780870607546
         },
+        "factor_origin": {
+          "INDIAN_PRIMARY": 0.003821912939245385,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 0.9961780870607546
+        },
         "unresolved": [
           "P03",
           "P08",
@@ -432,6 +645,11 @@
         "total": 110.53150000000001,
         "cell_level_subtotal": null,
         "provenance": {
+          "INDIAN_PRIMARY": 0.0,
+          "INDIAN_ADAPTED": 0.0,
+          "GLOBAL_PROXY": 1.0
+        },
+        "factor_origin": {
           "INDIAN_PRIMARY": 0.0,
           "INDIAN_ADAPTED": 0.0,
           "GLOBAL_PROXY": 1.0

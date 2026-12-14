@@ -27,6 +27,12 @@ PROVENANCE_SHARE_METHOD = (
     "uplift inside an Indian Adapted electricity exchange counts as Global Proxy). Negative contributions (credits) are "
     "reported separately and never enter the denominator. Row counts are never used."
 )
+FACTOR_ORIGIN_METHOD = (
+    "Emission-factor origin (ADR-0016): the same positive contributions grouped by the class of the emission-factor component "
+    "alone (its own class, else the factor's provenance hint), ignoring where the quantity came from. It answers 'how much of the "
+    "footprint is computed with Indian emission data?' and never replaces the inventory provenance share above, which needs "
+    "Indian evidence for both the quantity and the factor."
+)
 
 
 class CalculationError(RuntimeError):
@@ -82,6 +88,7 @@ def calculate(inv: ResolvedInventory, *, include_eol: bool | None = None) -> dic
     by_flow: dict[str, float] = defaultdict(float)
     by_scope: dict[str, float] = defaultdict(float)
     by_prov: dict[str, float] = defaultdict(float)
+    by_origin: dict[str, float] = defaultdict(float)   # emission-factor origin only (ADR-0016)
     by_status: dict[str, float] = defaultdict(float)
     by_gas: dict[str, dict] = defaultdict(lambda: {"gas_amount_kg": 0.0, "co2e": 0.0})
     by_basis: dict[str, float] = defaultdict(float)
@@ -108,12 +115,13 @@ def calculate(inv: ResolvedInventory, *, include_eol: bool | None = None) -> dic
             comps_out.append({
                 "component_id": c.component_id, "label": c.label, "gas": c.gas, "unit": c.unit,
                 "ef_kgco2e_per_unit": ef, "gas_amount_kg": gas_amt, "gwp": c.gwp, "value": val,
-                "provenance_class": c.provenance_class, "source_ids": c.source_ids,
+                "provenance_class": c.provenance_class, "factor_origin": c.factor_origin, "source_ids": c.source_ids,
                 "characterisation_basis": c.characterisation_basis,
             })
             ex_total += val
             if val >= 0:
                 by_prov[c.provenance_class] += val
+                by_origin[c.factor_origin] += val
                 positive_total += val
             else:
                 negative_total += val
@@ -166,6 +174,8 @@ def calculate(inv: ResolvedInventory, *, include_eol: bool | None = None) -> dic
 
     prov_rows = [{"key": c.value, "label": c.value.replace("_", " ").title(), "value": by_prov.get(c.value, 0.0),
                   "share": _share(by_prov.get(c.value, 0.0), positive_total)} for c in ProvenanceClass]
+    origin_rows = [{"key": c.value, "label": c.value.replace("_", " ").title(), "value": by_origin.get(c.value, 0.0),
+                    "share": _share(by_origin.get(c.value, 0.0), positive_total)} for c in ProvenanceClass]
 
     excluded, unresolved, inactive = [], [], []
     # Cut-off shares are expressed against the mass of the product delivered per functional unit
@@ -222,8 +232,10 @@ def calculate(inv: ResolvedInventory, *, include_eol: bool | None = None) -> dic
                               for g, v in by_gas.items()), key=lambda r: -r["value"]),
             "by_characterisation_basis": table(by_basis),
             "by_provenance": prov_rows,
+            "by_factor_origin": origin_rows,
         },
         "provenance_share_method": PROVENANCE_SHARE_METHOD,
+        "factor_origin_method": FACTOR_ORIGIN_METHOD,
         "positive_total": positive_total,
         "negative_total": negative_total,
         "synthetic_share": synthetic_share,

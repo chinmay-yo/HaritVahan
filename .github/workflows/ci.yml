@@ -94,7 +94,7 @@ jobs:
         run: |
           docker run -d --name hv -p 8000:8000 haritvahan:ci
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8000/api/v1/health && break; sleep 1; done
-          curl -fsS http://127.0.0.1:8000/api/v1/studies | python3 -c "import json,sys; s=json.load(sys.stdin)['studies']; assert any(abs((x['last_baseline_total'] or 0)-90.1109)<1e-3 for x in s), s"
+          curl -fsS http://127.0.0.1:8000/api/v1/studies | python3 -c "import json,sys; s=json.load(sys.stdin)['studies']; assert any(abs((x['last_baseline_total'] or 0)-88.4549)<1e-3 for x in s), s"
           curl -fsS http://127.0.0.1:8000/ | grep -q '<div id="root">'
           docker logs hv
           docker rm -f hv

@@ -15,9 +15,9 @@ Every input traces to a source document with a page or table locator. Every resu
 | **What it is** | A web workbench (Python engine and API, React interface) that runs in one container |
 | **Built for** | Challenge 2 "Green Auto India", EV Infra & Green Mobility AI Challenge (MHI / ICAT), Techfest 2026-27 |
 | **Team** | Team HaritVahan, IIIT Nagpur (Team ID EV-C3F43208A263) |
-| **Headline result** | 90.1 kg CO₂e per kWh for an LFP e-2W/3W battery pack assembled in India, cradle to gate (90% range 85.3–99.0) |
-| **Code** | [github.com/chinmay-yo/HaritVahan](https://github.com/chinmay-yo/HaritVahan); container image 1.2.0 |
-| **Quality** | 251 automated tests, all passing in continuous integration |
+| **Headline result** | 88.5 kg CO₂e per kWh for an LFP e-2W/3W battery pack assembled in India, cradle to gate (90% range 84.2–97.9) |
+| **Code** | [github.com/chinmay-yo/HaritVahan](https://github.com/chinmay-yo/HaritVahan); container image 1.3.0 |
+| **Quality** | 260 automated tests, all passing in continuous integration |
 
 ---
 
@@ -45,8 +45,8 @@ The product is four building blocks that only make sense together.
 
 | Building block | What it does |
 |---|---|
-| **Evidence register** | 74 source records holding 354 values, each with a page or table locator, a licence and an access route. The model can only read numbers from the register, by key. |
-| **India-adjusted engine** | Calculates GWP100 (IPCC AR6) as the sum of quantity × emission factor. Corrects CEA grid factors to delivered electricity. Runs scenarios for cell origin, chemistry, freight and recycled content. Keeps end of life separate from the core result. |
+| **Evidence register** | 80 source records holding 407 values, each with a page or table locator, a licence and an access route. Indian sources include the CEA grid database, the CCTS intensities of every Indian aluminium smelter and refinery, the Ministry of Steel, an Indian stainless producer's inventory and an India-specific cathode-material study. The model can only read numbers from the register, by key. |
+| **India-adjusted engine** | Calculates GWP100 (IPCC AR6) as the sum of quantity × emission factor. Corrects CEA grid factors to delivered electricity. Runs scenarios for cell origin, Made-in-India material sourcing, chemistry, freight and recycled content. Keeps end of life separate from the core result. |
 | **Uncertainty and validation** | Spreads from a pedigree matrix, a 10,000-run Monte Carlo with a fixed seed, and the inputs that drive the spread. 17 automated checks, and a published benchmark reproduced component by component. |
 | **Analyst workbench** | Nine sections, an animated supply-chain network, a guided study wizard, drill-down from any number to its source, six export formats, and the cars comparison with "Add a car". |
 
@@ -62,30 +62,32 @@ Three product systems ship with the workbench:
 
 ### 3.1 LFP battery pack
 
-**90.1 kg CO₂e per kWh of nominal pack energy**, cradle to gate, IPCC AR6 GWP100. The Monte Carlo median is 91.7, with 90% of runs between 85.3 and 99.0.
+**88.5 kg CO₂e per kWh of nominal pack energy**, cradle to gate, IPCC AR6 GWP100. The Monte Carlo median is 90.6, with 90% of runs between 84.2 and 97.9.
 
 | Scenario | kg CO₂e per kWh | Change vs baseline |
 |---|---:|---:|
-| **Baseline:** cells imported from China, CEA v22.0, all-India transmission and distribution losses | **90.1** | — |
-| Cells made in India on the Indian grid | 101.7 | +12.8% |
-| Cells made in India, CEA v21.0 (FY 2024-25) | 103.4 | +14.8% |
-| Cells made in India, CEA v20.0 (FY 2023-24) | 104.2 | +15.7% |
-| Cells made in India, plant connected at transmission voltage (3.55% losses) | 96.8 | +7.4% |
-| Cells made in India, uncorrected CEA factor (shown only to size the corrections) | 93.7 | +3.9% |
-| Cells made in India with low-carbon site power, 0.20 kg CO₂e/kWh (a labelled user assumption) | 75.8 | −15.8% |
-| Natural instead of synthetic graphite in the anode | 75.4 | −16.3% |
-| 20% recycled aluminium and steel | 87.6 | −2.8% |
-| End of life at the BWMR 90% recovery target | 90.1, with a net −6.4 credit reported beside it, never subtracted | — |
+| **Baseline:** cells imported from China, CEA v22.0, all-India transmission and distribution losses | **88.5** | — |
+| Cells made in India on the Indian grid | 100.0 | +13.1% |
+| **Made in India:** Indian cells, Indian cathode material and Indian aluminium | 115.9 | +31.1% |
+| Cells made in India, CEA v21.0 (FY 2024-25) | 101.7 | +15.0% |
+| Cells made in India, CEA v20.0 (FY 2023-24) | 102.6 | +16.0% |
+| Cells made in India, plant connected at transmission voltage (3.55% losses) | 95.1 | +7.5% |
+| Cells made in India, uncorrected CEA factor (shown only to size the corrections) | 92.0 | +4.0% |
+| Cells made in India with low-carbon site power, 0.20 kg CO₂e/kWh (a labelled user assumption) | 74.2 | −16.1% |
+| Natural instead of synthetic graphite in the anode | 73.7 | −16.6% |
+| 20% recycled aluminium and steel | 85.8 | −3.0% |
+| End of life at the BWMR 90% recovery target | 88.5, with a net −6.5 credit reported beside it, never subtracted | — |
 | Domestic freight by rail | Shown as a gap: no sourced Indian rail factor exists, so the road legs are flagged unresolved and left out (its lower total is not a saving) | — |
 
 What these numbers say:
 
 - **Making cells in India raises the footprint on today's grid.** India's delivered grid factor (0.889 kg CO₂e/kWh after losses, methane, nitrous oxide and the fuel chain) is higher than China's published average (0.537 kg CO₂/kWh). Domestic cell plants cut emissions only when they run on cleaner power.
 - **The graphite route matters as much as the grid.** Natural graphite and clean site power each cut about 16%.
-- **Three inputs make up 63% of the total, and all three are global proxies:** cell-plant electricity in China (21.8), the graphite anode (20.5) and the LFP cathode (14.4).
-- **Data quality is stated, not hidden.** 0% of the baseline rests on Indian Primary data, 0.2% on Indian Adapted and 99.8% on Global Proxy. With cells made in India, the Indian Adapted share rises to 30.6%.
-- **Uncertainty is modest and explained.** The coefficient of variation is 4.5%. Cell production energy explains 56% of the variance (Spearman ρ 0.73).
-- **The chemistry variant comes out higher.** The NMC811 pack is 97.7 kg CO₂e per kWh.
+- **Three inputs make up 64% of the total, and all three are global proxies:** cell-plant electricity in China (21.8), the graphite anode (20.5) and the LFP cathode (14.4).
+- **Making more of the chain in India raises the footprint further, with official Indian data to show why.** The Made-in-India pathway takes the cathode material from an India-specific study (13.8 kg CO₂e/kg, against 7.6 for the global dataset) and the aluminium from the CCTS baselines of all eight Indian smelters (18.1 kg CO₂e/kg, against 13.8). Localisation pays off only with clean power.
+- **Data quality is stated, not hidden.** In the baseline, 4.3% of the result rests on Indian Adapted data and 95.7% on Global Proxy, because the cells and their materials are made in China. With cells made in India the Indian Adapted share is 34.7%, and in the Made-in-India pathway it is 68.0%. A second lens counts the emission factors alone: 45.4% of the Made-in-India result is computed with Indian Primary factors (CEA, CCTS, Ministry of Steel, Jindal Stainless). No exchange is Indian Primary yet, because none has an Indian quantity as well.
+- **Uncertainty is modest and explained.** The coefficient of variation is 4.6%. Cell production energy explains 56% of the variance (Spearman ρ 0.73).
+- **The chemistry variant comes out higher.** The NMC811 pack is 96.3 kg CO₂e per kWh.
 - **Validation passes with explained warnings.** Of 17 checks, 12 pass, 5 give warnings and none fail. The EES 2025 LFP benchmark is reproduced: anode, cathode and the remaining materials within 1.2%. The 10.5% gap (78.7 against 71.2 kg CO₂e/kWh) is cell production energy, and it is explained, not tuned away.
 
 ### 3.2 Ten popular cars, cradle to grave
@@ -101,10 +103,10 @@ Each car is followed from making its parts and battery to driving 1,50,000 km an
 | Car | Powertrain | g CO₂e/km, today's grid (90% of runs) | On rooftop solar | Recyclability |
 |---|---|---:|---:|---:|
 | MG Windsor EV | Battery electric | 185 (176–216) | 61 | 7.8/10 |
-| Tata Nexon EV | Battery electric | 196 (185–212) | 63 | 7.9/10 |
-| Maruti Suzuki e Vitara | Battery electric | 226 (213–245) | 80 | 7.9/10 |
-| Mahindra XEV 9e | Battery electric | 252 (231–269) | 85 | 7.9/10 |
-| VinFast VF 6 | Battery electric | 254 (227–276) | 83 | 7.9/10 |
+| Tata Nexon EV | Battery electric | 196 (184–211) | 62 | 7.9/10 |
+| Maruti Suzuki e Vitara | Battery electric | 225 (213–245) | 79 | 7.9/10 |
+| Mahindra XEV 9e | Battery electric | 252 (230–268) | 85 | 7.9/10 |
+| VinFast VF 6 | Battery electric | 253 (226–276) | 82 | 7.9/10 |
 | Toyota Urban Cruiser Hyryder | Strong hybrid | 153 (145–164) | same | 7.7/10 |
 | Toyota Innova Hycross | Strong hybrid | 198 (185–231) | same | 7.7/10 |
 | Maruti Suzuki Swift | Petrol | 155 (144–191) | same | 7.7/10 |
@@ -114,7 +116,7 @@ Each car is followed from making its parts and battery to driving 1,50,000 km an
 What these numbers say:
 
 - **The grid decides the comparison.** On today's grid, the strong-hybrid Hyryder and the petrol Swift are lower than every electric car here. On rooftop solar, all five electric cars are far below every other car.
-- **Electric cars pay back their battery quickly against big diesel SUVs.** Every one does so against the Scorpio-N within 41,000 km; the Windsor takes about 9,000 km.
+- **Electric cars pay back their battery quickly against big diesel SUVs.** Every one does so against the Scorpio-N within 41,000 km; the Windsor takes about 8,000 km.
 - **Production is a large share for electric cars.** It is about 29% of an electric car's lifetime emissions, and the battery alone about 14%.
 - **Recyclability is similar across all ten cars, at 7.7–7.9 out of 10.** Steel, aluminium and the traction battery are recovered well; plastics, glass, textiles and rare-earth magnets are mostly lost.
 - **These are screening estimates.** They come from public specifications, independent road tests and generic component templates. They are not manufacturer LCAs and are not verified results for these models, and the workbench says so on every view.
@@ -129,7 +131,7 @@ What these numbers say:
 | **Studies** (2) | Start a study with the five-step wizard (what to assess, name and context, starting data with a live file check, scenarios, review). Open, duplicate and archive studies. Every change is a new immutable version, and every calculation an immutable run. Compare versions and runs; keep reviewer notes and the audit history. |
 | **Inventory** (3) | See the supply chain as an animated network in which every exchange adds its own CO₂e and the factory gate equals the total. The exchange table shows original source values, units and an evidence drawer for each row. Data can be imported from CSV or JSON, checked before anything is stored, or entered by hand through the same validation. |
 | **Provenance** (4) | Read the provenance class definitions and contribution-weighted shares, and the proxy replacement plan. Browse the source register, the pedigree matrix and the factor library. |
-| **Scenarios** (5) | Change electricity (CEA edition, losses, low-carbon site), cell origin, chemistry, freight, recycled content and end of life. Every change is listed before saving; saving creates a new version and shows a before-and-after chart. |
+| **Scenarios** (5) | Change electricity (CEA edition, losses, low-carbon site), cell origin, cell materials (imported or made in India), chemistry, freight, recycled content and end of life. Every change is listed before saving; saving creates a new version and shows a before-and-after chart. |
 | **Results** (6) | See contributions by stage, exchange, material, flow category and gas. Compare scenarios and studies, with rules that block unlike comparisons. Also: scenario spread, Monte Carlo, sensitivity, and the end-of-life extension shown separately. |
 | **Validation** (7) | Run 17 automated checks, each with details and the inputs affected. Reproduce the benchmark on demand, and see where the result sits against plausibility corridors. |
 | **Methodology & Export** (8) | Read the boundary diagram, cut-offs, assumptions, limitations, licences and a narrative with citations. Export to PDF, HTML, Excel, CSV, JSON, or a ZIP that reproduces the total. |
@@ -176,8 +178,8 @@ What happens after adding:
 
 ```text
  Source documents ─► Evidence register ─► Reference data ─► Study (versioned) ─► Scenario resolver
- (CEA, IPCC, papers,    74 records,          factors, case       product system,      cell origin, grid,
-  specs, road tests)    354 values with      studies, grid,      inventory,           freight, recycled
+ (CEA, IPCC, papers,    80 records,          factors, case       product system,      cell origin, grid,
+  specs, road tests)    407 values with      studies, grid,      inventory,           freight, recycled
                         locators             benchmarks          scenarios            content, EOL
                                                                                          │
      Exports ◄── Workbench ◄── API ◄── Validation ◄── Monte Carlo ◄── Calculation engine ◄┘
@@ -189,7 +191,7 @@ What happens after adding:
 - **The rule that holds it together:** a number cannot enter the model without a source record. The build script reads every value from the register by key, and continuous integration fails if the generated data drifts from the register.
 - **Electricity:** the CEA generation-side CO₂ factor is turned into delivered electricity. It is divided by (1 − transmission and distribution losses), then methane, nitrous oxide and the upstream fuel chain are added as separate components, each with its own source and provenance class.
 - **Calculation:** each exchange's quantity is multiplied by its factor components. Contributions are summed by stage, exchange, material, gas and provenance class, and must add up to the total within 10⁻⁹. Missing values are excluded and flagged, never counted as zero.
-- **Provenance shares** are weighted by contribution at the level of each factor component, not by counting rows.
+- **Provenance shares** are weighted by contribution at the level of each factor component, not by counting rows. A second lens groups the same contributions by where the emission factor alone comes from, shown beside the classes and never instead of them (ADR-0016).
 - **Immutability:** study versions, runs and raw uploads cannot be changed or deleted, which the database enforces. The audit log is append-only. Identical inputs return the same run, identified by its input hash.
 - **Architecture:** a modular monolith. The science package (`lca_core`) has no web or storage code. The API (`services/api`) orchestrates and stores. The workbench (`apps/web`) talks only to the versioned API.
 
@@ -203,7 +205,7 @@ What happens after adding:
 | Reports | openpyxl (Excel), ReportLab (PDF), Jinja2 (HTML) | Exports built from the saved snapshot |
 | Workbench | React 19, TypeScript 6, esbuild, CSS modules, hand-built SVG charts | A typed interface with no chart library or external service; fast builds (ADR-0006) |
 | Contracts | JSON Schema (25 schemas), OpenAPI 3.1 | API responses are checked against schemas in tests |
-| Testing | pytest, jsonschema, Playwright with Chrome, Node's test runner with tsx | 251 tests: domain, API, contracts, regression, security, performance, browser journeys |
+| Testing | pytest, jsonschema, Playwright with Chrome, Node's test runner with tsx | 260 tests: domain, API, contracts, regression, security, performance, browser journeys |
 | Delivery | Docker or Podman, GitHub Actions, Vercel and Netlify configurations | One-command runs; continuous integration on every push; a release built from a tag |
 | Fonts and design | Fira Sans, Bitter, Noto Sans Devanagari (SIL Open Font License); our own design tokens | The "dyed data" design language: provenance shown as colour plus texture plus a code (ADR-0012) |
 | Building the product | Claude (Anthropic), an AI assistant | Used for code, tests, documents, research compilation and the deck. No AI runs inside the application. |
@@ -231,26 +233,26 @@ What happens after adding:
 6. **Results anyone can rerun.** Every export carries a script that rebuilds the total and prints MATCH.
 7. **From pack to car.** The engine's own pack results feed a cradle-to-grave comparison of ten popular cars with a recyclability index. Any other car can be added in minutes under the same provenance rules.
 8. **Open and portable.** No licensed database, no proprietary service and no AI at run time. It runs offline in one container, or on Vercel or Netlify.
-9. **Built like production software.** 251 tests, continuous integration, versioned API contracts, 15 architecture decision records, accessibility and security built in.
+9. **Built like production software.** 260 tests, continuous integration, versioned API contracts, 16 architecture decision records, accessibility and security built in.
 
 ## 10. Quality, security and accessibility
 
 | Area | What is in place |
 |---|---|
-| **Tests** | 251 automated tests: 201 Python (domain, API, contracts, regression against golden results, security, performance), 19 browser journeys in Chrome, and 31 front-end unit tests. All run on every push to GitHub. |
+| **Tests** | 260 automated tests: 209 Python (domain, API, contracts, regression against golden results, security, performance), 20 browser journeys in Chrome, and 31 front-end unit tests. All run on every push to GitHub. |
 | **Scientific tests required by the brief** | Unit conversions, the functional-unit block, boundary and end-of-life separation, provenance completeness, Monte Carlo reproducibility, grid direction, mass balance, benchmark matching, share reconciliation, missing values not counted as zero, ingestion safety, and exports that match the screen. |
 | **Reproducibility** | Fixed seed (20261216), input hashes, immutable runs, and `reproduce.py` in every package. |
 | **Security** | A content-security policy with no inline scripts or CDNs, and security headers. A 2 MiB upload limit. A read-only demo mode (`HV_READ_ONLY=1`) and a bearer token for edits (`HV_AUTH_TOKEN`). A non-root container user, and a test that fails if a credential is committed. |
 | **Accessibility** | Full keyboard use with a skip link, and labelled controls. A table behind every chart. Status never shown by colour alone (colour, texture, code). Contrast tested in both themes, and animation that pauses and respects reduced-motion settings. |
-| **Documentation** | Methodology, implementation guide, architecture, a generated data dictionary and source register, 15 decision records, a verification record and 28 screenshots. |
+| **Documentation** | Methodology, implementation guide, architecture, a generated data dictionary and source register, 16 decision records, a verification record and 30 screenshots. |
 
 ## 11. Run it
 
 Container (Docker or Podman):
 
 ```bash
-docker load -i haritvahan-1.2.0-image.tar.gz          # or: podman load -i haritvahan-1.2.0-image.tar.gz
-docker run -p 8000:8000 -v haritvahan-data:/data haritvahan:1.2.0
+docker load -i haritvahan-1.3.0-image.tar.gz          # or: podman load -i haritvahan-1.3.0-image.tar.gz
+docker run -p 8000:8000 -v haritvahan-data:/data haritvahan:1.3.0
 # open http://localhost:8000; API documentation at http://localhost:8000/api/docs
 ```
 
@@ -266,7 +268,7 @@ There are two hosted options. **Vercel** serves the workbench and runs the API a
 
 ## 12. Limitations, stated before anyone asks
 
-- **Not Indian primary data.** 99.8% of the baseline rests on global proxies. The framework is blended and says so on every screen and export.
+- **Not Indian primary data.** In the imported-cell baseline 95.7% of the result rests on global proxies, because that is where the cells and their materials are made. Even the Made-in-India pathway keeps 32% on global proxies (graphite, copper foil, electrolyte, separator). The framework is blended and says so on every screen and export.
 - **One input is unresolved.** Pack-assembly electricity (X20) has no traceable open value for e-2W/3W packs. It is excluded and flagged, never counted as zero.
 - **The powertrain is a schema demonstration.** Its inventory is synthetic and labelled everywhere.
 - **The result is above the literature corridors.** Cell production energy (37.5 kWh per kWh of cells, modelled as electricity) on coal-heavy grids explains it. We did not tune it away.
@@ -277,7 +279,7 @@ There are two hosted options. **Vercel** serves the workbench and runs the API a
 
 ## 13. Roadmap
 
-1. **Replace the top proxies with Indian data.** Metered cell-plant energy, graphite and cathode data, through ICAT and industry partners. Each is a register entry, not a code change, and the shares update themselves.
+1. **Replace the top proxies with Indian data.** An Indian pack teardown bill of materials and metered cell-plant energy would make the first exchanges Indian Primary. Product footprints from Indian graphite, electrolyte and foil makers would extend the Made-in-India pathway. Data would come through ICAT and industry partners. Each is a register entry, not a code change, and the shares update themselves.
 2. **Close the gaps.** Metered pack-assembly energy, a sourced motor and controller bill of materials, and an Indian rail freight factor.
 3. **Deepen the method.** A Brightway or openLCA adapter with licensed background data, and more impact categories.
 4. **Widen the scope.** Cars from screening to full study (teardown masses, maker-specific assembly energy, battery replacement), four-wheeler packs, more chemistries such as sodium-ion, and a review step that promotes added cars into the curated list.

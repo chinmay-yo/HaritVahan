@@ -3,7 +3,7 @@
 **India-adjusted, auditable LCA workbench for EV battery packs and electric powertrains, with a screening comparison of popular cars.**
 Team HaritVahan, Indian Institute of Information Technology Nagpur (Team ID EV-C3F43208A263). Challenge 2 "Green Auto India", EV Infra & Green Mobility AI Challenge (MHI / ICAT), Techfest 2026-27.
 
-HaritVahan computes a cradle-to-gate GWP100 result per kWh of battery pack (or per representative powertrain), adapts it for India with versioned CEA grid factors, delivered-electricity corrections, cell-origin, chemistry, freight and recycled-content scenarios, and shows exactly how much of the number rests on **Indian Primary**, **Indian Adapted** and **Global Proxy** data. Every value traces to a source with a locator; uncertainty comes from a pedigree matrix and a fixed-seed 10,000-run Monte Carlo; validation reproduces a published benchmark and explains the gap instead of tuning inputs.
+HaritVahan computes a cradle-to-gate GWP100 result per kWh of battery pack (or per representative powertrain), adapts it for India with versioned CEA grid factors, delivered-electricity corrections, cell-origin, Made-in-India material sourcing, chemistry, freight and recycled-content scenarios, and shows exactly how much of the number rests on **Indian Primary**, **Indian Adapted** and **Global Proxy** data. Indian data include the CCTS-notified intensities of all eight Indian aluminium smelters and five refineries, the national steel average, an Indian stainless producer's inventory, an India-specific cathode-material study and the CEA grid. Every value traces to a source with a locator; uncertainty comes from a pedigree matrix and a fixed-seed 10,000-run Monte Carlo; validation reproduces a published benchmark and explains the gap instead of tuning inputs.
 
 > This is a blended framework, not a wholly Indian-primary database. No result is presented as verified for a specific commercial vehicle.
 
@@ -22,10 +22,10 @@ The Cars section compares five electric cars from five brands with the best-sell
 | Car | Powertrain | g CO₂e/km, today's grid (90% of runs) | On rooftop solar | Recyclability |
 |---|---|---:|---:|---:|
 | MG Windsor EV | Battery electric | 185 (176–216) | 61 | 7.8/10 |
-| Tata Nexon EV | Battery electric | 196 (185–212) | 63 | 7.9/10 |
-| Maruti Suzuki e Vitara | Battery electric | 226 (213–245) | 80 | 7.9/10 |
-| Mahindra XEV 9e | Battery electric | 252 (231–269) | 85 | 7.9/10 |
-| VinFast VF 6 | Battery electric | 254 (227–276) | 83 | 7.9/10 |
+| Tata Nexon EV | Battery electric | 196 (184–211) | 62 | 7.9/10 |
+| Maruti Suzuki e Vitara | Battery electric | 225 (213–245) | 79 | 7.9/10 |
+| Mahindra XEV 9e | Battery electric | 252 (230–268) | 85 | 7.9/10 |
+| VinFast VF 6 | Battery electric | 253 (226–276) | 82 | 7.9/10 |
 | Toyota Urban Cruiser Hyryder | Strong hybrid | 153 (145–164) | same | 7.7/10 |
 | Toyota Innova Hycross | Strong hybrid | 198 (185–231) | same | 7.7/10 |
 | Maruti Suzuki Swift | Petrol | 155 (144–191) | same | 7.7/10 |
@@ -42,15 +42,18 @@ On today's grid the strong hybrid and the petrol hatchback come out lowest. Ever
 
 ## Case study result (LFP e-2W/3W pack, assembled in India)
 
-| Scenario | kg CO₂e per kWh pack |
-|---|---:|
-| Baseline: imported cells (China), CEA v22.0, all-India T&D | 90.1 (Monte Carlo median 91.7, P5–P95 85.3–99.0) |
-| Domestic cell manufacturing (India grid) | 101.7 |
-| Domestic cells + low-carbon site supply (user assumption) | 75.8 |
-| Natural graphite anode | 75.4 |
-| Recycled aluminium and steel at 20% | 87.6 |
+| Scenario | kg CO₂e per kWh pack | Indian data: inventory classes (IA) | Indian data: emission factors (IP + IA) |
+|---|---:|---:|---:|
+| Baseline: imported cells (China), CEA v22.0, all-India T&D | 88.5 (Monte Carlo median 90.6, P5–P95 84.2–97.9) | 4.3% | 4.3% |
+| Domestic cell manufacturing (India grid) | 100.0 | 34.7% | 34.7% |
+| Made in India: Indian cells, cathode material and aluminium | 115.9 | 68.0% | 68.0% (45.4% Indian Primary) |
+| Domestic cells + low-carbon site supply (user assumption) | 74.2 | 15.3% | 5.2% |
+| Natural graphite anode | 73.7 | 5.1% | 5.1% |
+| Recycled aluminium and steel at 20% | 85.8 | 3.8% | 3.8% |
 
-Provenance of the baseline: 0.2% Indian Adapted, 99.8% Global Proxy, 0% Indian Primary. Top uncertainty driver: cell production energy (Spearman ρ 0.73). One exchange (pack-assembly electricity) is unresolved and excluded, never counted as zero.
+In the baseline the cells, their materials and their electricity are made in China, so 95.7% of the result honestly stays Global Proxy. The Made-in-India pathway moves the cell plant, the cathode material and the aluminium to India, and 68% of its result then rests on Indian data. It is also 31% higher, because India's grid and smelters run on coal: localisation needs clean power to pay off (ADR-0016). No exchange is Indian Primary in the inventory classes yet, because none has an Indian quantity as well as an Indian factor. Top uncertainty driver: cell production energy (Spearman ρ 0.73). One exchange (pack-assembly electricity) is unresolved and excluded, never counted as zero.
+
+![Made in India: the cell plant, cathode material and aluminium move to India and 68% of the result rests on Indian data; the emission-factor line shows 45.4% from Indian primary sources](docs/screenshots/29-made-in-india-overview.png)
 
 ## Run it
 

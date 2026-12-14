@@ -42,6 +42,13 @@ def build_narrative(result: dict[str, Any], mc: dict[str, Any] | None = None, va
                            f"{prov.get('INDIAN_ADAPTED', 0):.1%} on Indian Adapted data and {prov.get('GLOBAL_PROXY', 0):.1%} on Global Proxies. "
                            "This is a blended framework, not a wholly Indian-primary database." if result.get("blended_framework") else ""),
                   "citations": []})
+    origin = {p["key"]: p["share"] for p in result["contributions"].get("by_factor_origin", [])}
+    if origin:
+        paras.append({"topic": "factor_origin",
+                      "text": (f"Counting the emission factors alone (ADR-0016), {origin.get('INDIAN_PRIMARY', 0):.1%} of the positive result is computed "
+                               f"with factors from Indian primary sources and {origin.get('INDIAN_ADAPTED', 0):.1%} with India-adapted factors; "
+                               f"{origin.get('GLOBAL_PROXY', 0):.1%} uses global datasets. Quantities may still come from global designs."),
+                      "citations": []})
 
     for loc, info in result.get("electricity", {}).items():
         if info.get("edition_label"):

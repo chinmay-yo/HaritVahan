@@ -85,9 +85,10 @@ The rule that holds everything together: **a number cannot enter the model witho
 **How.**
 - `lca_core/provenance/rules.py`: `validate_exchange_provenance` returns MISSING_CLASS, MISSING_SOURCE, ADAPTED_WITHOUT_NOTE, PROXY_WITHOUT_REASON, SYNTHETIC_AS_PRIMARY, PRIMARY_NOT_INDIAN, GEO_SCORE_OPTIMISTIC and UNRESOLVED_NO_REASON.
 - Share method (ADR-0007), implemented in `engine.py`: positive characterised contributions attributed per factor component, using the least India-specific of the exchange and component classes; credits excluded from the denominator; row counts never used. `blended_framework` is set whenever proxies or adapted inputs remain.
-- UI: the Overview "Where the data comes from" strip and plain-language sentence; Provenance → Classes and mix, Proxy replacement plan (reason and future evidence per proxy, ordered by contribution); provenance badges everywhere use colour, texture and a code.
+- Second lens (ADR-0016): `contributions.by_factor_origin` groups the same positive contributions by the emission-factor component's own class (else the factor's provenance hint, else Global Proxy). `factor_origin_method` explains it. It is shown beside the classes and never instead of them.
+- UI: the Overview "Where the data comes from" strip and plain-language sentence, with an "Emission factors alone" line beneath; Provenance → Classes and mix (with "Where the emission factors come from"), Proxy replacement plan (reason and future evidence per proxy, ordered by contribution); provenance badges everywhere use colour, texture and a code.
 
-**Tests.** `tests/unit/test_provenance_and_pedigree.py`, `tests/unit/test_engine.py` (shares reconcile), browser overview test.
+**Tests.** `tests/unit/test_provenance_and_pedigree.py`, `tests/unit/test_engine.py` (shares reconcile), `tests/unit/test_indian_data.py` (Indian factors, the second lens), browser overview test.
 
 ### P0.6 Pedigree matrix and uncertainty inputs
 
@@ -113,14 +114,16 @@ The rule that holds everything together: **a number cannot enter the model witho
 
 ### P0.8 Cell origin, chemistry and freight scenarios
 
-**What.** Imported vs domestic cells (distinct from domestic pack assembly), LFP and NMC811, freight modes and assumed distances, recycled content as an inventory scenario; every scenario records owner, confidence and sources.
+**What.** Imported vs domestic cells (distinct from domestic pack assembly), a Made-in-India pathway for cell materials, LFP and NMC811, freight modes and assumed distances, recycled content as an inventory scenario; every scenario records owner, confidence and sources.
 
 **How.**
-- `lca_core/scenarios/resolver.py` `resolve(ps, scenario)`: exchanges with `active_when` switch between imported and domestic cell electricity and the sea leg; parameter overrides are checked against bounds and the overridable flag; RAIL marks road legs unresolved because no Indian rail factor is sourced.
-- 11 templates (`data/reference/scenario_templates.json`): baseline, domestic cells, CEA v21, CEA v20, HV-connected plant, generation-only comparison, low-carbon site, recycled content 20%, natural graphite, EOL BWMR 90%, rail.
+- `lca_core/scenarios/resolver.py` `resolve(ps, scenario)`: exchanges with `active_when` switch between imported and domestic cell electricity and the sea leg, and between imported and India-made cathode material and aluminium (`material_sourcing`, ADR-0016); parameter overrides are checked against bounds and the overridable flag; RAIL marks road legs unresolved because no Indian rail factor is sourced; a product system without India-made alternatives warns `NO_LOCALISED_ALTERNATIVES`.
+- `ScenarioSettings.material_sourcing` (`IMPORTED` or `INDIA_LOCALISED`) is refused with imported cells, because imported cells bring their own materials. The scenario editor moves the two choices together.
+- Indian factors (`scripts/build_reference_data.py` `build_indian_factors`): `EF-AL-IN` from the CCTS baselines of all 8 smelters and 5 refineries with NALCO's alumina ratio, `EF-STEEL-IN` (Ministry of Steel), `EF-STAINLESS-IN` (Jindal Stainless), `EF-LFP-CAM-IN` (Verma et al. 2026, stoichiometric conversion with IUPAC atomic weights). Pack steel and stainless use them in every scenario as Indian Adapted exchanges.
+- 12 templates (`data/reference/scenario_templates.json`): baseline, domestic cells, Made in India, CEA v21, CEA v20, HV-connected plant, generation-only comparison, low-carbon site, recycled content 20%, natural graphite, EOL BWMR 90%, rail.
 - UI (`modules/scenarios/ScenariosPage.tsx`): grouped controls; parameter overrides show study value, bounds and "assumed distance" labels; a sticky change list shows every difference before anything is saved; "Save as new scenario" or "Update this scenario" (baseline protected) create a new version and report the result delta; templates can be applied to the draft or saved from a scenario.
 
-**Tests.** resolver and engine unit tests, golden regression across all templates, browser `test_journey_b_scenario_builder_lists_changes_and_saves_a_new_version`.
+**Tests.** resolver and engine unit tests, `tests/unit/test_indian_data.py`, golden regression across all templates, `test_made_in_india_pathway_is_explained_and_guarded`, browser `test_journey_b_scenario_builder_lists_changes_and_saves_a_new_version` and `test_made_in_india_materials_move_the_cells_too`.
 
 ### P0.9 Deterministic calculation engine
 
@@ -204,7 +207,7 @@ Results are given in g CO₂e/km and t CO₂e per car, split into battery, the r
 
 - `data/reference/vehicles.json` holds the ten cars plus materials, component templates, Monte Carlo ranges and grid scenarios. It contains no bare numbers. Each value is a recipe that points into `data/reference/sources.json`: a `{source, key}` pair (optionally scaled or per kWh), a mean of several, a battery-size adjustment, a peer-ratio estimate, a recycled-content mix, a factor from the core register (`factor_ref`) or an end-of-life credit (`eol_ref`).
 - Literals are allowed only as flagged range bounds.
-- The source register gained 44 records (74 in total). Among them are manufacturer specification pages, Autocar India road and mileage tests, FY2026 sales lists, and factors for steel, aluminium, glass, polymers, fuels and grids. `SRC-HV-VEHICLE-ASSUMPTIONS` holds the team's assumptions (75 values, each with a range).
+- The source register gained 44 records (74 in total). Among them are manufacturer specification pages, Autocar India road and mileage tests, FY2026 sales lists, and factors for steel, aluminium, glass, polymers, fuels and grids. `SRC-HV-VEHICLE-ASSUMPTIONS` holds the team's assumptions (75 values, each with a range). Six Indian records followed with ADR-0016 (80 in total).
 
 *Model.*
 
@@ -340,15 +343,15 @@ Dropped (agents.md §3.2): market data, trading, portfolios, news feeds, charger
 
 | Command | Covers |
 |---|---|
-| `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | unit, contract, integration, regression, security/licence, performance (201 tests: 29 for the supply-chain network, 35 for the cars module, 18 for adding cars) |
-| `HV_E2E=1 python3 -m pytest -q tests/e2e` | 19 browser tests: overview priorities, journeys A–E (journey A through the wizard), blocked comparison, drill-down, shared filters, Monte Carlo, export, command palette, supply-chain network (flow, pause, drill-down, keyboard, table view, domestic cells, filter dimming), wizard file check, failed import, synthetic labels, themes, accessibility basics (Cars tabs included), keyboard, layouts at 1920/1280/390 px, the Cars section (compare, grid switch, payback, component network, recyclability, sources), and adding a car (missing fields, provenance by kind of source, the check, a dropped card, a duplicate, removal) |
+| `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | unit, contract, integration, regression, security/licence, performance (209 tests: 29 for the supply-chain network, 35 for the cars module, 18 for adding cars, 8 for the Indian data and the Made-in-India pathway) |
+| `HV_E2E=1 python3 -m pytest -q tests/e2e` | 20 browser tests: overview priorities (with the emission-factor-origin line), journeys A–E (journey A through the wizard), the Made-in-India sourcing choice, blocked comparison, drill-down, shared filters, Monte Carlo, export, command palette, supply-chain network (flow, pause, drill-down, keyboard, table view, domestic cells, filter dimming), wizard file check, failed import, synthetic labels, themes, accessibility basics (Cars tabs included), keyboard, layouts at 1920/1280/390 px, the Cars section (compare, grid switch, payback, component network, recyclability, sources), and adding a car (missing fields, provenance by kind of source, the check, a dropped card, a duplicate, removal) |
 | `cd apps/web && npm run typecheck && npm test` | strict TypeScript; 31 tests: formatting, scales, provenance vocabulary, routing, CSV, network layout (columns, grouping, link widths, shrink floor, highlight paths, hover-card placement), label fitting, the cars helpers (settings, grouping, default comparison car, payback wording, heat-map steps, computed findings) and car cards (reading typed numbers, figures per powertrain, card round trip, switching powertrain, source labels, missing fields by step, card files) |
 
 The mandatory scientific tests in agents.md §8.2 map to: units (`test_units.py`), functional-unit block (`test_validation.py`, e2e), boundary and EOL (`test_engine.py`), provenance completeness and originals (`test_models.py`, `test_importer_and_versioning.py`), Monte Carlo reproducibility (`test_montecarlo.py`), grid direction both ways (`test_engine.py`, `GRID_DIRECTION`), mass balance (`test_validation.py`), benchmark matching (`test_validation.py`), share reconciliation (`test_engine.py`), missing values not zero (`test_engine.py`), ingestion safety (integration), exports match (`test_export_reconciliation.py`).
 
 ## 10. Known gaps and next steps
 
-1. Indian primary data: cathode, anode, foils and cell-plant energy are the first replacement targets (Provenance → Proxy replacement plan).
+1. Indian primary data: an Indian pack teardown bill of materials and metered cell-plant energy would make the first exchanges Indian Primary; product footprints from Indian graphite, electrolyte and foil makers would complete the Made-in-India pathway (Provenance → Proxy replacement plan).
 2. Pack-assembly electricity (X20) needs a metered value from an Indian assembler.
 3. The powertrain inventory is synthetic; a sourced motor, controller and charger bill of materials is next.
 4. Rail freight needs a traceable Indian factor.

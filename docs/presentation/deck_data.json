@@ -3,13 +3,13 @@
   {
    "id": "SC-BASELINE",
    "name": "Baseline \u2014 imported cells (China), CEA v22.0, all-India T&D",
-   "total": 90.11,
+   "total": 88.45,
    "unresolved": 1,
    "mc": {
-    "p5": 85.34290007524375,
-    "median": 91.68646755181933,
-    "p95": 98.99103092467965,
-    "run_id": "RUN-AACE5983DD",
+    "p5": 84.2022282116547,
+    "median": 90.5657104219053,
+    "p95": 97.86767501202925,
+    "run_id": "RUN-6C14FB1F21",
     "runs": 10000,
     "seed": 20261216
    }
@@ -17,13 +17,27 @@
   {
    "id": "SC-DOMESTIC-CELLS",
    "name": "Domestic cell manufacturing (India grid)",
-   "total": 101.67,
+   "total": 100.02,
    "unresolved": 1,
    "mc": {
-    "p5": 96.05951392418196,
-    "median": 104.18095629374946,
-    "p95": 114.20062022683295,
-    "run_id": "RUN-D3E8CCE71A",
+    "p5": 94.92040832630651,
+    "median": 103.03901474275662,
+    "p95": 113.11188132495408,
+    "run_id": "RUN-C4BAFA2690",
+    "runs": 10000,
+    "seed": 20261216
+   }
+  },
+  {
+   "id": "SC-MADE-IN-INDIA",
+   "name": "Made in India \u2014 Indian cells, cathode material and aluminium (localisation pathway)",
+   "total": 115.92,
+   "unresolved": 1,
+   "mc": {
+    "p5": 109.45539138792661,
+    "median": 119.89621123972064,
+    "p95": 131.68982625400116,
+    "run_id": "RUN-390576BE6C",
     "runs": 10000,
     "seed": 20261216
    }
@@ -31,69 +45,69 @@
   {
    "id": "SC-CEA-V21",
    "name": "Temporal sensitivity \u2014 CEA v21.0 (FY 2024-25)",
-   "total": 103.4,
+   "total": 101.75,
    "unresolved": 1,
    "mc": null
   },
   {
    "id": "SC-CEA-V20",
    "name": "Temporal sensitivity \u2014 CEA v20.0 (FY 2023-24)",
-   "total": 104.24,
+   "total": 102.59,
    "unresolved": 1,
    "mc": null
   },
   {
    "id": "SC-HV-PLANT",
    "name": "HV-connected plant \u2014 transmission losses only",
-   "total": 96.79,
+   "total": 95.13,
    "unresolved": 1,
    "mc": null
   },
   {
    "id": "SC-GENERATION-ONLY",
    "name": "Uncorrected CEA factor (generation-side CO2 only) \u2014 for comparison",
-   "total": 93.66,
+   "total": 92.01,
    "unresolved": 1,
    "mc": null
   },
   {
    "id": "SC-LOW-CARBON-SITE",
    "name": "Domestic cells + low-carbon site supply (user assumption)",
-   "total": 75.85,
+   "total": 74.19,
    "unresolved": 1,
    "mc": null
   },
   {
    "id": "SC-RECYCLED-CONTENT-2031",
    "name": "Recycled aluminium & steel at 20% (BWMR 2030-31 level, illustrative)",
-   "total": 87.55,
+   "total": 85.82,
    "unresolved": 1,
    "mc": null
   },
   {
    "id": "SC-NATURAL-GRAPHITE",
    "name": "Natural graphite anode",
-   "total": 75.4,
+   "total": 73.75,
    "unresolved": 1,
    "mc": null
   },
   {
    "id": "SC-EOL-BWMR-90",
    "name": "EOL extension \u2014 BWMR 2026-27 recovery (90%)",
-   "total": 90.11,
+   "total": 88.45,
    "unresolved": 1,
    "mc": null
   },
   {
    "id": "SC-RAIL-DOMESTIC",
    "name": "Domestic legs by rail (no sourced factor \u2014 blocked)",
-   "total": 89.93,
+   "total": 88.27,
    "unresolved": 3,
    "mc": null
   }
  ],
  "baseline": {
-  "total": 90.11092002430902,
+  "total": 88.4549419689372,
   "cell": 82.82977109727537,
   "stages": [
    [
@@ -104,14 +118,14 @@
    ],
    [
     "MATERIAL_PROCESSING",
-    66.29,
-    0.7357,
+    64.634,
+    0.7307,
     null
    ],
    [
     "CELL_COMPONENT_MANUFACTURE",
     23.34,
-    0.259,
+    0.2639,
     null
    ],
    [
@@ -123,7 +137,7 @@
    [
     "INBOUND_LOGISTICS",
     0.481,
-    0.0053,
+    0.0054,
     null
    ]
   ],
@@ -135,13 +149,13 @@
    ],
    [
     "INDIAN_ADAPTED",
-    0.002,
-    0.181
+    0.0428,
+    3.788
    ],
    [
     "GLOBAL_PROXY",
-    0.998,
-    89.93
+    0.9572,
+    84.666
    ]
   ],
   "top": [
@@ -182,10 +196,10 @@
     "GLOBAL_PROXY"
    ],
    [
-    "X16",
-    "Stainless-steel parts",
-    3.03,
-    "GLOBAL_PROXY"
+    "X15",
+    "Pack enclosure steel (low-alloyed)",
+    2.6,
+    "INDIAN_ADAPTED"
    ],
    [
     "X07",
@@ -197,7 +211,7 @@
   "flowcat": [
    [
     "MATERIAL",
-    66.29
+    64.63
    ],
    [
     "ELECTRICITY",
@@ -221,104 +235,222 @@
   ],
   [
    "INDIAN_ADAPTED",
-   0.3061,
-   31.12
+   0.3472,
+   34.727
   ],
   [
    "GLOBAL_PROXY",
-   0.6939,
-   70.555
+   0.6528,
+   65.291
   ]
  ],
+ "origin": {
+  "baseline": [
+   [
+    "INDIAN_PRIMARY",
+    0.0428,
+    3.788
+   ],
+   [
+    "INDIAN_ADAPTED",
+    0.0,
+    0.0
+   ],
+   [
+    "GLOBAL_PROXY",
+    0.9572,
+    84.666
+   ]
+  ],
+  "domestic": [
+   [
+    "INDIAN_PRIMARY",
+    0.3458,
+    34.587
+   ],
+   [
+    "INDIAN_ADAPTED",
+    0.0014,
+    0.141
+   ],
+   [
+    "GLOBAL_PROXY",
+    0.6528,
+    65.291
+   ]
+  ],
+  "mii": [
+   [
+    "INDIAN_PRIMARY",
+    0.4535,
+    52.575
+   ],
+   [
+    "INDIAN_ADAPTED",
+    0.2267,
+    26.284
+   ],
+   [
+    "GLOBAL_PROXY",
+    0.3197,
+    37.066
+   ]
+  ]
+ },
+ "mii": {
+  "total": 115.9246290219943,
+  "prov": [
+   [
+    "INDIAN_PRIMARY",
+    0.0,
+    0.0
+   ],
+   [
+    "INDIAN_ADAPTED",
+    0.6803,
+    78.858
+   ],
+   [
+    "GLOBAL_PROXY",
+    0.3197,
+    37.066
+   ]
+  ],
+  "p5": 109.45539138792661,
+  "p95": 131.68982625400116,
+  "top": [
+   [
+    "X14",
+    "Electricity, cell manufacturing \u2014 India grid (domestic cells)",
+    33.33,
+    "INDIAN_ADAPTED"
+   ],
+   [
+    "X27",
+    "LFP cathode active material \u2014 made in India",
+    26.14,
+    "INDIAN_ADAPTED"
+   ],
+   [
+    "X01",
+    "Graphite anode active material (75/25 synthetic/natural)",
+    20.47,
+    "GLOBAL_PROXY"
+   ],
+   [
+    "X29",
+    "Cell housing (aluminium can) \u2014 Indian primary aluminium",
+    15.6,
+    "INDIAN_ADAPTED"
+   ],
+   [
+    "X10",
+    "Electrolyte (LiPF6 in carbonate solvents)",
+    5.06,
+    "GLOBAL_PROXY"
+   ],
+   [
+    "X05",
+    "Copper current-collector foil",
+    3.57,
+    "GLOBAL_PROXY"
+   ]
+  ]
+ },
+ "factors": {
+  "total": 22,
+  "indian": 5
+ },
+ "exchanges": 32,
  "mc": {
-  "median": 91.68646755181933,
-  "p5": 85.34290007524375,
-  "p95": 98.99103092467965,
-  "cv": 0.04546062415372695,
+  "median": 90.5657104219053,
+  "p5": 84.2022282116547,
+  "p95": 97.86767501202925,
+  "cv": 0.04583735067153983,
   "runs": 10000,
   "seed": 20261216,
   "hist": {
    "bin_edges": [
-    74.61190717469333,
-    75.54199394684498,
-    76.47208071899665,
-    77.4021674911483,
-    78.33225426329997,
-    79.26234103545163,
-    80.1924278076033,
-    81.12251457975495,
-    82.05260135190662,
-    82.98268812405827,
-    83.91277489620992,
-    84.84286166836159,
-    85.77294844051326,
-    86.70303521266491,
-    87.63312198481657,
-    88.56320875696824,
-    89.49329552911989,
-    90.42338230127156,
-    91.35346907342321,
-    92.28355584557488,
-    93.21364261772653,
-    94.14372938987819,
-    95.07381616202986,
-    96.00390293418153,
-    96.93398970633318,
-    97.86407647848483,
-    98.7941632506365,
-    99.72425002278815,
-    100.65433679493982,
-    101.58442356709148,
-    102.51451033924315,
-    103.4445971113948,
-    104.37468388354645,
-    105.30477065569812,
-    106.23485742784979,
-    107.16494420000144,
-    108.0950309721531,
-    109.02511774430477,
-    109.95520451645642,
-    110.88529128860807,
-    111.81537806075974
+    74.56592852559447,
+    75.44910942453077,
+    76.33229032346709,
+    77.2154712224034,
+    78.09865212133971,
+    78.98183302027601,
+    79.86501391921233,
+    80.74819481814863,
+    81.63137571708495,
+    82.51455661602125,
+    83.39773751495757,
+    84.28091841389387,
+    85.16409931283019,
+    86.04728021176649,
+    86.93046111070281,
+    87.81364200963911,
+    88.69682290857543,
+    89.58000380751173,
+    90.46318470644805,
+    91.34636560538435,
+    92.22954650432067,
+    93.11272740325697,
+    93.99590830219327,
+    94.87908920112959,
+    95.7622701000659,
+    96.64545099900221,
+    97.52863189793851,
+    98.41181279687483,
+    99.29499369581113,
+    100.17817459474745,
+    101.06135549368375,
+    101.94453639262007,
+    102.82771729155637,
+    103.71089819049268,
+    104.59407908942899,
+    105.4772599883653,
+    106.3604408873016,
+    107.24362178623792,
+    108.12680268517423,
+    109.00998358411053,
+    109.89316448304685
    ],
    "counts": [
     1,
     0,
     0,
-    0,
-    3,
     4,
+    6,
+    7,
     10,
-    23,
-    62,
-    94,
-    167,
-    279,
-    408,
-    518,
-    664,
-    782,
-    832,
-    867,
-    805,
-    861,
-    730,
-    637,
-    592,
-    443,
-    385,
-    281,
-    201,
-    142,
-    88,
-    57,
-    38,
-    12,
-    8,
-    5,
+    47,
+    73,
+    132,
+    245,
+    303,
+    465,
+    572,
+    666,
+    727,
+    833,
+    803,
+    801,
+    756,
+    692,
+    625,
+    510,
+    509,
+    363,
+    264,
+    197,
+    148,
+    96,
+    70,
+    36,
+    16,
+    15,
+    6,
     0,
     0,
-    0,
+    1,
     0,
     0,
     1
@@ -328,37 +460,37 @@
    [
     "Cell production energy (modelled as electricity)",
     0.733,
-    0.565
+    0.564
    ],
    [
     "LFP cathode active material, cradle-to-gate \u2014 LFP CAM",
-    0.336,
-    0.119
+    0.338,
+    0.12
    ],
    [
     "Graphite anode active material (75/25 synthetic/natural) \u2014 quantity",
-    0.238,
-    0.06
+    0.242,
+    0.061
    ],
    [
     "Graphite anode active material (synthetic/natural blend) \u2014 Synthetic graphite share",
-    0.177,
-    0.033
+    0.18,
+    0.034
    ],
    [
     "LFP cathode active material \u2014 quantity",
-    0.173,
+    0.175,
     0.032
    ],
    [
     "China national average grid CO2 factor (2022)",
-    0.16,
-    0.027
+    0.163,
+    0.028
    ],
    [
     "Aluminium, cell housing (primary/recycled mix) \u2014 Primary aluminium share",
-    0.159,
-    0.027
+    0.157,
+    0.026
    ]
   ]
  },
@@ -554,6 +686,7 @@
    "kind": "SENSITIVITY",
    "settings": {
     "cell_origin": "IMPORTED_CHINA",
+    "material_sourcing": "IMPORTED",
     "cea_edition": "CEA_V22_FY2025_26",
     "td_loss_option": "ALL_INDIA_TD_2022_23",
     "include_non_co2": true,
@@ -578,15 +711,15 @@
   "source_ids": [
    "SRC-EES-2025-LFP"
   ],
-  "result_input_hash": "3aaa25fd8a57c7ebfd5f8e34c634637a3c6f5047a9032b722af9460da8837dbc"
+  "result_input_hash": "87993c1ef6fa7e82dde084b0110c321c2f5723a9c2d007ab7eb4c65bb18d72e9"
  },
  "eol": {
-  "process": 6.758319001823178,
+  "process": 6.634120647670292,
   "credits": -13.163600468244827,
-  "net": -6.405281466421648
+  "net": -6.529479820574535
  },
  "nmc": {
-  "total": 97.71421988461886,
+  "total": 96.34706773977204,
   "cell": 91.38944056166794
  },
  "cea_series": [
@@ -633,18 +766,18 @@
     "powertrain": "Battery electric",
     "battery_kwh": 38.0,
     "per_km": {
-     "battery": 22.83,
+     "battery": 22.41,
      "vehicle": 30.48,
      "use": 130.06,
      "maintenance": 1.67,
-     "total": 185.03
+     "total": 184.62
     },
-    "p5": 176.2,
-    "p95": 215.9,
-    "lifetime_t": 27.76,
+    "p5": 175.9,
+    "p95": 215.5,
+    "lifetime_t": 27.69,
     "hri": 7.82,
-    "decarbonising": 160.57,
-    "solar": 60.97
+    "decarbonising": 160.15,
+    "solar": 60.56
    },
    {
     "id": "tata-nexon-ev-45",
@@ -654,18 +787,18 @@
     "powertrain": "Battery electric",
     "battery_kwh": 45.0,
     "per_km": {
-     "battery": 27.03,
+     "battery": 26.54,
      "vehicle": 27.48,
      "use": 140.22,
      "maintenance": 1.6,
-     "total": 196.34
+     "total": 195.84
     },
-    "p5": 184.9,
-    "p95": 211.9,
-    "lifetime_t": 29.45,
+    "p5": 184.5,
+    "p95": 211.5,
+    "lifetime_t": 29.38,
     "hri": 7.89,
-    "decarbonising": 169.96,
-    "solar": 62.58
+    "decarbonising": 169.46,
+    "solar": 62.09
    },
    {
     "id": "mahindra-xev-9e-59",
@@ -675,18 +808,18 @@
     "powertrain": "Battery electric",
     "battery_kwh": 59.0,
     "per_km": {
-     "battery": 35.44,
+     "battery": 34.79,
      "vehicle": 39.96,
      "use": 174.96,
      "maintenance": 2.02,
-     "total": 252.38
+     "total": 251.73
     },
-    "p5": 230.7,
-    "p95": 268.8,
-    "lifetime_t": 37.86,
+    "p5": 230.2,
+    "p95": 268.2,
+    "lifetime_t": 37.76,
     "hri": 7.86,
-    "decarbonising": 219.46,
-    "solar": 85.49
+    "decarbonising": 218.81,
+    "solar": 84.84
    },
    {
     "id": "vinfast-vf6-earth",
@@ -696,18 +829,18 @@
     "powertrain": "Battery electric",
     "battery_kwh": 59.6,
     "per_km": {
-     "battery": 35.8,
+     "battery": 35.15,
      "vehicle": 37.32,
      "use": 179.29,
      "maintenance": 1.67,
-     "total": 254.08
+     "total": 253.42
     },
-    "p5": 227.0,
-    "p95": 276.2,
-    "lifetime_t": 38.11,
+    "p5": 226.4,
+    "p95": 275.6,
+    "lifetime_t": 38.01,
     "hri": 7.87,
-    "decarbonising": 220.35,
-    "solar": 83.06
+    "decarbonising": 219.69,
+    "solar": 82.4
    },
    {
     "id": "maruti-e-vitara-61",
@@ -717,18 +850,18 @@
     "powertrain": "Battery electric",
     "battery_kwh": 61.0,
     "per_km": {
-     "battery": 36.65,
+     "battery": 35.97,
      "vehicle": 34.01,
      "use": 153.24,
      "maintenance": 1.88,
-     "total": 225.77
+     "total": 225.1
     },
-    "p5": 213.2,
-    "p95": 245.4,
-    "lifetime_t": 33.87,
+    "p5": 212.7,
+    "p95": 244.9,
+    "lifetime_t": 33.76,
     "hri": 7.91,
-    "decarbonising": 196.94,
-    "solar": 79.6
+    "decarbonising": 196.27,
+    "solar": 78.93
    },
    {
     "id": "maruti-swift-petrol",
@@ -822,44 +955,44 @@
     "powertrain": "Strong hybrid",
     "battery_kwh": 0.6,
     "per_km": {
-     "battery": 0.59,
+     "battery": 0.58,
      "vehicle": 31.63,
      "use": 118.73,
      "maintenance": 2.01,
-     "total": 152.95
+     "total": 152.94
     },
     "p5": 145.1,
     "p95": 164.0,
     "lifetime_t": 22.94,
     "hri": 7.68,
-    "decarbonising": 152.95,
-    "solar": 152.95
+    "decarbonising": 152.94,
+    "solar": 152.94
    }
   ],
   "pairs": [
    {
     "ev": "mg-windsor-ev",
     "other": "maruti-swift-petrol",
-    "p_ev_lower": 0.0646,
+    "p_ev_lower": 0.0662,
     "breakeven_km": null
    },
    {
     "ev": "mg-windsor-ev",
     "other": "mahindra-scorpio-n-diesel",
     "p_ev_lower": 1.0,
-    "breakeven_km": 8658.68775400861
+    "breakeven_km": 8259.929307941138
    },
    {
     "ev": "mg-windsor-ev",
     "other": "maruti-ertiga-cng",
-    "p_ev_lower": 0.4506,
-    "breakeven_km": 126128.93048673267
+    "p_ev_lower": 0.461,
+    "breakeven_km": 123839.33171166854
    },
    {
     "ev": "mg-windsor-ev",
     "other": "toyota-innova-hycross-hybrid",
-    "p_ev_lower": 0.7262,
-    "breakeven_km": 48164.945959018434
+    "p_ev_lower": 0.7332,
+    "breakeven_km": 44857.23511033436
    },
    {
     "ev": "mg-windsor-ev",
@@ -870,26 +1003,26 @@
    {
     "ev": "tata-nexon-ev-45",
     "other": "maruti-swift-petrol",
-    "p_ev_lower": 0.0326,
+    "p_ev_lower": 0.0337,
     "breakeven_km": null
    },
    {
     "ev": "tata-nexon-ev-45",
     "other": "mahindra-scorpio-n-diesel",
     "p_ev_lower": 1.0,
-    "breakeven_km": 10482.464492871315
+    "breakeven_km": 9977.742092717841
    },
    {
     "ev": "tata-nexon-ev-45",
     "other": "maruti-ertiga-cng",
-    "p_ev_lower": 0.2932,
-    "breakeven_km": 209643.7129610226
+    "p_ev_lower": 0.305,
+    "breakeven_km": 205367.15458343213
    },
    {
     "ev": "tata-nexon-ev-45",
     "other": "toyota-innova-hycross-hybrid",
-    "p_ev_lower": 0.6469,
-    "breakeven_km": 123008.9386373165
+    "p_ev_lower": 0.6581,
+    "breakeven_km": 114697.1441695177
    },
    {
     "ev": "tata-nexon-ev-45",
@@ -907,7 +1040,7 @@
     "ev": "mahindra-xev-9e-59",
     "other": "mahindra-scorpio-n-diesel",
     "p_ev_lower": 1.0,
-    "breakeven_km": 41454.68453825281
+    "breakeven_km": 40589.37966009047
    },
    {
     "ev": "mahindra-xev-9e-59",
@@ -918,7 +1051,7 @@
    {
     "ev": "mahindra-xev-9e-59",
     "other": "toyota-innova-hycross-hybrid",
-    "p_ev_lower": 0.0069,
+    "p_ev_lower": 0.0078,
     "breakeven_km": null
    },
    {
@@ -936,8 +1069,8 @@
    {
     "ev": "vinfast-vf6-earth",
     "other": "mahindra-scorpio-n-diesel",
-    "p_ev_lower": 0.9994,
-    "breakeven_km": 39957.09082758204
+    "p_ev_lower": 0.9997,
+    "breakeven_km": 39048.09749731152
    },
    {
     "ev": "vinfast-vf6-earth",
@@ -948,7 +1081,7 @@
    {
     "ev": "vinfast-vf6-earth",
     "other": "toyota-innova-hycross-hybrid",
-    "p_ev_lower": 0.0149,
+    "p_ev_lower": 0.0156,
     "breakeven_km": null
    },
    {
@@ -967,18 +1100,18 @@
     "ev": "maruti-e-vitara-61",
     "other": "mahindra-scorpio-n-diesel",
     "p_ev_lower": 1.0,
-    "breakeven_km": 29474.48958030599
+    "breakeven_km": 28724.166772538258
    },
    {
     "ev": "maruti-e-vitara-61",
     "other": "maruti-ertiga-cng",
-    "p_ev_lower": 0.0014,
+    "p_ev_lower": 0.0017,
     "breakeven_km": null
    },
    {
     "ev": "maruti-e-vitara-61",
     "other": "toyota-innova-hycross-hybrid",
-    "p_ev_lower": 0.0869,
+    "p_ev_lower": 0.0922,
     "breakeven_km": null
    },
    {
@@ -1003,5 +1136,5 @@
    ]
   ]
  },
- "register_sources": 74
+ "register_sources": 80
 }

@@ -110,8 +110,11 @@ const scen = Object.fromEntries(D.scenarios.map((s) => [s.id, s]));
 const base = D.baseline.total;
 const prov = Object.fromEntries(D.baseline.prov.map(([k, sh]) => [k, sh]));
 const provDom = Object.fromEntries(D.domestic_prov.map(([k, sh]) => [k, sh]));
+const provMii = Object.fromEntries(D.mii.prov.map(([k, sh]) => [k, sh]));
+const originMii = Object.fromEntries(D.origin.mii.map(([k, sh]) => [k, sh]));
+const p1 = (v) => (v * 100).toFixed(1) + "%";
 // Test counts at the release commit (docs/verification.md).
-const TESTS = { python: 201, browser: 19, web: 31 };
+const TESTS = { python: 209, browser: 20, web: 31 };
 TESTS.total = TESTS.python + TESTS.browser + TESTS.web;
 
 // ===================================================================== 1. Title
@@ -150,7 +153,7 @@ s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "What we built" });
 s.addText("From source document to defensible number", { placeholder: "title" });
 const pillars = [
   ["Evidence register", `${D.register_sources} source records. Every model value is read from the register by key, with a page or table locator. Licences are recorded; restricted sources are cited, never redistributed.`],
-  ["India-adjusted engine", "GWP100 (IPCC AR6) as Σ A × EF. CEA electricity corrected to delivered power; cell-origin, chemistry, freight and recycled-content scenarios; end of life kept separate."],
+  ["India-adjusted engine", "GWP100 (IPCC AR6) as Σ A × EF. CEA electricity corrected to delivered power; cell-origin, Made-in-India sourcing, chemistry, freight and recycled-content scenarios; end of life kept separate."],
   ["Uncertainty and validation", "Pedigree-based spreads, a 10,000-run Monte Carlo with a fixed seed, rank-correlation drivers, 17 automated checks and a benchmark reproduced component by component."],
   ["Analyst workbench", "Nine sections, including a cradle-to-grave comparison of ten popular cars; a persistent study context, an animated supply-chain network, a guided study wizard, a table behind every chart and drill-down to the source."],
 ];
@@ -160,14 +163,14 @@ pillars.forEach(([h, b], i) => {
   text(s, h, { x: x + 0.2, y: TOP + 0.2, w: 2.5, h: 0.65, fontSize: 18, bold: true, fontFace: THEME.headFontFace });
   text(s, b, { x: x + 0.2, y: TOP + 0.92, w: 2.5, h: 2.05, color: C.text2 });
 });
-[["26", "exchanges in the LFP case study"], ["18", "emission factors, each sourced"], ["10", "popular cars compared, cradle to grave"], [String(TESTS.total), "automated tests: domain, API, browser"]].forEach(([n, l], i) => {
+[[String(D.exchanges), "exchanges in the LFP case study"], [String(D.factors.total), `emission factors, ${D.factors.indian} of them Indian`], ["10", "popular cars compared, cradle to grave"], [String(TESTS.total), "automated tests: domain, API, browser"]].forEach(([n, l], i) => {
   stat(s, X0 + i * 3.08, 4.95, 2.89, n, l, C.accent1, 36, 0.55);
 });
 s.addNotes("Four pieces that only make sense together. The register makes every number traceable; the engine adapts it to India; uncertainty and validation tell you how much to trust it; and the workbench lets a reviewer challenge any number in a few clicks. Three product systems ship: the LFP case study, an NMC811 variant and a synthetic powertrain that exercises the schema.");
 
 // ===================================================================== 4. Headline result
 s = pres.addSlide({ masterName: "HV_DARK", sectionTitle: "What we built" });
-s.addText("Case study: 90.1 kg CO₂e per kWh of pack,\nand what it rests on", { placeholder: "title" });
+s.addText(`Case study: ${fmt1(base)} kg CO₂e per kWh of pack,\nand what it rests on`, { placeholder: "title" });
 text(s, fmt1(base), { x: X0, y: TOP, w: 3.0, h: 1.3, fontSize: 88, bold: true, fontFace: THEME.headFontFace, color: C.background1, valign: "bottom" });
 text(s, [{ text: "kg CO₂e", options: { bold: true, fontSize: 22, breakLine: true } }, { text: "per kWh of nominal pack energy" }], { x: 3.65, y: 2.15, w: 3.15, h: 0.75, color: C.background1 });
 text(s, `LFP e-2W/3W pack assembled in Tamil Nadu, cells imported from China, CEA v22.0 with all-India T&D losses. Cell-level subtotal ${fmt1(D.baseline.cell)}.`,
@@ -181,11 +184,11 @@ s.addChart(pres.charts.BAR, [
 ], { x: 0.45, y: 4.65, w: 6.5, h: 1.15, barDir: "bar", barGrouping: "percentStacked", chartColors: [HEX.ip, HEX.ia, HEX.gp], showLegend: true, legendPos: "b", legendFontSize: NOTE, legendFontFace: "+mn-lt", legendColor: HEX.white,
   catAxisHidden: true, valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" }, showValue: true, dataLabelPosition: "ctr", dataLabelFormatCode: '[<1]"";0.0',
   dataLabelColor: HEX.white, dataLabelFontSize: NOTE, dataLabelFontFace: "+mn-lt", dataLabelFontBold: true, plotArea: { fill: { color: HEX.ink } }, chartArea: { fill: { color: HEX.ink } } });
-text(s, `Provenance share (%), weighted by contribution: ${(prov.INDIAN_ADAPTED * 100).toFixed(1)}% Indian Adapted, ${(prov.GLOBAL_PROXY * 100).toFixed(1)}% Global Proxy, no Indian Primary input yet. A blended framework, stated on every screen and export.`,
+text(s, `Provenance share, weighted by contribution: ${p1(prov.INDIAN_ADAPTED)} Indian Adapted (pack steel and stainless from Indian data, road freight), ${p1(prov.GLOBAL_PROXY)} Global Proxy, because these cells are made in China. Made in India: ${p1(provMii.INDIAN_ADAPTED)} Indian data.`,
   { x: X0, y: 5.9, w: 6.2, h: 0.85, fontSize: SMALL, color: C.background2 });
-shot(s, "01-overview.png", 7.13, TOP, 5.6, "Workbench overview showing the 90.1 kg CO2e per kWh result, the Monte Carlo distribution, the provenance strip and the start of the supply-chain network");
+shot(s, "01-overview.png", 7.13, TOP, 5.6, `Workbench overview showing the ${fmt1(base)} kg CO2e per kWh result, the Monte Carlo distribution, the provenance strip with the emission-factor line, and the start of the supply-chain network`);
 text(s, "Overview: the result first, then the Monte Carlo distribution, the provenance mix, the supply-chain network, the largest contributions and validation.", { x: 7.13, y: 5.25, w: 5.6, h: 0.6, fontSize: SMALL, color: C.background2 });
-s.addNotes("This is the number we defend: 90.1 kilograms of CO2-equivalent per kilowatt-hour of pack. The Monte Carlo interval is 85 to 99. And we say plainly that 99.8 percent of it rests on global proxies today. That honesty is the point: the workbench shows where Indian data would change the answer.");
+s.addNotes(`This is the number we defend: ${fmt1(base)} kilograms of CO2-equivalent per kilowatt-hour of pack, with cells imported from China as most packs are today. The Monte Carlo interval is ${Math.round(D.mc.p5)} to ${Math.round(D.mc.p95)}. Because the cells and their materials are made in China, ${p1(prov.GLOBAL_PROXY)} rests on global proxies, and we say so. Everything made in India already uses Indian data: the pack steel from the Ministry of Steel average, the stainless parts from Jindal Stainless, and the trucks. When the cells, cathode material and aluminium are made in India, ${p1(provMii.INDIAN_ADAPTED)} of the result rests on Indian data.`);
 
 // ===================================================================== 5. Scope and boundary
 pres.addSection({ title: "Method" });
@@ -243,23 +246,23 @@ text(s, [
 text(s, "Rules enforced on import and in the UI: nothing defaults to Indian Primary; Indian Adapted needs an adaptation note; Global Proxy needs a reason and a future data target; synthetic values carry their own label.",
   { x: X0, y: 5.9, w: 6.45, h: 0.85, fontSize: SMALL, color: C.text2 });
 s.addChart(pres.charts.BAR, [
-  { name: "Indian Primary", labels: ["Baseline", "Domestic cells"], values: [prov.INDIAN_PRIMARY * 100, provDom.INDIAN_PRIMARY * 100] },
-  { name: "Indian Adapted", labels: ["Baseline", "Domestic cells"], values: [prov.INDIAN_ADAPTED * 100, provDom.INDIAN_ADAPTED * 100] },
-  { name: "Global Proxy", labels: ["Baseline", "Domestic cells"], values: [prov.GLOBAL_PROXY * 100, provDom.GLOBAL_PROXY * 100] },
+  { name: "Indian Primary", labels: ["Baseline", "Domestic cells", "Made in India"], values: [prov.INDIAN_PRIMARY * 100, provDom.INDIAN_PRIMARY * 100, provMii.INDIAN_PRIMARY * 100] },
+  { name: "Indian Adapted", labels: ["Baseline", "Domestic cells", "Made in India"], values: [prov.INDIAN_ADAPTED * 100, provDom.INDIAN_ADAPTED * 100, provMii.INDIAN_ADAPTED * 100] },
+  { name: "Global Proxy", labels: ["Baseline", "Domestic cells", "Made in India"], values: [prov.GLOBAL_PROXY * 100, provDom.GLOBAL_PROXY * 100, provMii.GLOBAL_PROXY * 100] },
 ], { ...AX(), x: 7.25, y: 4.45, w: 5.48, h: 1.8, barDir: "bar", barGrouping: "percentStacked", chartColors: [HEX.ip, HEX.ia, HEX.gp], showLegend: true, legendPos: "b", legendFontSize: NOTE, legendFontFace: "+mn-lt", legendColor: HEX.ink,
   valAxisHidden: true, valGridLine: { style: "none" }, showValue: true, dataLabelPosition: "ctr", dataLabelFormatCode: '[<1]"";0.0"%"', dataLabelColor: HEX.white, dataLabelFontBold: true,
   title: "Share of the result by provenance class", catAxisOrientation: "maxMin", barGapWidthPct: 40 });
-text(s, `Indian Adapted: ${(prov.INDIAN_ADAPTED * 100).toFixed(1)}% in the baseline (Indian road freight), ${(provDom.INDIAN_ADAPTED * 100).toFixed(1)}% with domestic cells (corrected CEA electricity; its fuel-chain uplift stays Global Proxy).`,
+text(s, `Indian Adapted: ${p1(prov.INDIAN_ADAPTED)} baseline, ${p1(provDom.INDIAN_ADAPTED)} domestic cells, ${p1(provMii.INDIAN_ADAPTED)} Made in India. Emission factors alone: ${p1(originMii.INDIAN_PRIMARY)} Indian Primary in Made in India.`,
   { x: 7.25, y: 6.28, w: 5.48, h: 0.55, fontSize: NOTE, color: C.text2 });
-s.addNotes("The three classes from the abstract, with the evidence each one requires. Shares are weighted by contribution at factor-component level, which is stricter than labelling whole exchanges. In the baseline only the Indian road-freight legs qualify as adapted. Making cells in India lifts the adapted share to 30.6 percent, because the corrected CEA electricity is adapted, while its global fuel-chain uplift is still counted as a proxy.");
+s.addNotes(`The three classes from the abstract, with the evidence each one requires. Shares are weighted by contribution at factor-component level, which is stricter than labelling whole exchanges. In the baseline the pack steel, stainless parts and road freight are adapted: Indian factors on global design quantities. Making cells in India lifts the adapted share to ${p1(provDom.INDIAN_ADAPTED)}. Making the cathode material and aluminium in India too lifts it to ${p1(provMii.INDIAN_ADAPTED)}, using the CCTS intensities of all eight Indian smelters and an India-specific cathode study. Indian Primary stays at zero because no quantity is an Indian measurement yet. A second lens, the emission factors alone, shows ${p1(originMii.INDIAN_PRIMARY)} from Indian primary sources.`);
 
 // ===================================================================== 7. Traceability
 s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "Method" });
 s.addText("No number enters the model without\na source and a page reference", { placeholder: "title" });
 const flow = [
-  ["Source register", "30 records with publisher, licence, retrieval date and each value used, with its locator"],
+  ["Source register", `${D.register_sources} records with publisher, licence, retrieval date and each value used, with its locator`],
   ["Build script", "reads every value through sv(source_id, key); CI fails if the generated data drifts"],
-  ["Reference data", "18 factors, 3 product systems, 11 scenario templates, 10 benchmarks and corridors"],
+  ["Reference data", `${D.factors.total} factors (${D.factors.indian} Indian), 3 product systems, ${D.scenarios.length} scenario templates, 10 benchmarks and corridors`],
   ["Engine and result", "each contribution keeps its factor components and their source IDs"],
   ["Drill-down", "headline, stage, exchange, factor component, then the source and its locator"],
 ];
@@ -297,18 +300,18 @@ s.addNotes("The CEA number is generation-side and CO2-only, so we apply the corr
 
 // ===================================================================== 9. Scenarios
 s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "Method" });
-s.addText("Cell location, site power and graphite route\neach move the result by 13–16%", { placeholder: "title" });
-const order = ["SC-NATURAL-GRAPHITE", "SC-LOW-CARBON-SITE", "SC-RECYCLED-CONTENT-2031", "SC-RAIL-DOMESTIC", "SC-BASELINE", "SC-GENERATION-ONLY", "SC-HV-PLANT", "SC-DOMESTIC-CELLS", "SC-CEA-V21", "SC-CEA-V20"];
+s.addText(`Made in India adds ${Math.round((scen["SC-DOMESTIC-CELLS"].total / base - 1) * 100)}–${Math.round((D.mii.total / base - 1) * 100)}% on today's supply;\nclean power and natural graphite cut ${Math.round(-(scen["SC-LOW-CARBON-SITE"].total / base - 1) * 100)}–${Math.round(-(scen["SC-NATURAL-GRAPHITE"].total / base - 1) * 100)}%`, { placeholder: "title" });
+const order = ["SC-NATURAL-GRAPHITE", "SC-LOW-CARBON-SITE", "SC-RECYCLED-CONTENT-2031", "SC-RAIL-DOMESTIC", "SC-BASELINE", "SC-GENERATION-ONLY", "SC-HV-PLANT", "SC-DOMESTIC-CELLS", "SC-CEA-V21", "SC-CEA-V20", "SC-MADE-IN-INDIA"];
 const shortName = { "SC-NATURAL-GRAPHITE": "Natural graphite anode", "SC-LOW-CARBON-SITE": "Domestic cells, low-carbon site*", "SC-RECYCLED-CONTENT-2031": "20% recycled Al and steel", "SC-RAIL-DOMESTIC": "Rail legs (road legs unresolved)",
-  "SC-BASELINE": "Baseline: imported cells", "SC-GENERATION-ONLY": "Domestic, uncorrected CEA", "SC-HV-PLANT": "Domestic, HV plant", "SC-DOMESTIC-CELLS": "Domestic cells, CEA v22.0", "SC-CEA-V21": "Domestic, CEA v21.0", "SC-CEA-V20": "Domestic, CEA v20.0" };
+  "SC-BASELINE": "Baseline: imported cells", "SC-GENERATION-ONLY": "Domestic, uncorrected CEA", "SC-HV-PLANT": "Domestic, HV plant", "SC-DOMESTIC-CELLS": "Domestic cells, CEA v22.0", "SC-CEA-V21": "Domestic, CEA v21.0", "SC-CEA-V20": "Domestic, CEA v20.0", "SC-MADE-IN-INDIA": "Made in India: cells, cathode, Al" };
 s.addChart(pres.charts.BAR, [{ name: "kg CO₂e per kWh pack", labels: order.map((k) => shortName[k]), values: order.map((k) => scen[k].total) }], {
-  ...HBAR(), x: 0.45, y: 1.5, w: 7.65, h: 5.3, chartColors: order.map((k) => (k === "SC-BASELINE" ? HEX.ink : HEX.gp)), dataLabelFormatCode: "0.0", valAxisMinVal: 0, valAxisMaxVal: 120,
+  ...HBAR(), x: 0.45, y: 1.5, w: 7.65, h: 5.3, chartColors: order.map((k) => (k === "SC-BASELINE" ? HEX.ink : k === "SC-MADE-IN-INDIA" ? HEX.ia : HEX.gp)), dataLabelFormatCode: "0.0", valAxisMinVal: 0, valAxisMaxVal: 140,
   title: "Core cradle-to-gate result by scenario (kg CO₂e per kWh pack)", barGapWidthPct: 35 });
 const deltas = [
+  [D.mii.total / base - 1, "Made in India: cells, cathode, aluminium", "Indian grid and coal-powered smelters (CCTS 18.1 kg CO₂e/kg Al): localise with clean power.", C.accent6],
   [scen["SC-DOMESTIC-CELLS"].total / base - 1, "Making cells in India on today's grid", "India's delivered grid factor is higher than China's published average.", C.accent6],
   [scen["SC-LOW-CARBON-SITE"].total / base - 1, "Domestic cells, low-carbon site supply*", "Illustrative 0.20 kg CO₂e/kWh supply; needs metered data.", C.accent1],
   [scen["SC-NATURAL-GRAPHITE"].total / base - 1, "Natural instead of synthetic graphite", "The anode route is as strong a lever as the grid.", C.accent1],
-  [scen["SC-RECYCLED-CONTENT-2031"].total / base - 1, "20% recycled aluminium and steel", "An inventory scenario; end-of-life credits stay separate.", C.text1],
 ];
 deltas.forEach(([d, h, b, col], i) => {
   const y = TOP + i * 1.18;
@@ -317,7 +320,7 @@ deltas.forEach(([d, h, b, col], i) => {
   text(s, b, { x: 8.45, y: y + 0.56, w: 4.28, h: 0.5, fontSize: SMALL, color: C.text2 });
 });
 text(s, `*User assumption, labelled as such. Changes are against the baseline. The end-of-life scenario keeps the core total; its net ${fmt1(D.eol.net)} is reported beside it.`, { x: 8.45, y: 6.3, w: 4.28, h: 0.5, fontSize: 10, color: C.text2 });
-s.addNotes("Eleven scenarios, each a saved, versioned assumption set with an owner and a confidence level. The surprise is the first one: moving cell manufacture to India on today's delivered grid raises the result by 12.8 percent. Clean site power or natural graphite each cut it by about 16 percent. That is the kind of conclusion a global-average LCA cannot give.");
+s.addNotes(`Twelve scenarios, each a saved, versioned assumption set with an owner and a confidence level. The surprise is localisation: moving cell manufacture to India on today's delivered grid raises the result by ${(100 * (scen["SC-DOMESTIC-CELLS"].total / base - 1)).toFixed(1)} percent. Making the cathode material and aluminium in India too raises it by ${(100 * (D.mii.total / base - 1)).toFixed(1)} percent, because every Indian smelter runs on coal power. Clean site power or natural graphite each cut it by about 16 percent. So the PLI story needs clean power, and that is a conclusion a global-average LCA cannot give.`);
 
 // ===================================================================== 10. Uncertainty
 s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "Method" });
@@ -339,7 +342,7 @@ s.addChart(pres.charts.BAR, [{ name: "Spearman ρ", labels: drv.map((d, i) => dr
   ...HBAR(), x: 7.0, y: 1.5, w: 5.73, h: 3.55, chartColors: [HEX.ip], dataLabelFormatCode: "0.00", valAxisMinVal: 0, valAxisMaxVal: 1, title: "What drives it: rank correlation with the total" });
 text(s, [
   { text: `Cell production energy explains ${(drv[0][2] * 100).toFixed(0)}% of the variance (ρ ${drv[0][1].toFixed(2)}).`, options: { bold: true, fontSize: BODY, breakLine: true } },
-  { text: "Pedigree scores set each input's lognormal spread; ranges need written evidence, and inputs without evidence stay fixed and are listed. Each factor is sampled once per run and shared by every exchange that uses it. The scenario spread (75.4–104.2) is shown on its own chart.", options: { fontSize: SMALL } },
+  { text: `Pedigree scores set each input's lognormal spread; ranges need written evidence, and inputs without evidence stay fixed and are listed. Each factor is sampled once per run and shared by every exchange that uses it. The scenario spread (${fmt1(Math.min(...D.scenarios.map((x) => x.total)))}–${fmt1(Math.max(...D.scenarios.map((x) => x.total)))}) is shown on its own chart.`, options: { fontSize: SMALL } },
 ], { x: 7.0, y: 5.15, w: 5.73, h: 1.65, color: C.text2, paraSpaceAfter: 4 });
 s.addNotes("Within one scenario the 90 percent interval runs from about minus 7 to plus 8 percent of the median, and the same seed reproduces it exactly. The dominant driver is cell production energy, which is also the first thing a cell plant could measure. The spread between named scenarios is wider, and the workbench keeps the two kinds of uncertainty on separate charts.");
 
@@ -376,7 +379,7 @@ s.addNotes("Validation is where we refuse to cheat. We reproduce the EES 2025 ce
 s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "Evidence" });
 s.addText("The supply chain as a connected web, and a\nfive-step way to start a study", { placeholder: "title" });
 const netW = 6.0;
-const netH = shot(s, "17-supply-chain-network.png", X0, TOP, netW, "Supply-chain network for the baseline: cell inputs and China grid power feed the cell plant, a sea and a road leg carry the cells to the pack plant, and links widen toward the factory gate at 90.1 kg CO2e", 2568 / 1984);
+const netH = shot(s, "17-supply-chain-network.png", X0, TOP, netW, `Supply-chain network for the baseline: cell inputs and China grid power feed the cell plant, a sea and a road leg carry the cells to the pack plant, and links widen toward the factory gate at ${fmt1(base)} kg CO2e`, 2568 / 1984);
 text(s, `Every exchange adds its own CO₂e and each link is as wide as the CO₂e it carries, so the factory gate equals the ${fmt1(base)} total. Excluded and unresolved inputs are dashed ghosts, never zero. Particles flow toward the gate; the flow pauses on request.`,
   { x: X0, y: TOP + netH + 0.08, w: netW, h: 0.62, fontSize: NOTE, color: C.text2 });
 const wizX = 6.95, wizW = 12.73 - 6.95;
@@ -481,7 +484,7 @@ text(s, [
   { text: "OpenAPI 3.1 at /api/v1/openapi.json", options: { bullet: true, breakLine: true } },
   { text: "Runs keyed by input hash: same inputs, same snapshot", options: { bullet: true, breakLine: true } },
   { text: "Append-only audit log and version diff for every study", options: { bullet: true, breakLine: true } },
-  { text: "15 architecture decision records", options: { bullet: true, breakLine: true } },
+  { text: "16 architecture decision records", options: { bullet: true, breakLine: true } },
   { text: "Work orders that let another team or AI agent continue a module", options: { bullet: true, breakLine: true } },
   { text: "Generated data dictionary and source register", options: { bullet: true } },
 ], { x: 9.2, y: 2.25, w: 3.38, h: 3.85, color: C.text2, paraSpaceAfter: 9 });
@@ -502,7 +505,7 @@ const inv = [
   ["Boundary", "use, maintenance and end of life never enter the core total; credits never reduce it"],
   ["Honesty", "missing values are never zero; every car value walks back to a register key"],
   ["Reproducibility", "same seed and inputs give identical Monte Carlo output; exports match the snapshot"],
-  ["Regression", "golden totals for 3 product systems × 11 scenarios plus Monte Carlo; no data drift"],
+  ["Regression", `golden totals and both provenance lenses for 3 product systems × ${D.scenarios.length} scenarios plus Monte Carlo; no data drift`],
 ];
 inv.forEach(([h, b], i) => {
   const x = X0 + (i % 2) * 6.15, y = 3.2 + Math.floor(i / 2) * 0.5;
@@ -530,7 +533,7 @@ pres.addSection({ title: "Honesty and next steps" });
 s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "Honesty and next steps" });
 s.addText("What this result is not, stated before anyone asks", { placeholder: "title" });
 const lim = [
-  ["Not Indian primary data", `${(prov.GLOBAL_PROXY * 100).toFixed(1)}% of the baseline rests on global proxies. The framework is blended and says so on every screen and export.`],
+  ["Not Indian primary data", `${p1(prov.GLOBAL_PROXY)} of the baseline rests on global proxies because its cells are made in China; made in India, ${p1(provMii.GLOBAL_PROXY)} stays global (graphite, copper foil, electrolyte, separator). The framework is blended and says so on every screen and export.`],
   ["One input unresolved", "Pack-assembly electricity (X20) has no traceable open value for e-2W/3W packs. It is excluded and flagged, never counted as zero."],
   ["Powertrain is a schema demo", "The e-2W powertrain study is synthetic and labelled: it exercises the functional unit, per-kg reporting and comparison rules, nothing more."],
   ["Above literature corridors", "Cell production energy (37.5 kWh per kWh, all modelled as electricity) on coal-heavy grids explains it. We did not tune it away."],
@@ -554,9 +557,9 @@ const top6 = D.baseline.top.slice(0, 6);
 s.addChart(pres.charts.BAR, [{ name: "kg CO₂e per kWh pack", labels: top6.map((t) => exName[t[0]] || `${t[0]} ${t[1]}`), values: top6.map((t) => t[2]) }], {
   ...HBAR(), x: 0.45, y: 1.5, w: 6.4, h: 4.3, chartColors: top6.map((_, i) => (i < 3 ? HEX.ink2 : HEX.gp)), dataLabelFormatCode: "0.0", valAxisMinVal: 0, valAxisMaxVal: 25,
   title: "Largest contributions in the baseline (kg CO₂e/kWh)" });
-text(s, "Metered cell-plant energy (from the supplier, or an Indian plant), Indian graphite data and an LFP cathode supplier dataset would replace them.", { x: X0, y: 5.95, w: 6.2, h: 0.8 });
+text(s, "Supplier-metered cell-plant energy, graphite footprints from Indian anode makers and an Indian cathode plant's own data would replace them, and an Indian pack teardown would make the first exchanges Indian Primary.", { x: X0, y: 5.95, w: 6.2, h: 0.8 });
 const steps = [
-  ["Replace the top proxies", "Cell-plant energy, graphite and cathode data through ICAT and industry partners; each is a register entry, not a code change."],
+  ["Replace the top proxies", "Cell-plant energy, graphite and cathode data and a pack teardown through ICAT and industry partners; each is a register entry, not a code change."],
   ["Close the gaps", "Metered pack-assembly energy (X20), a sourced motor and controller bill of materials, an Indian rail freight factor."],
   ["Deepen the method", "A Brightway or openLCA adapter with licensed background data, and more impact categories."],
   ["Widen the scope", "Cars from screening to study (teardown masses, maker-specific assembly, battery replacement), 4W packs by kWh scaling, more chemistries."],
@@ -567,7 +570,7 @@ steps.forEach(([h, b], i) => {
   text(s, h, { x: 7.8, y, w: 4.93, h: 0.38, fontSize: 16, bold: true, fontFace: THEME.headFontFace });
   text(s, b, { x: 7.8, y: y + 0.42, w: 4.93, h: 0.75, color: C.text2 });
 });
-s.addNotes("The provenance view doubles as a data acquisition plan. The three largest contributions are all global proxies, and together they are 63 percent of the result. Replacing them needs partners, not new software: each new dataset is a register entry and a factor update, and the shares update themselves.");
+s.addNotes(`The provenance view doubles as a data acquisition plan. The three largest contributions are all global proxies, and together they are ${(top3Share * 100).toFixed(0)} percent of the result. We already added the Indian data that exists in the open: the CCTS smelter intensities, the Ministry of Steel average, Jindal Stainless and an India-specific cathode study. The rest needs partners, not new software: each new dataset is a register entry and a factor update, and the shares update themselves.`);
 
 // ===================================================================== 19. Criteria
 s = pres.addSlide({ masterName: "HV_CONTENT", sectionTitle: "Honesty and next steps" });
@@ -578,7 +581,7 @@ const crit = [["Criterion", "Weight", "Where it shows in the build"],
   ["Relevance and usability", "20%", "India-specific electricity correction, cell origin and BWMR end of life; a nine-section workbench with an animated supply-chain network, a guided study wizard, ten popular cars compared cradle to grave with a recyclability index, drill-down to sources and six export formats"],
   ["Innovation", "15%", "Contribution-weighted provenance shares at factor-component level; pedigree-driven Monte Carlo; data uncertainty kept apart from scenario spread"],
   ["Scalability", "10%", "New data is a register entry, not code; versioned contracts; a calculation adapter for Brightway; container and serverless deployment"],
-  ["Presentation", "10%", "This deck, methodology and implementation documents, 15 decision records, a generated data dictionary and source register, 28 screenshots"]];
+  ["Presentation", "10%", "This deck, methodology and implementation documents, 16 decision records, a generated data dictionary and source register, 30 screenshots"]];
 s.addTable(crit.map((r, i) => r.map((c, j) => ({ text: c, options: { bold: i === 0 || j === 0, align: j === 1 ? "center" : "left", color: i === 0 ? HEX.white : (j === 1 ? HEX.harit : HEX.ink), fill: { color: i === 0 ? HEX.ink2 : i % 2 ? HEX.white : HEX.paper } } }))), {
   x: X0, y: TOP, w: CW, colW: [2.9, 1.0, 8.23], fontSize: BODY, fontFace: THEME.bodyFontFace, border: { type: "solid", pt: 0.5, color: HEX.rule }, rowH: [0.42, 0.62, 0.62, 0.62, 0.62, 0.62, 0.62], valign: "middle", margin: [0.03, 0.1, 0.03, 0.1], objectName: "criteria-table" });
 text(s, "Changes from the Round 1 plan, each recorded as a decision: a React workbench instead of Streamlit or Dash (ADR-0006), and an in-house engine behind an adapter instead of openLCA or Brightway, because no licensed database was used (ADR-0004, ADR-0005).",

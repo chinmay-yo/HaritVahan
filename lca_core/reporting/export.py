@@ -190,6 +190,7 @@ def export_csv_bundle(pkg: dict) -> dict[str, str]:
         "contributions.csv": _csv(contrib, list(contrib[0].keys()) if contrib else ["exchange_id"]),
         "contributions_by_stage.csv": _csv(res["contributions"]["by_stage"], ["key", "label", "value", "share", "note"]),
         "contributions_by_provenance.csv": _csv(res["contributions"]["by_provenance"], ["key", "label", "value", "share"]),
+        "contributions_by_factor_origin.csv": _csv(res["contributions"].get("by_factor_origin", []), ["key", "label", "value", "share"]),
         "parameters.csv": _csv(res["parameters_used"], ["param_id", "label", "value", "unit", "data_status", "origin", "baseline_value", "source_ids"]),
         "exclusions_and_gaps.csv": _csv([{**x, "kind": "EXCLUDED"} for x in res["excluded"]] + [{**u, "kind": "UNRESOLVED"} for u in res["unresolved"]],
                                         ["kind", "exchange_id", "flow_name", "type", "reason", "mass_kg", "mass_share_pct", "evidence_source_ids"]),
@@ -438,6 +439,9 @@ def export_pdf(pkg: dict) -> bytes:
         kpis.append(["Monte Carlo median (P5–P95)", f"{s['median']:.1f} ({s['p5']:.1f}–{s['p95']:.1f}) · {pkg['monte_carlo']['settings']['runs']} runs · seed {pkg['monte_carlo']['settings']['seed']}"])
     for p in res["contributions"]["by_provenance"]:
         kpis.append([f"Provenance — {p['label']}", f"{p['share']:.1%}"])
+    origin = res["contributions"].get("by_factor_origin", [])
+    if origin:
+        kpis.append(["Emission factors from Indian sources", " · ".join(f"{p['label']} {p['share']:.1%}" for p in origin if p["key"] != "GLOBAL_PROXY")])
     kpis.append(["Engine / method", f"{res['engine']['version']} · {res['method']['id']}"])
     kpis.append(["Input hash", res["input_hash"][:32] + "…"])
     t = Table(kpis, colWidths=[70 * mm, 105 * mm])

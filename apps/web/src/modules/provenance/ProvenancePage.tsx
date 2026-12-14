@@ -64,6 +64,25 @@ function MixTab() {
         })}
       </div>
       <Notice tone="info"><b>How shares are weighted.</b> {r.provenance_share_method} The row counts above are for orientation only.</Notice>
+      {r.contributions.by_factor_origin && (
+        <Panel title="Where the emission factors come from" subtitle="The same result, grouped by the origin of the emission factor alone, whatever the quantity basis" testId="factor-origin-panel">
+          <div className={s.originRows}>
+            {PROV_ORDER.map((k) => {
+              const b = r.contributions.by_factor_origin.find((x) => x.key === k);
+              return (
+                <div key={k} className={`${s.originRow} ${k === "INDIAN_PRIMARY" ? s.cIP : k === "INDIAN_ADAPTED" ? s.cIA : s.cGP}`}>
+                  <ProvenanceBadge value={k} />
+                  <span className={s.meter} role="img" aria-label={`Emission factors from ${PROVENANCE[k].label}: ${fmtPct(b?.share ?? 0)} of the result`}>
+                    <span className={s.meterFill} style={{ width: (b?.share ?? 0) > 0 ? `max(3px, ${((b?.share ?? 0) * 100).toFixed(2)}%)` : 0 }} />
+                  </span>
+                  <span className={s.originShare}>{fmtPct(b?.share ?? 0)}</span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="small muted" style={{ margin: 0 }}>{r.factor_origin_method}</p>
+        </Panel>
+      )}
       {r.blended_framework && <Notice tone="warn"><b>Blended framework.</b> Global proxy and adapted inputs remain, so this is not a wholly Indian-primary database. Every report export says so.</Notice>}
     </div>
   );

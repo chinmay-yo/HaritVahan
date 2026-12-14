@@ -68,6 +68,8 @@ class ResolvedComponent:
     gwp: float
     notes: str | None = None
     factor_pedigree: Any = None
+    # Origin of the emission factor alone (ADR-0016), before it is combined with the exchange's quantity class.
+    factor_origin: str = "GLOBAL_PROXY"
 
 
 @dataclass
@@ -166,17 +168,20 @@ def component_gas_amount(c: ResolvedComponent, params: dict[str, ResolvedParam])
     return component_ef(c, params) / c.gwp if c.gwp else 0.0
 
 
-def _resolve_components(components: list[FactorComponent], exchange_class: ProvenanceClass | None, pedigree) -> list[ResolvedComponent]:
+def _resolve_components(components: list[FactorComponent], exchange_class: ProvenanceClass | None, pedigree,
+                        factor_hint: ProvenanceClass | None = None) -> list[ResolvedComponent]:
     out = []
     for c in components:
         eff = combine_classes(exchange_class, c.provenance_class).value if exchange_class else (c.provenance_class.value if c.provenance_class else None)
+        origin = (c.provenance_class or factor_hint or ProvenanceClass.GLOBAL_PROXY).value
         out.append(ResolvedComponent(
             component_id=c.component_id, label=c.label, gas=c.gas.value, unit=c.unit, const=c.value.const, mul=list(c.value.mul),
             div=list(c.value.div), one_minus_div=list(c.value.one_minus_div),
             weight_param=(c.weight.param or c.weight.complement_of) if c.weight else None,
             weight_complement=bool(c.weight and c.weight.complement_of), uncertainty=c.uncertainty,
             provenance_class=eff or ProvenanceClass.GLOBAL_PROXY.value, source_ids=list(c.source_ids),
-            characterisation_basis=c.characterisation_basis, gwp=_gwp(c.gas.value), notes=c.notes, factor_pedigree=pedigree))
+            characterisation_basis=c.characterisation_basis, gwp=_gwp(c.gas.value), notes=c.notes, factor_pedigree=pedigree,
+            factor_origin=origin))
     return out
 
 
@@ -185,6 +190,11 @@ def _active(e: Exchange, settings: ScenarioSettings) -> bool:
         return True
     s = settings.model_dump()
     return all(str(s.get(k)) == v for k, v in e.active_when.items())
+
+
+def is_active(e: Exchange, settings: ScenarioSettings) -> bool:
+    """Whether an exchange belongs to the inventory of a scenario with these settings (its ``active_when`` conditions hold)."""
+    return _active(e, settings)
 
 
 def resolve(ps: ProductSystem, scenario: Scenario, extra_param_overrides: dict[str, float] | None = None,
@@ -307,10 +317,14 @@ def resolve(ps: ProductSystem, scenario: Scenario, extra_param_overrides: dict[s
                 out.append(ResolvedExchange(e, "UNRESOLVED", f"Missing parameters for factor {fid}: {missing}", qval, q.canonical_unit, None,
                                             cls.value if cls else None))
                 continue
-            factor = ResolvedFactor(f.factor_id, f.name, f.unit, _resolve_components(f.components, cls, f.pedigree), f.data_status.value,
+            factor = ResolvedFactor(f.factor_id, f.name, f.unit, _resolve_components(f.components, cls, f.pedigree, f.provenance_hint), f.data_status.value,
                                     list(f.source_ids), f.pedigree, f.limitations)
         out.append(ResolvedExchange(e, "INCLUDED", None, qval, q.canonical_unit, factor, cls.value if cls else None))
 
+    if settings.material_sourcing == "INDIA_LOCALISED" and not any((e.active_when or {}).get("material_sourcing") == "INDIA_LOCALISED" for e in ps.exchanges):
+        warnings.append({"code": "NO_LOCALISED_ALTERNATIVES",
+                         "message": "India-localised cell materials were selected, but this product system has no India-made material alternatives yet: "
+                                    "only the cell-manufacturing location changes."})
     inv = ResolvedInventory(ps, scenario, settings, params, out, electricity, warnings)
     if settings.scope_level_filter is None:
         for loc, target in location_map.items():

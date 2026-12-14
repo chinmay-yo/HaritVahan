@@ -71,6 +71,8 @@ export interface StudyDetail extends StudySummary { versions: VersionRecord[] }
 
 export interface ScenarioSettings {
   cell_origin: "IMPORTED_CHINA" | "DOMESTIC_INDIA";
+  /** Made-in-India pathway (ADR-0016): India-made cathode material and aluminium. Needs domestic cells. */
+  material_sourcing: "IMPORTED" | "INDIA_LOCALISED";
   cea_edition: string;
   td_loss_option: string;
   include_non_co2: boolean;
@@ -269,8 +271,11 @@ export interface DeterministicResult {
     by_gas: Bucket[];
     by_characterisation_basis: Bucket[];
     by_provenance: Bucket[];
+    /** The same contributions grouped by where the emission factor alone comes from (ADR-0016). */
+    by_factor_origin: Bucket[];
   };
   provenance_share_method: string;
+  factor_origin_method: string;
   positive_total: number;
   negative_total: number;
   synthetic_share: number;

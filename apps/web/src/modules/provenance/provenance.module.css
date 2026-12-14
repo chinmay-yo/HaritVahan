@@ -28,3 +28,7 @@
 .values { width: 100%; border-collapse: collapse; font-size: var(--fs-12); }
 .values th, .values td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .values th { color: var(--muted); font-weight: 500; }
+.originRows { display: grid; gap: var(--s-2); }
+.originRow { display: grid; grid-template-columns: 170px 1fr 64px; align-items: center; gap: var(--s-3); }
+.originShare { text-align: right; font-variant-numeric: tabular-nums; font-size: var(--fs-13); }
+@media (max-width: 640px) { .originRow { grid-template-columns: 1fr 56px; } .originRow > span[role='img'] { grid-column: 1 / -1; grid-row: 2; } }

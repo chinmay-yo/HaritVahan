@@ -1,5 +1,5 @@
 {
-  "library_version": "1.0.0",
+  "library_version": "1.1.0",
   "factors": [
     {
       "factor_id": "EF-LFP-CAM",
@@ -901,6 +901,280 @@
       "recycled_content_capable": false,
       "limitations": "TTW CO2 only; 2015 fleet.",
       "material_key": "road_freight"
+    },
+    {
+      "factor_id": "EF-STEEL-IN",
+      "name": "Steel, India national average (primary/recycled mix)",
+      "unit": "kgCO2e/kg",
+      "geography": "IN",
+      "reference_year": 2024,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "primary",
+          "label": "Steel, India average CO2 intensity FY 2023-24 (Ministry of Steel)",
+          "gas": "CO2",
+          "unit": "kgCO2/kg",
+          "value": {
+            "const": 2.54
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-MOS-STEEL-2024"
+          ],
+          "characterisation_basis": "CO2 only, crude-steel basis (as reported)",
+          "weight": {
+            "complement_of": "recycled_steel_share"
+          },
+          "provenance_class": "INDIAN_PRIMARY",
+          "notes": "2.54 tCO2 per t crude steel = kgCO2/kg; national average across BF-BOF, DRI and scrap routes (worldsteel global average incl. upstream: 2.18)."
+        },
+        {
+          "component_id": "secondary",
+          "label": "Scrap-EAF steel share (CO2 only, worldsteel global route value)",
+          "gas": "CO2",
+          "unit": "kgCO2/kg",
+          "value": {
+            "const": 0.69
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-WORLDSTEEL-2025"
+          ],
+          "characterisation_basis": "worldsteel CO2 by route",
+          "weight": {
+            "param": "recycled_steel_share"
+          },
+          "provenance_class": "GLOBAL_PROXY"
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 1,
+        "technological": 3,
+        "notes": "Official Indian national average applied to sheet-steel pack parts (rolling and forming excluded)."
+      },
+      "source_ids": [
+        "SRC-MOS-STEEL-2024",
+        "SRC-WORLDSTEEL-2025"
+      ],
+      "provenance_hint": "INDIAN_PRIMARY",
+      "recycled_content_capable": true,
+      "limitations": "CO2 only; crude-steel basis; upstream mining and coal-mine methane not stated; forming excluded.",
+      "material_key": "steel"
+    },
+    {
+      "factor_id": "EF-STAINLESS-IN",
+      "name": "Stainless steel, Indian producer (Jindal Stainless, FY 2024-25)",
+      "unit": "kgCO2e/kg",
+      "geography": "IN",
+      "reference_year": 2025,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "Stainless steel: Scope 1 + Scope 2 (location-based) + upstream Scope 3 per t crude steel",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 2.327326
+          },
+          "uncertainty": {
+            "kind": "TRIANGULAR",
+            "low": 1.85,
+            "mode": 2.327326,
+            "high": 7.0,
+            "justification": "Low: Scope 1 + 2 only (1.85); mode: plus upstream Scope 3 (2.327326); high: the global average 7.0 (Outokumpu), a nickel-intensive 300-series route that this producer's scrap-heavy mix may understate.",
+            "source_ids": [
+              "SRC-JSL-ESG-FY25",
+              "SRC-OUTOKUMPU-2023-SS"
+            ]
+          },
+          "source_ids": [
+            "SRC-JSL-ESG-FY25"
+          ],
+          "characterisation_basis": "corporate GHG inventory, GHG Protocol scopes (as reported)",
+          "provenance_class": "INDIAN_PRIMARY",
+          "notes": "Implied production 1,955,843 t = (Scope 1 + Scope 2) ÷ 1.85 tCO2e/t; upstream Scope 3 933,574 tCO2e ÷ production = 0.477 t/t. Cross-check: total Scope 3 ÷ production = 1.64 against the reported 1.64. Scrap share 72.11%."
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 4,
+        "temporal": 1,
+        "geographical": 1,
+        "technological": 3,
+        "notes": "Producer-specific assured inventory; Scope 3 categories not itemised; applied to generic stainless parts."
+      },
+      "source_ids": [
+        "SRC-JSL-ESG-FY25",
+        "SRC-OUTOKUMPU-2023-SS"
+      ],
+      "provenance_hint": "INDIAN_PRIMARY",
+      "recycled_content_capable": false,
+      "limitations": "Producer-specific; upstream Scope 3 categories not itemised; scrap-heavy product mix may understate 300-series parts.",
+      "material_key": "stainless_steel"
+    },
+    {
+      "factor_id": "EF-AL-IN",
+      "name": "Aluminium, Indian primary (CCTS 2023-24 baselines: smelting + alumina refining; primary/recycled mix)",
+      "unit": "kgCO2e/kg",
+      "geography": "IN",
+      "reference_year": 2024,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "smelting",
+          "label": "Smelting incl. captive power: production-weighted mean of the 8 CCTS-notified smelters",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 16.203995
+          },
+          "uncertainty": {
+            "kind": "TRIANGULAR",
+            "low": 13.8878,
+            "mode": 16.203995,
+            "high": 20.5549,
+            "justification": "Supplier unknown: range of the eight notified smelters (FY 2023-24 baselines); mode at the production-weighted mean.",
+            "source_ids": [
+              "SRC-CCTS-GEI-2025"
+            ]
+          },
+          "source_ids": [
+            "SRC-CCTS-GEI-2025"
+          ],
+          "characterisation_basis": "CCTS GHG emission intensity, tCO2e per t equivalent product (as notified)",
+          "weight": {
+            "complement_of": "recycled_al_share"
+          },
+          "provenance_class": "INDIAN_PRIMARY",
+          "notes": "Σ(output × intensity) ÷ Σ output over 4,208,088 t (FY 2023-24)."
+        },
+        {
+          "component_id": "refining",
+          "label": "Alumina refining: production-weighted mean of the 5 CCTS refineries × alumina per t metal (NALCO)",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 1.917417
+          },
+          "uncertainty": {
+            "kind": "TRIANGULAR",
+            "low": 1.061917,
+            "mode": 1.917417,
+            "high": 2.768843,
+            "justification": "Refinery unknown: lowest notified refinery at the FY 2023-24 alumina ratio to the highest at the FY 2022-23 ratio.",
+            "source_ids": [
+              "SRC-CCTS-GEI-2025",
+              "SRC-NALCO-ES-2024"
+            ]
+          },
+          "source_ids": [
+            "SRC-CCTS-GEI-2025",
+            "SRC-NALCO-ES-2024"
+          ],
+          "characterisation_basis": "CCTS GHG emission intensity × specific alumina consumption",
+          "weight": {
+            "complement_of": "recycled_al_share"
+          },
+          "provenance_class": "INDIAN_PRIMARY",
+          "notes": "0.9846 tCO2e per t alumina (Σ over 7,015,740 t) × 1.9474 t alumina per t aluminium (NALCO Angul, FY 2023-24)."
+        },
+        {
+          "component_id": "secondary",
+          "label": "Secondary (recycled) aluminium share",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 0.7
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-IVL-C243-2017"
+          ],
+          "characterisation_basis": "literature (IVL C243)",
+          "weight": {
+            "param": "recycled_al_share"
+          },
+          "provenance_class": "GLOBAL_PROXY"
+        }
+      ],
+      "pedigree": {
+        "reliability": 1,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 1,
+        "technological": 2,
+        "notes": "Notified plant-level baselines for every Indian primary producer; gate-to-gate (raw-material supply chains and mining excluded)."
+      },
+      "source_ids": [
+        "SRC-CCTS-GEI-2025",
+        "SRC-NALCO-ES-2024",
+        "SRC-IVL-C243-2017"
+      ],
+      "provenance_hint": "INDIAN_PRIMARY",
+      "recycled_content_capable": true,
+      "limitations": "Lower bound for cradle-to-gate: bauxite mining and the coke, pitch, AlF3, caustic soda and fuel supply chains are outside the CCTS boundary; semi-fabrication (foil rolling, can forming) is excluded.",
+      "material_key": "aluminium"
+    },
+    {
+      "factor_id": "EF-LFP-CAM-IN",
+      "name": "LFP cathode active material made in India (Indian grid, imported precursors)",
+      "unit": "kgCO2e/kg",
+      "geography": "IN",
+      "reference_year": 2025,
+      "data_status": "SOURCED",
+      "components": [
+        {
+          "component_id": "main",
+          "label": "LFP cathode material, India-specific LCA (Verma et al. 2026) per kg via iron-limited stoichiometry",
+          "gas": "CO2E",
+          "unit": "kgCO2e/kg",
+          "value": {
+            "const": 13.806094
+          },
+          "uncertainty": {
+            "kind": "LOGNORMAL_PEDIGREE",
+            "basic_variance": 0.0006
+          },
+          "source_ids": [
+            "SRC-VERMA-2026-MINERALS",
+            "SRC-IUPAC-2021-ATOMIC"
+          ],
+          "characterisation_basis": "ReCiPe Midpoint climate change, GREET-based LCI (as reported)",
+          "provenance_class": "INDIAN_ADAPTED",
+          "notes": "27.6 kgCO2e per kWh pack ÷ 1.9991 kg CAM per kWh pack (1.0118 kg Fe2O3 × 2·M(LiFePO4)/M(Fe2O3)). Li2CO3- and DAP-based masses (2.028 and 2.072 kg) would give 13.61 and 13.32. The study's process energy: 64.6 MJ electricity (Indian grid) and 20.4 MJ natural gas per kWh pack. Static: it does not follow the scenario's CEA edition. Context: the same study reports 56.2 kgCO2e/kWh for an LFP pack made in India."
+        }
+      ],
+      "pedigree": {
+        "reliability": 2,
+        "completeness": 3,
+        "temporal": 1,
+        "geographical": 2,
+        "technological": 3,
+        "notes": "Peer-reviewed India-specific study; GREET background with the Indian grid; synthesis route generic."
+      },
+      "source_ids": [
+        "SRC-VERMA-2026-MINERALS",
+        "SRC-IUPAC-2021-ATOMIC"
+      ],
+      "provenance_hint": "INDIAN_ADAPTED",
+      "recycled_content_capable": false,
+      "limitations": "Global (GREET) inventory adapted to India by the study authors (Indian grid); figure-read value; ReCiPe characterisation.",
+      "material_key": "cam_lfp",
+      "licence_note": "CC BY"
     }
   ]
 }

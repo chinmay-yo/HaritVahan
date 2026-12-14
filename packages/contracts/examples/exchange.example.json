@@ -48,5 +48,8 @@
   "excluded": false,
   "aggregates_stages": [
     "RAW_MATERIAL_EXTRACTION"
-  ]
+  ],
+  "active_when": {
+    "material_sourcing": "IMPORTED"
+  }
 }

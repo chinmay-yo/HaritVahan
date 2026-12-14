@@ -195,6 +195,117 @@ def build_factors() -> list[dict]:
                           notes="0.7375 kgCO2/vehicle-km ÷ average payload (t, assumption A5). WTT and CH4/N2O omitted (flagged).")],
                     ped(2, 3, 4, 1, 2, "India-specific programme factor (2015)."),
                     ["SRC-INDIAGHGP-2015-ROAD"], "INDIAN_PRIMARY", "TTW CO2 only; 2015 fleet.", material_key="road_freight"))
+    F += build_indian_factors()
+    return F
+
+
+GEI = "SRC-CCTS-GEI-2025"
+GEI_SMELTERS = ["01_vedanta_jharsuguda_ii", "02_mahan_singrauli", "03_balco_korba", "04_aditya_sambalpur", "05_vedanta_jharsuguda_i",
+                "06_nalco_angul", "07_hindalco_hirakud", "08_hindalco_renukoot"]
+GEI_REFINERIES = ["09_hindalco_belagavi", "10_utkal_rayagada", "11_vedanta_lanjigarh", "12_nalco_damanjodi", "13_hindalco_muri"]
+
+
+def gei_weighted(prefix: str, keys: list[str]) -> tuple[float, float, float, float]:
+    """Production-weighted CCTS intensity: Σ(output × GEI) ÷ Σ output, with the plant range and total output."""
+    outs = [sv(GEI, f"{prefix}_{k}_output_t") for k in keys]
+    geis = [sv(GEI, f"{prefix}_{k}_gei") for k in keys]
+    return sum(o * g for o, g in zip(outs, geis)) / sum(outs), min(geis), max(geis), sum(outs)
+
+
+def lfp_cam_stoichiometry() -> dict:
+    """CAM mass per kWh pack in Verma et al. (2026), derived from their precursor inputs (Table 2) and IUPAC atomic weights."""
+    iu, vm = "SRC-IUPAC-2021-ATOMIC", "SRC-VERMA-2026-MINERALS"
+    a = {k: sv(iu, k) for k in ("li", "fe", "p", "o", "c", "n", "h")}
+    m_lfp = a["li"] + a["fe"] + a["p"] + 4 * a["o"]
+    m_fe2o3 = 2 * a["fe"] + 3 * a["o"]
+    m_li2co3 = 2 * a["li"] + a["c"] + 3 * a["o"]
+    m_dap = 2 * a["n"] + 9 * a["h"] + a["p"] + 4 * a["o"]
+    return {"m_lfp": m_lfp,
+            "cam_fe": sv(vm, "lfp_fe2o3_kg_per_kwh_pack") * 2 * m_lfp / m_fe2o3,
+            "cam_li": sv(vm, "lfp_li2co3_kg_per_kwh_pack") * 2 * m_lfp / m_li2co3,
+            "cam_p": sv(vm, "lfp_dap_kg_per_kwh_pack") * m_lfp / m_dap}
+
+
+def build_indian_factors() -> list[dict]:
+    """Indian emission factors added in register v1.2.0: national steel, an Indian stainless producer, all CCTS-notified
+    aluminium smelters and refineries, and an India-specific LFP cathode study."""
+    F: list[dict] = []
+    mos, ws = "SRC-MOS-STEEL-2024", "SRC-WORLDSTEEL-2025"
+    F.append(factor("EF-STEEL-IN", "Steel, India national average (primary/recycled mix)", "kgCO2e/kg", "IN", 2024,
+                    [comp("primary", "Steel, India average CO2 intensity FY 2023-24 (Ministry of Steel)", "CO2", "kgCO2/kg", sv(mos, "india_steel_tco2_per_tcs_2023_24"),
+                          weight={"complement_of": "recycled_steel_share"}, provenance="INDIAN_PRIMARY", sources=[mos], basis="CO2 only, crude-steel basis (as reported)",
+                          notes=f"{sv(mos, 'india_steel_tco2_per_tcs_2023_24')} tCO2 per t crude steel = kgCO2/kg; national average across BF-BOF, DRI and scrap routes "
+                                f"(worldsteel global average incl. upstream: {sv(ws, 'ghg_intensity_crude_steel_2024')})."),
+                     comp("secondary", "Scrap-EAF steel share (CO2 only, worldsteel global route value)", "CO2", "kgCO2/kg", sv(ws, "co2_scrap_eaf_2024"),
+                          weight={"param": "recycled_steel_share"}, provenance="GLOBAL_PROXY", sources=[ws], basis="worldsteel CO2 by route")],
+                    ped(2, 3, 1, 1, 3, "Official Indian national average applied to sheet-steel pack parts (rolling and forming excluded)."),
+                    [mos, ws], "INDIAN_PRIMARY", "CO2 only; crude-steel basis; upstream mining and coal-mine methane not stated; forming excluded.",
+                    material_key="steel", recycled=True))
+
+    jsl, outo = "SRC-JSL-ESG-FY25", "SRC-OUTOKUMPU-2023-SS"
+    i12 = sv(jsl, "jsl_s12_intensity_fy25")
+    prod_t = (sv(jsl, "jsl_scope1_fy25") + sv(jsl, "jsl_scope2_location_fy25")) / i12
+    upstream = sv(jsl, "jsl_scope3_upstream_fy25") / prod_t
+    ss_in = r6(i12 + upstream)
+    ss_glo = sv(outo, "stainless_global_average_2023")
+    F.append(factor("EF-STAINLESS-IN", "Stainless steel, Indian producer (Jindal Stainless, FY 2024-25)", "kgCO2e/kg", "IN", 2025,
+                    [comp("main", "Stainless steel: Scope 1 + Scope 2 (location-based) + upstream Scope 3 per t crude steel", "CO2E", "kgCO2e/kg", ss_in,
+                          uncertainty={"kind": "TRIANGULAR", "low": i12, "mode": ss_in, "high": ss_glo,
+                                       "justification": f"Low: Scope 1 + 2 only ({i12}); mode: plus upstream Scope 3 ({ss_in}); high: the global average {ss_glo} (Outokumpu), "
+                                                        "a nickel-intensive 300-series route that this producer's scrap-heavy mix may understate.",
+                                       "source_ids": [jsl, outo]},
+                          provenance="INDIAN_PRIMARY", sources=[jsl], basis="corporate GHG inventory, GHG Protocol scopes (as reported)",
+                          notes=f"Implied production {prod_t:,.0f} t = (Scope 1 + Scope 2) ÷ {i12} tCO2e/t; upstream Scope 3 "
+                                f"{sv(jsl, 'jsl_scope3_upstream_fy25'):,.0f} tCO2e ÷ production = {upstream:.3f} t/t. Cross-check: total Scope 3 ÷ production = "
+                                f"{sv(jsl, 'jsl_scope3_total_fy25') / prod_t:.2f} against the reported {sv(jsl, 'jsl_scope3_intensity_fy25')}. "
+                                f"Scrap share {sv(jsl, 'jsl_scrap_share_fy25')}%.")],
+                    ped(2, 4, 1, 1, 3, "Producer-specific assured inventory; Scope 3 categories not itemised; applied to generic stainless parts."),
+                    [jsl, outo], "INDIAN_PRIMARY", "Producer-specific; upstream Scope 3 categories not itemised; scrap-heavy product mix may understate 300-series parts.",
+                    material_key="stainless_steel"))
+
+    nal = "SRC-NALCO-ES-2024"
+    sm, sm_lo, sm_hi, sm_out = gei_weighted("smelter", GEI_SMELTERS)
+    rf, rf_lo, rf_hi, rf_out = gei_weighted("refinery", GEI_REFINERIES)
+    ratio = sv(nal, "alumina_kg_per_t_al_fy2023_24") / 1000.0
+    ratio_hi = sv(nal, "alumina_kg_per_t_al_fy2022_23") / 1000.0
+    F.append(factor("EF-AL-IN", "Aluminium, Indian primary (CCTS 2023-24 baselines: smelting + alumina refining; primary/recycled mix)", "kgCO2e/kg", "IN", 2024,
+                    [comp("smelting", f"Smelting incl. captive power: production-weighted mean of the {len(GEI_SMELTERS)} CCTS-notified smelters", "CO2E", "kgCO2e/kg", r6(sm),
+                          weight={"complement_of": "recycled_al_share"}, provenance="INDIAN_PRIMARY", sources=[GEI],
+                          basis="CCTS GHG emission intensity, tCO2e per t equivalent product (as notified)",
+                          uncertainty={"kind": "TRIANGULAR", "low": sm_lo, "mode": r6(sm), "high": sm_hi,
+                                       "justification": "Supplier unknown: range of the eight notified smelters (FY 2023-24 baselines); mode at the production-weighted mean.",
+                                       "source_ids": [GEI]},
+                          notes=f"Σ(output × intensity) ÷ Σ output over {sm_out:,.0f} t (FY 2023-24)."),
+                     comp("refining", f"Alumina refining: production-weighted mean of the {len(GEI_REFINERIES)} CCTS refineries × alumina per t metal (NALCO)", "CO2E", "kgCO2e/kg",
+                          r6(rf * ratio), weight={"complement_of": "recycled_al_share"}, provenance="INDIAN_PRIMARY", sources=[GEI, nal],
+                          basis="CCTS GHG emission intensity × specific alumina consumption",
+                          uncertainty={"kind": "TRIANGULAR", "low": r6(rf_lo * ratio), "mode": r6(rf * ratio), "high": r6(rf_hi * ratio_hi),
+                                       "justification": "Refinery unknown: lowest notified refinery at the FY 2023-24 alumina ratio to the highest at the FY 2022-23 ratio.",
+                                       "source_ids": [GEI, nal]},
+                          notes=f"{rf:.4f} tCO2e per t alumina (Σ over {rf_out:,.0f} t) × {ratio:.4f} t alumina per t aluminium (NALCO Angul, FY 2023-24)."),
+                     comp("secondary", "Secondary (recycled) aluminium share", "CO2E", "kgCO2e/kg", sv("SRC-IVL-C243-2017", "aluminium_secondary_cf"),
+                          weight={"param": "recycled_al_share"}, provenance="GLOBAL_PROXY", sources=["SRC-IVL-C243-2017"], basis="literature (IVL C243)")],
+                    ped(1, 3, 1, 1, 2, "Notified plant-level baselines for every Indian primary producer; gate-to-gate (raw-material supply chains and mining excluded)."),
+                    [GEI, nal, "SRC-IVL-C243-2017"], "INDIAN_PRIMARY",
+                    "Lower bound for cradle-to-gate: bauxite mining and the coke, pitch, AlF3, caustic soda and fuel supply chains are outside the CCTS boundary; "
+                    "semi-fabrication (foil rolling, can forming) is excluded.", material_key="aluminium", recycled=True))
+
+    vm = "SRC-VERMA-2026-MINERALS"
+    st = lfp_cam_stoichiometry()
+    gwp = sv(vm, "lfp_cam_gwp_per_kwh_pack")
+    cam_in = r6(gwp / st["cam_fe"])
+    F.append(factor("EF-LFP-CAM-IN", "LFP cathode active material made in India (Indian grid, imported precursors)", "kgCO2e/kg", "IN", 2025,
+                    [comp("main", "LFP cathode material, India-specific LCA (Verma et al. 2026) per kg via iron-limited stoichiometry", "CO2E", "kgCO2e/kg", cam_in,
+                          provenance="INDIAN_ADAPTED", sources=[vm, "SRC-IUPAC-2021-ATOMIC"], basis="ReCiPe Midpoint climate change, GREET-based LCI (as reported)",
+                          notes=f"{gwp} kgCO2e per kWh pack ÷ {st['cam_fe']:.4f} kg CAM per kWh pack ({sv(vm, 'lfp_fe2o3_kg_per_kwh_pack')} kg Fe2O3 × 2·M(LiFePO4)/M(Fe2O3)). "
+                                f"Li2CO3- and DAP-based masses ({st['cam_li']:.3f} and {st['cam_p']:.3f} kg) would give {gwp / st['cam_li']:.2f} and {gwp / st['cam_p']:.2f}. "
+                                f"The study's process energy: {sv(vm, 'lfp_cam_electricity_mj_per_kwh_pack')} MJ electricity (Indian grid) and "
+                                f"{sv(vm, 'lfp_cam_natural_gas_mj_per_kwh_pack')} MJ natural gas per kWh pack. Static: it does not follow the scenario's CEA edition. "
+                                f"Context: the same study reports {sv(vm, 'lfp_pack_gwp_india')} kgCO2e/kWh for an LFP pack made in India.")],
+                    ped(2, 3, 1, 2, 3, "Peer-reviewed India-specific study; GREET background with the Indian grid; synthesis route generic."),
+                    [vm, "SRC-IUPAC-2021-ATOMIC"], "INDIAN_ADAPTED",
+                    "Global (GREET) inventory adapted to India by the study authors (Indian grid); figure-read value; ReCiPe characterisation.",
+                    material_key="cam_lfp", licence="CC BY"))
     return F
 
 
@@ -406,7 +517,9 @@ def pack_assembly_exchange():
                            "First data target: metered assembly-line energy from an Indian pack assembler (via ICAT/industry partners)."}
 
 
-def freight_exchanges():
+def freight_exchanges(localisable: bool = False):
+    """Inbound freight legs. With ``localisable`` (LFP case), the imported-material legs for domestic cells apply only while
+    cell materials are imported, and three extra legs carry the India-localised pathway (ADR-0016)."""
     A = "SRC-HV-ASSUMPTIONS"
     sea = "SRC-GLEC-V31-2024"
     road = "SRC-INDIAGHGP-2015-ROAD"
@@ -423,7 +536,7 @@ def freight_exchanges():
              "factor_id": factor_id, "geography": "IN" if "ROAD" in factor_id else "INTL", "data_geography": "IN" if "ROAD" in factor_id else "GLO",
              "reference_year": 2024, "source_ids": sources, "retrieved_at": "2026-12-13", "provenance_class": prov,
              "pedigree": pedig, "data_status": "ASSUMPTION",
-             "limitations": "Distances and loads are stated assumptions (A1–A6), not observed shipments."}
+             "limitations": "Distances and loads are stated assumptions (A1–A6, A8), not observed shipments."}
         if active:
             e["active_when"] = active
         e.update(extra)
@@ -433,24 +546,122 @@ def freight_exchanges():
     road_extra = lambda: {"adaptation": road_adapt()}  # noqa: E731
     sea_ped = ped(3, 3, 1, 4, 3, "Default factor × assumed distance and load.")
     road_ped = ped(3, 3, 4, 2, 2, "Indian factor (2015) × assumed distance and payload.")
-    return [
+    dom_imported = {"cell_origin": "DOMESTIC_INDIA", "material_sourcing": "IMPORTED"} if localisable else {"cell_origin": "DOMESTIC_INDIA"}
+    legs = [
         leg("X21", "Sea freight — cells, China → Chennai", "cell_mass_kg_per_kwh", "sea_distance_km", "EF-SEA-CONTAINER", "GLOBAL_PROXY",
             {"cell_origin": "IMPORTED_CHINA"}, sea_ped, [sea, A], sea_proxy),
         leg("X22", "Road freight — cells, Chennai port → pack plant", "cell_mass_kg_per_kwh", "road_port_plant_km", "EF-ROAD-HDV-IN", "INDIAN_ADAPTED",
             {"cell_origin": "IMPORTED_CHINA"}, road_ped, [road, A], road_extra()),
         leg("X23", "Sea freight — imported cell materials → Chennai", "cell_mass_kg_per_kwh", "sea_distance_km", "EF-SEA-CONTAINER", "GLOBAL_PROXY",
-            {"cell_origin": "DOMESTIC_INDIA"}, sea_ped, [sea, A], sea_proxy),
+            dom_imported, sea_ped, [sea, A], sea_proxy),
         leg("X24", "Road freight — cell materials, Chennai port → Indian cell plant", "cell_mass_kg_per_kwh", "road_port_plant_km", "EF-ROAD-HDV-IN",
-            "INDIAN_ADAPTED", {"cell_origin": "DOMESTIC_INDIA"}, road_ped, [road, A], road_extra()),
+            "INDIAN_ADAPTED", dom_imported, road_ped, [road, A], road_extra()),
         leg("X25", "Road freight — cells, Indian cell plant → pack plant", "cell_mass_kg_per_kwh", "road_cell_to_pack_km", "EF-ROAD-HDV-IN",
             "INDIAN_ADAPTED", {"cell_origin": "DOMESTIC_INDIA"}, road_ped, [road, A], road_extra()),
         leg("X26", "Road freight — pack components, domestic suppliers → pack plant", "pack_component_mass_kg_per_kwh", "road_components_km",
             "EF-ROAD-HDV-IN", "INDIAN_ADAPTED", None, road_ped, [road, A], road_extra()),
     ]
+    if localisable:
+        loc = {"material_sourcing": "INDIA_LOCALISED"}
+        legs += [
+            leg("X30", "Sea freight — still-imported cell materials (graphite, copper foil, electrolyte, separator, binders) → Chennai",
+                "imported_material_mass_kg_per_kwh", "sea_distance_km", "EF-SEA-CONTAINER", "GLOBAL_PROXY", loc, sea_ped, [sea, A], sea_proxy),
+            leg("X31", "Road freight — still-imported cell materials, Chennai port → Indian cell plant", "imported_material_mass_kg_per_kwh",
+                "road_port_plant_km", "EF-ROAD-HDV-IN", "INDIAN_ADAPTED", loc, road_ped, [road, A], road_extra()),
+            leg("X32", "Road freight — Indian-made cathode material and aluminium, Indian suppliers → cell plant", "localised_material_mass_kg_per_kwh",
+                "road_indian_materials_km", "EF-ROAD-HDV-IN", "INDIAN_ADAPTED", loc, road_ped, [road, A], road_extra()),
+        ]
+    return legs
 
 
 def boundary(gate):
     return {"type": "CRADLE_TO_GATE", "included_stages": CORE, "excluded_stages": OUT, "gate_description": gate, "eol_extension_available": True}
+
+
+LOCALISABLE = {"X06", "X09", "X12"}  # LFP cell materials with an India-localised alternative (ADR-0016)
+
+
+def india_sourced(base: dict, *, eid: str, name: str, factor_id: str, sources: list[str], adaptation: dict, pedigree: dict,
+                  active: dict | None = None, notes: str | None = None) -> dict:
+    """Turn a Global Proxy material exchange into an Indian Adapted one: same quantity basis, Indian factor, documented adaptation."""
+    e = json.loads(json.dumps(base))
+    e.pop("global_proxy", None)
+    e.pop("active_when", None)
+    e.update(exchange_id=eid, flow_name=name, factor_id=factor_id, geography="IN", data_geography="IN", source_ids=sources,
+             provenance_class="INDIAN_ADAPTED", adaptation=adaptation, pedigree=pedigree)
+    if active:
+        e["active_when"] = active
+    if notes:
+        e["notes"] = notes
+    return e
+
+
+INDIAN_PACK_FACTORS = {
+    "steel": ("EF-STEEL-IN", ["SRC-MOS-STEEL-2024"], "EF-STEEL", ("SRC-WORLDSTEEL-2025", "ghg_intensity_crude_steel_2024"), "steel"),
+    "stainless_steel": ("EF-STAINLESS-IN", ["SRC-JSL-ESG-FY25"], "EF-STAINLESS", ("SRC-OUTOKUMPU-2023-SS", "stainless_global_average_2023"), "stainless-steel"),
+}
+
+
+def indian_pack_part(e: dict) -> dict:
+    """Pack steel and stainless parts come from Indian suppliers in every scenario (domestic freight leg X26/N26)."""
+    fid, refs, gfid, (gsrc, gkey), what = INDIAN_PACK_FACTORS[e["material_key"]]
+    return india_sourced(
+        e, eid=e["exchange_id"], name=e["flow_name"], factor_id=fid, sources=[*e["source_ids"], *refs],
+        adaptation={"method": f"Bought from Indian suppliers (domestic freight leg): the BatPaC/GREET automotive pack proportion is kept for the quantity and the "
+                              f"global {what} factor is replaced by the Indian factor {fid}.",
+                    "parameters": {"quantity_basis": "BatPaC/GREET pack proportions (Shukla et al. 2026, Table S2)", "indian_factor": fid},
+                    "equation": "kg per kWh (BatPaC share × pack mass) × EF_India",
+                    "references": refs,
+                    "original_value_note": f"Global factor used before register v1.2.0: {gfid} ({sv(gsrc, gkey)} kgCO2e/kg)."},
+        pedigree=ped(3, 3, 1, 2, 4, "BatPaC automotive pack proportions (global) with an Indian material factor."))
+
+
+def localised_cell_materials(by_id: dict[str, dict]) -> list[dict]:
+    """India-localised alternatives for the LFP cathode material and the aluminium foil and can (material_sourcing = INDIA_LOCALISED)."""
+    ees, vm = "SRC-EES-2025-LFP", "SRC-VERMA-2026-MINERALS"
+    loc = {"material_sourcing": "INDIA_LOCALISED"}
+    st = lfp_cam_stoichiometry()
+    gz_refs = [GEI, "SRC-NALCO-ES-2024"]
+    al_method = ("Made in India from Indian primary aluminium: the cell design quantity (EES 2025 BOM) is kept and the global dataset is replaced by the "
+                 "production-weighted CCTS smelter and refinery baselines (EF-AL-IN).")
+    al_note = "Semi-fabrication ({}) is not in EF-AL-IN, so this is a lower bound for the Indian-made part."
+    return [
+        india_sourced(by_id["X06"], eid="X27", name="LFP cathode active material — made in India", factor_id="EF-LFP-CAM-IN",
+                      sources=[ees, vm, "SRC-IUPAC-2021-ATOMIC"], active=loc,
+                      adaptation={"method": "Cathode material synthesised in India: the cell design quantity (EES 2025 BOM) is kept and the factor comes from an "
+                                            "India-specific LCA (Indian grid, imported precursors), converted per kg with the iron-limited stoichiometric CAM mass.",
+                                  "parameters": {"study_value_kgco2e_per_kwh_pack": sv(vm, "lfp_cam_gwp_per_kwh_pack"), "cam_kg_per_kwh_pack": round(st["cam_fe"], 4)},
+                                  "equation": "kg CAM per kWh × (27.6 kgCO2e/kWh_pack ÷ m_CAM,study)",
+                                  "references": [vm, "SRC-IUPAC-2021-ATOMIC"],
+                                  "original_value_note": f"Imported-material case (X06) keeps the global factor EF-LFP-CAM ({sv(ees, 'cf_lfp_cam')} kgCO2e/kg)."},
+                      pedigree=ped(2, 3, 1, 2, 3, "Representative cell BOM with an India-specific cathode-material footprint."),
+                      notes="PLI-ACC localisation pathway: LFP cathode plants are at pilot or announced scale in India (IISD 2024)."),
+        india_sourced(by_id["X09"], eid="X28", name="Aluminium current-collector foil — Indian primary aluminium", factor_id="EF-AL-IN",
+                      sources=[ees, *gz_refs], active=loc,
+                      adaptation={"method": al_method, "parameters": {"indian_factor": "EF-AL-IN"}, "equation": "kg foil per kWh × EF-AL-IN",
+                                  "references": gz_refs, "original_value_note": f"Imported-material case (X09) keeps EF-AL-FOIL (global market dataset)."},
+                      pedigree=ped(2, 3, 1, 2, 3, "Representative cell BOM with Indian primary-aluminium baselines; foil rolling excluded."),
+                      notes=al_note.format("foil rolling and annealing")),
+        india_sourced(by_id["X12"], eid="X29", name="Cell housing (aluminium can) — Indian primary aluminium", factor_id="EF-AL-IN",
+                      sources=[ees, *gz_refs], active=loc,
+                      adaptation={"method": al_method, "parameters": {"indian_factor": "EF-AL-IN"}, "equation": "kg can per kWh × EF-AL-IN",
+                                  "references": gz_refs, "original_value_note": f"Imported-material case (X12) keeps EF-AL-HOUSING ({sv(ees, 'cf_housing_aluminium')} kgCO2e/kg)."},
+                      pedigree=ped(2, 3, 1, 2, 3, "Representative cell BOM with Indian primary-aluminium baselines; can forming excluded."),
+                      notes=al_note.format("can drawing and forming")),
+    ]
+
+
+def localisation_params(cell_mass: float, localised_mass: float) -> list[dict]:
+    A = "SRC-HV-ASSUMPTIONS"
+    return [
+        param("localised_material_mass_kg_per_kwh", "Cell-material mass made in India (cathode material, aluminium foil and can)", r6(localised_mass), "kg", "SOURCED",
+              ["SRC-EES-2025-LFP"], FIXED, "Mass basis for the Indian-supplier freight leg in the Made-in-India pathway.", overridable=False),
+        param("imported_material_mass_kg_per_kwh", "Cell-material mass still imported in the Made-in-India pathway", r6(cell_mass - localised_mass), "kg", "SOURCED",
+              ["SRC-EES-2025-LFP"], FIXED, "Cell mass minus the India-made cathode material and aluminium.", overridable=False),
+        param("road_indian_materials_km", "Road distance, Indian cell-material suppliers → Indian cell plant", sv(A, "road_indian_materials_km"), "km", "ASSUMPTION", [A],
+              {"kind": "UNIFORM", "low": 600, "high": 2000, "justification": "Assumption A8: Odisha/Chhattisgarh smelters to Tamil Nadu (≈1,500–1,800 km) versus nearer cathode plants.",
+               "source_ids": [A]}, lo=0.0),
+    ]
 
 
 def build_lfp() -> dict:
@@ -480,14 +691,20 @@ def build_lfp() -> dict:
         ("X11", "Separator (polyolefin)", "bom_separator_g", "EF-SEPARATOR", "separator", None),
         ("X12", "Cell housing (aluminium prismatic can)", "bom_housing_g", "EF-AL-HOUSING", "aluminium", None),
     ]
+    by_id = {}
     for eid, name, key, fid, mkey, excl in rows:
         grams = sv(ees, key)
         e = material(eid, name, "cell", "CELL", lit_qty(grams, "g", to_kg_kwh(grams), method), fid, [ees], ped_bom, reason, target, mkey, excluded=excl)
         if excl:
             e["factor_id"] = None
+        if eid in LOCALISABLE:
+            e["active_when"] = {"material_sourcing": "IMPORTED"}
+        by_id[eid] = e
         X.append(e)
     X += electricity_exchanges()
+    X += localised_cell_materials(by_id)
     cell_mass = sv(ees, "cell_mass_g") / cell_wh
+    localised_mass = sum(by_id[k]["quantity"]["canonical_value"] for k in sorted(LOCALISABLE))
     cell_share = sv(g, "lfp_cell_level_share_sum") / 100
     pack_scale = cell_mass / cell_share  # kg pack per kWh (BatPaC proportions)
     ped_pack = ped(3, 3, 1, 4, 4, "BatPaC automotive pack design proportions used for e-2W/3W pack-level components (related technology).")
@@ -511,13 +728,15 @@ def build_lfp() -> dict:
         e = material(eid, name, "pack", "PACK", lit_qty(share, "%", kg, pmeth(share)), fid, [g], ped_pack, preason, ptarget, mkey,
                      stage=stage, excluded=excl, category="COMPONENT" if mkey == "electronics" else "MATERIAL")
         e["quantity"]["original_unit"] = "%"
+        if mkey in INDIAN_PACK_FACTORS:
+            e = indian_pack_part(e)
         if excl:
             e["factor_id"] = None
         else:
             pack_mass_included += kg
         X.append(e)
     X.append(pack_assembly_exchange())
-    X += freight_exchanges()
+    X += freight_exchanges(localisable=True)
     ce = param("cell_energy_intensity", "Cell production energy (modelled as electricity)", sv("SRC-DEGEN-2023", "lfp_cell_production_energy"), "kWh", "SOURCED",
                ["SRC-DEGEN-2023", "SRC-KALLITSIS-2024"],
                {"kind": "TRIANGULAR", "low": sv("SRC-DEGEN-2023", "literature_range_low"), "mode": sv("SRC-DEGEN-2023", "lfp_cell_production_energy"),
@@ -536,7 +755,7 @@ def build_lfp() -> dict:
         "boundary": boundary("Pack-assembly plant gate, Tamil Nadu EV cluster (Hosur/Krishnagiri), India — assumption"),
         "declared_masses": {"cell_mass_kg_per_fu": r6(cell_mass), "pack_mass_kg_per_fu": r6(pack_scale), "mass_balance_tolerance_pct": 2.0,
                             "derivation": f"Cell: {sv(ees, 'cell_mass_g')} g / {cell_wh} Wh (EES 2025 Table 3). Pack: cell mass ÷ BatPaC LFP cell-level share {sv(g, 'lfp_cell_level_share_sum')} wt%."},
-        "parameters": common_params(cell_mass, pack_mass_included, ce),
+        "parameters": common_params(cell_mass, pack_mass_included, ce) + localisation_params(cell_mass, localised_mass),
         "exchanges": X,
         "factory_location": "IN-TN",
         "cell_format": f"Large-format prismatic LFP/graphite, {cell_wh} Wh, {sv(ees, 'cell_mass_g')} g (EES 2025 reference cell)",
@@ -544,7 +763,9 @@ def build_lfp() -> dict:
             "Cell inventory: EES 2025 LFP/graphite prismatic cell (peer-reviewed, CC BY 3.0).",
             "Pack-level components: BatPaC v5.0 / R&D GREET 2023 automotive LFP pack proportions (Global Proxy for e-2W/3W).",
             "Liquid coolant excluded (assumption A7: air-cooled e-2W/3W design).",
+            "Pack steel and stainless parts come from Indian suppliers in every scenario: Ministry of Steel national average and Jindal Stainless inventory.",
             "Baseline scenario: cells imported from China (most 'Indian' packs today), pack assembled in India (abstract §4.2 scenario A).",
+            "Made-in-India pathway (ADR-0016): cells made in India with Indian cathode material (Verma et al. 2026) and Indian primary aluminium (CCTS baselines).",
         ],
         "synthetic": False,
         "notes": "Blended framework: Global Proxy and Indian Adapted inputs remain. Not a verified result for any specific commercial vehicle.",
@@ -609,6 +830,8 @@ def build_nmc811() -> dict:
         kg = share / 100 * pack_scale
         e = material(eid, name, "pack", "PACK", lit_qty(share, "%", kg, pmeth(share)), fid, [g], ped_pack, preason, ptarget, mkey,
                      stage=stage, excluded=excl, category="COMPONENT" if mkey == "electronics" else "MATERIAL")
+        if mkey in INDIAN_PACK_FACTORS:
+            e = indian_pack_part(e)
         if excl:
             e["factor_id"] = None
         else:
@@ -784,6 +1007,19 @@ def build_gwp() -> dict:
             "note": "CO2E components are literature values already characterised by their source; their basis is recorded and mixed bases are flagged in validation."}
 
 
+def made_in_india_template() -> dict:
+    ii = "SRC-IISD-2024-LOCALISATION"
+    return {"template_id": "TPL-MADE-IN-INDIA", "name": "Made in India — Indian cells, cathode material and aluminium (localisation pathway)", "kind": "ALTERNATIVE",
+            "description": "Cells made in India on the CEA grid, with the LFP cathode material and the aluminium foil and can made in India: the cathode from an "
+                           "India-specific LCA (Verma et al. 2026) and the aluminium from the CCTS baselines of all eight Indian smelters and five refineries. "
+                           "Graphite, copper foil, electrolyte, separator and binders stay imported because no Indian product data exist yet. "
+                           f"Forward-looking: Indian LFP cathode plants are at pilot or announced scale (Altmin {sv(ii, 'altmin_lfp_planned_tpa'):,.0f} t/yr, "
+                           f"Himadri {sv(ii, 'himadri_lfp_planned_tpa'):,.0f} t/yr planned) and S&P Global expects about {sv(ii, 'domestic_cell_share_2030_pct'):.0f}% "
+                           "of Indian cell demand to be met domestically by 2030 (IISD 2024).",
+            "settings": {"cell_origin": "DOMESTIC_INDIA", "material_sourcing": "INDIA_LOCALISED"}, "parameter_overrides": {}, "confidence": "MEDIUM",
+            "source_ids": [ii, "SRC-CCTS-GEI-2025", "SRC-VERMA-2026-MINERALS"]}
+
+
 def build_templates() -> list[dict]:
     return [
         {"template_id": "TPL-BASELINE", "name": "Baseline — imported cells (China), CEA v22.0, all-India T&D", "kind": "BASELINE",
@@ -792,6 +1028,7 @@ def build_templates() -> list[dict]:
         {"template_id": "TPL-DOMESTIC-CELLS", "name": "Domestic cell manufacturing (India grid)", "kind": "ALTERNATIVE",
          "description": "Abstract scenario B: cells manufactured in India with imported cell materials; pack assembly in India.",
          "settings": {"cell_origin": "DOMESTIC_INDIA"}, "parameter_overrides": {}, "confidence": "MEDIUM"},
+        made_in_india_template(),
         {"template_id": "TPL-CEA-V21", "name": "Temporal sensitivity — CEA v21.0 (FY 2024-25)", "kind": "SENSITIVITY",
          "description": "Same as the selected cell origin but with the FY 2024-25 grid factor.", "settings": {"cea_edition": "CEA_V21_FY2024_25", "cell_origin": "DOMESTIC_INDIA"},
          "parameter_overrides": {}, "confidence": "HIGH"},
@@ -857,7 +1094,7 @@ def write(path: Path, obj) -> None:
 
 
 def main() -> int:
-    write(REF / "factors.json", {"library_version": "1.0.0", "factors": build_factors()})
+    write(REF / "factors.json", {"library_version": "1.1.0", "factors": build_factors()})
     write(REF / "electricity.json", build_electricity())
     write(REF / "benchmarks.json", {"benchmarks_version": "1.0.0", "benchmarks": build_benchmarks()})
     write(REF / "gwp_ar6.json", build_gwp())

@@ -21,6 +21,23 @@
       "confidence": "MEDIUM"
     },
     {
+      "template_id": "TPL-MADE-IN-INDIA",
+      "name": "Made in India — Indian cells, cathode material and aluminium (localisation pathway)",
+      "kind": "ALTERNATIVE",
+      "description": "Cells made in India on the CEA grid, with the LFP cathode material and the aluminium foil and can made in India: the cathode from an India-specific LCA (Verma et al. 2026) and the aluminium from the CCTS baselines of all eight Indian smelters and five refineries. Graphite, copper foil, electrolyte, separator and binders stay imported because no Indian product data exist yet. Forward-looking: Indian LFP cathode plants are at pilot or announced scale (Altmin 18,000 t/yr, Himadri 200,000 t/yr planned) and S&P Global expects about 13% of Indian cell demand to be met domestically by 2030 (IISD 2024).",
+      "settings": {
+        "cell_origin": "DOMESTIC_INDIA",
+        "material_sourcing": "INDIA_LOCALISED"
+      },
+      "parameter_overrides": {},
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-IISD-2024-LOCALISATION",
+        "SRC-CCTS-GEI-2025",
+        "SRC-VERMA-2026-MINERALS"
+      ]
+    },
+    {
       "template_id": "TPL-CEA-V21",
       "name": "Temporal sensitivity — CEA v21.0 (FY 2024-25)",
       "kind": "SENSITIVITY",
