@@ -39,21 +39,23 @@ def seed(db: Database, workbench=None) -> list[str]:
                         status=s["status"], seed=True)
         created.append(s["study_id"])
     if workbench is not None:
-        for sid in created:
-            st = db.study(sid)
-            v = db.version(st["current_version_id"])
-            for sc in v["payload"]["scenarios"]:
-                workbench.calculate(sid, sc["scenario_id"])
-        if "ST-LFP-CASE" in created:
-            import os
-            prev = os.environ.get("HV_SYNC_JOBS")
-            os.environ["HV_SYNC_JOBS"] = "1"
-            try:
-                for scid in ("SC-BASELINE", "SC-DOMESTIC-CELLS", "SC-MADE-IN-INDIA"):
-                    workbench.start_monte_carlo("ST-LFP-CASE", scid, 10_000, 20261216)
-            finally:
-                if prev is None:
-                    os.environ.pop("HV_SYNC_JOBS", None)
-                else:
-                    os.environ["HV_SYNC_JOBS"] = prev
+        # Stable IDs for the pre-computed runs: every freshly seeded database (one per serverless copy) then holds the same IDs.
+        with db.seeding():
+            for sid in created:
+                st = db.study(sid)
+                v = db.version(st["current_version_id"])
+                for sc in v["payload"]["scenarios"]:
+                    workbench.calculate(sid, sc["scenario_id"])
+            if "ST-LFP-CASE" in created:
+                import os
+                prev = os.environ.get("HV_SYNC_JOBS")
+                os.environ["HV_SYNC_JOBS"] = "1"
+                try:
+                    for scid in ("SC-BASELINE", "SC-DOMESTIC-CELLS", "SC-MADE-IN-INDIA"):
+                        workbench.start_monte_carlo("ST-LFP-CASE", scid, 10_000, 20261216)
+                finally:
+                    if prev is None:
+                        os.environ.pop("HV_SYNC_JOBS", None)
+                    else:
+                        os.environ["HV_SYNC_JOBS"] = prev
     return created

@@ -335,7 +335,7 @@ Dropped (agents.md §3.2): market data, trading, portfolios, news feeds, charger
 - `Dockerfile`: Node 22 stage (`npm ci`, type-check, unit tests, build) and Python 3.13 slim runtime (pinned `requirements.txt`, non-root user, `/data` volume, healthcheck, uvicorn). `docker-compose.yml` for one-command runs (works with podman-compose).
 - `.github/workflows/ci.yml`: Python suite and reference-data drift check, web type-check/tests/build, Playwright journeys with Chromium, container build and smoke test.
 - `.github/workflows/release.yml`: on tag `v*`, build and push `ghcr.io/<owner>/haritvahan:<version>` and `:latest`, smoke-test the pushed image, attach `haritvahan-<version>-image.tar.gz` (`docker save`, loadable by Docker and Podman), a source zip and `SHA256SUMS` to the GitHub Release.
-- `vercel.json` + `api/index.py`: static workbench from `apps/web/dist`, ASGI API as a Python function with SQLite in `/tmp` and synchronous Monte Carlo.
+- `vercel.json` + `api/index.py`: static workbench from `apps/web/dist`, ASGI API as a Python function (Mumbai, Python 3.13) with SQLite in `/tmp`, stable IDs for seeded data so every serverless copy agrees, synchronous Monte Carlo, and read-only by default.
 - `netlify.toml` + `apps/web/scripts/netlify-redirects.mjs`: static workbench with `/api/*` proxied to `HV_API_ORIGIN`.
 - `apps/web/package-lock.json` is derived from a known-good lockfile (`scripts/make_web_lockfile.py`) so `npm ci` reproduces the exact toolchain.
 

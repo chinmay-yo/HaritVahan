@@ -6,7 +6,9 @@ and by triggers that reject UPDATE/DELETE on those tables.
 """
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
+import hashlib
 import json
 import os
 import secrets
@@ -70,6 +72,17 @@ def new_id(prefix: str) -> str:
     return f"{prefix}-{secrets.token_hex(5).upper()}"
 
 
+def stable_id(prefix: str, *parts: Any) -> str:
+    """An ID derived from what it identifies, in the same format as new_id.
+
+    Seeded rows use it, so every freshly seeded database gives the case studies, their versions and their pre-computed runs
+    the same IDs. Stateless deployments (each serverless copy of the API seeds its own database) then agree on every ID a
+    browser may send, whichever copy answers.
+    """
+    digest = hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()
+    return f"{prefix}-{digest[:10].upper()}"
+
+
 def default_db_path() -> Path:
     env = os.environ.get("HV_DB_PATH")
     if env:
@@ -82,10 +95,20 @@ class Database:
         self.path = Path(path) if path else default_db_path()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
+        self._seeding = False
         self._conn = sqlite3.connect(str(self.path), check_same_thread=False, isolation_level=None)
         self._conn.row_factory = sqlite3.Row
         with self._lock:
             self._conn.executescript(SCHEMA)
+
+    @contextlib.contextmanager
+    def seeding(self):
+        """Runs and jobs created inside this block get stable IDs (see stable_id); used only while seeding the case studies."""
+        previous, self._seeding = self._seeding, True
+        try:
+            yield self
+        finally:
+            self._seeding = previous
 
     # ------------------------------------------------------------------ helpers
     def execute(self, sql: str, args: tuple = ()) -> sqlite3.Cursor:
@@ -127,7 +150,7 @@ class Database:
                      reference_year: int, method_id: str, synthetic: bool, payload: dict, content_hash: str, note: str,
                      status: str = "DRAFT", seed: bool = False) -> tuple[str, str]:
         sid = study_id or new_id("ST")
-        vid = new_id("SV")
+        vid = stable_id("SV", sid, content_hash) if seed else new_id("SV")
         ts = now()
         with self.transaction():
             self._conn.execute(
@@ -200,7 +223,7 @@ class Database:
 
     def insert_run(self, *, study_id: str, version_id: str, scenario_id: str, kind: str, input_hash: str, engine_version: str,
                    method_id: str, settings: dict | None, result: dict, headline: float | None) -> str:
-        rid = new_id("RUN")
+        rid = (stable_id("RUN", study_id, version_id, scenario_id, kind, input_hash, settings) if self._seeding else new_id("RUN"))
         self.execute("INSERT INTO runs(run_id,study_id,version_id,scenario_id,kind,input_hash,engine_version,method_id,settings,result,headline,created_at)"
                      " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                      (rid, study_id, version_id, scenario_id, kind, input_hash, engine_version, method_id,
@@ -232,7 +255,7 @@ class Database:
 
     # ------------------------------------------------------------------ jobs
     def create_job(self, kind: str, params: dict) -> str:
-        jid = new_id("JOB")
+        jid = stable_id("JOB", kind, params) if self._seeding else new_id("JOB")
         ts = now()
         self.execute("INSERT INTO jobs(job_id,kind,status,progress,params,created_at,updated_at) VALUES (?,?,?,?,?,?,?)",
                      (jid, kind, "QUEUED", 0.0, json.dumps(params), ts, ts))

@@ -120,7 +120,7 @@ api/, vercel.json, netlify.toml, Dockerfile, docker-compose.yml, .github/workflo
 
 ## Deployment
 
-- **Vercel:** import the repository; `vercel.json` builds the workbench and serves the API from `api/index.py`. Set `HV_READ_ONLY=1` for a public demo.
+- **Vercel:** import the repository; `vercel.json` builds the workbench and serves the API from `api/index.py` in Mumbai (`bom1`) on Python 3.13 (`.python-version`). Each serverless copy seeds its own database in `/tmp`; seeded studies, versions and runs get stable IDs, so any copy answers any request. The deployment is a read-only demo by default (`HV_READ_ONLY=1`, set in `api/index.py`), because an edit would live in only one copy; set `HV_READ_ONLY=0` in the project's environment variables to allow editing that does not persist.
 - **Netlify:** `netlify.toml` builds the workbench; set `HV_API_ORIGIN` to a running API (the container or the Vercel deployment) so `/api/*` is proxied.
 - **Container hosts:** any host that runs an OCI image; mount `/data` for persistence.
 

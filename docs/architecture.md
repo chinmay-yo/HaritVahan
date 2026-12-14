@@ -69,7 +69,7 @@ HaritVahan is a modular monolith: one Python service that owns the LCA domain an
 | Target | How | Notes |
 |---|---|---|
 | Container | `Dockerfile` (Node build stage → Python 3.13 slim runtime, non-root, healthcheck, `/data` volume) | `docker compose up --build`; the release workflow pushes to GHCR and attaches a `docker save` archive (Docker or Podman) to the GitHub Release. |
-| Vercel | `vercel.json` + `api/index.py` (ASGI function) | SQLite in `/tmp`, re-seeded on cold start; Monte Carlo synchronous; set `HV_READ_ONLY=1` for public demos. |
+| Vercel | `vercel.json` + `api/index.py` (ASGI function, Mumbai `bom1`, Python 3.13) | SQLite in `/tmp`, re-seeded on cold start with stable IDs for seeded studies, versions and runs, so every copy agrees; Monte Carlo synchronous; read-only by default (`HV_READ_ONLY=1`). |
 | Netlify | `netlify.toml` + `apps/web/scripts/netlify-redirects.mjs` | Static workbench; `/api/*` proxied to `HV_API_ORIGIN` (a container or the Vercel deployment). |
 
 Environment variables: `HV_DB_PATH`, `HV_WEB_DIST`, `HV_DATA_DIR`, `HV_READ_ONLY`, `HV_AUTH_TOKEN`, `HV_SYNC_JOBS`, `HV_NO_AUTOAPP` (tests), `PORT`.
