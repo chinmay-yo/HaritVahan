@@ -6,7 +6,7 @@ Manual verification against the running application (agents.md §8.4), with the 
 
 | Suite | Command | Result |
 |---|---|---|
-| Python: unit, contract, integration, regression, security, performance | `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | 209 passed (e2e module skipped unless enabled) |
+| Python: unit, contract, integration, regression, security, performance | `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | 212 passed (e2e module skipped unless enabled) |
 | Browser journeys (Playwright + Chrome) | `HV_E2E=1 python3 -m pytest -q tests/e2e` | 20 passed |
 | Front-end unit tests | `cd apps/web && npm test` | 31 passed |
 | Type check | `cd apps/web && npm run typecheck` | 0 errors |
@@ -95,6 +95,8 @@ Manual verification against the running application (agents.md §8.4), with the 
 | Limitations, gaps, licences and AI/software disclosures included | Methodology §8–9, source register, deck slides 17 and 20 |
 
 **Container image.** The release image (1.3.0) was smoke-tested on 14 Dec 2026: health endpoint and healthcheck command pass, the workbench UI and assets are served, the baseline total is 88.45 and the Made-in-India total 115.92, Monte Carlo reproduces the golden statistics (baseline median 90.57, P5 84.20, P95 97.87), all six export formats download, the exported package prints `MATCH`, and the server runs as uid 10001.
+
+**Vercel deployment.** Checked on 15 Dec 2026 (commit `44dbce1`, project `harit-vahan`): the workbench is served as static files and the API from Mumbai (`bom1`); the API reports read-only mode; the baseline total is 88.4549 and the Made-in-India total 115.9246; validation shows 12 passes, 5 warnings and no failures, with the regression fixture passing; an export with the seeded Monte Carlo run downloads. Before deploying, the built workbench was walked in Chrome (60 page views) against two separately seeded API copies behind a proxy that alternated every request between them, and again after both copies were replaced with the tab left open: no error panels and no failed requests, while the same walk without stable seeded IDs showed "Version not found" on Results, Overview, Inventory, Scenarios and Methodology (`tests/integration/test_stateless_copies.py` keeps this covered).
 
 ## Known limitations at this record
 

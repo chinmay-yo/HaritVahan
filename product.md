@@ -239,7 +239,7 @@ What happens after adding:
 
 | Area | What is in place |
 |---|---|
-| **Tests** | 260 automated tests: 209 Python (domain, API, contracts, regression against golden results, security, performance), 20 browser journeys in Chrome, and 31 front-end unit tests. All run on every push to GitHub. |
+| **Tests** | 263 automated tests: 212 Python (domain, API, contracts, regression against golden results, security, performance), 20 browser journeys in Chrome, and 31 front-end unit tests. All run on every push to GitHub. |
 | **Scientific tests required by the brief** | Unit conversions, the functional-unit block, boundary and end-of-life separation, provenance completeness, Monte Carlo reproducibility, grid direction, mass balance, benchmark matching, share reconciliation, missing values not counted as zero, ingestion safety, and exports that match the screen. |
 | **Reproducibility** | Fixed seed (20261216), input hashes, immutable runs, and `reproduce.py` in every package. |
 | **Security** | A content-security policy with no inline scripts or CDNs, and security headers. A 2 MiB upload limit. A read-only demo mode (`HV_READ_ONLY=1`) and a bearer token for edits (`HV_AUTH_TOKEN`). A non-root container user, and a test that fails if a credential is committed. |

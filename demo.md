@@ -239,7 +239,7 @@ python3 reproduce.py package.json      # prints the rebuilt total, the reported 
 | What | Number |
 |---|---|
 | Evidence | 80 source records, 407 values with locators, 22 emission factors (5 of them Indian), 32 exchanges in the LFP case, 12 scenarios, 10 benchmark records |
-| Tests | 260 automated tests: 209 Python, 20 browser, 31 front-end |
+| Tests | 263 automated tests: 212 Python, 20 browser, 31 front-end |
 | Interfaces | 59 API operations, 25 JSON Schemas |
 | Documentation | 16 architecture decision records, 30 screenshots |
 
@@ -503,7 +503,7 @@ As a modular monolith. The science package has no web or storage code and is uni
 - Exports built from the saved snapshot, with `reproduce.py`, which rebuilds the total and prints MATCH.
 
 **Q50. How is it tested?**
-- **260 automated tests on every push:** domain, API, contracts, regression against golden results, security and performance (209), browser journeys in Chrome (20) and front-end units (31).
+- **263 automated tests on every push:** domain, API, contracts, regression against golden results, security and performance (212), browser journeys in Chrome (20) and front-end units (31).
 - **The brief's mandatory scientific tests** are all automated.
 
 **Q51. Security and privacy?**
