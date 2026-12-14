@@ -920,7 +920,7 @@ export interface VehicleCard {
   card_version: number; powertrain: Powertrain; brand: string; model: string; variant: string; maker?: string; segment: string;
   chemistry?: string; drivetrain?: "standard" | "suv"; tyre_size: string;
   sources: CardSource[]; figures: Record<string, CardFigure>; real_world: CardFigure[];
-  selection?: { label?: string; value?: number | null; source?: string; where?: string } | null;
+  selection?: { label?: string; value?: number | null; unit?: string; source?: string; where?: string } | null;
 }
 export interface CardError { step: CardStep; field: string; message: string }
 export interface VehicleCardTemplate {

@@ -48,6 +48,22 @@ test("a filled draft becomes the card the API checks, and back", () => {
   assert.deepEqual(problems(filled(), TPL), []);
 });
 
+test("a dropped card keeps the fields the form does not show: maker and sales figure", () => {
+  const selection = { label: "No. 1 EV in October 2026", value: 5060, unit: "units", source: "S1", where: "Sales table" };
+  const card = { ...cardFromDraft(filled(), TPL), maker: "Testmake India", selection };
+  const parsed = parseCardFile(JSON.stringify(card), TPL);
+  assert.ok("card" in parsed);
+  const sent = cardFromDraft(draftFromCard(parsed.card, TPL), TPL);
+  assert.equal(sent.maker, "Testmake India");
+  assert.deepEqual(sent.selection, selection);
+  // removing the source the sales figure cites keeps only its label, which needs no source
+  assert.deepEqual(cardFromDraft(removeSource(draftFromCard(card, TPL), "S1"), TPL).selection, { label: selection.label });
+  // a blank card sends neither
+  const blank = cardFromDraft(blankDraft(TPL, "BEV"), TPL);
+  assert.equal(blank.maker, undefined);
+  assert.equal(blank.selection, undefined);
+});
+
 test("switching powertrain keeps what still applies", () => {
   const d = switchPowertrain(filled(), TPL, "HEV");
   assert.equal(d.brand, "Testmake");

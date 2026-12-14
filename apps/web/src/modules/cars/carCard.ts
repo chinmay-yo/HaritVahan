@@ -9,6 +9,8 @@ export interface Draft {
   powertrain: Powertrain; brand: string; model: string; variant: string; segment: string;
   chemistry: string; drivetrain: "standard" | "suv"; tyre_size: string;
   sources: DraftSource[]; figures: Record<string, DraftFigure>; real_world: DraftFigure[];
+  /** Card fields the form does not show, carried through so a dropped card is checked and added as written. */
+  maker: string; selection: VehicleCard["selection"];
 }
 
 export const STEP_INDEX: Record<CardStep, number> = { car: 0, sources: 1, figures: 2 };
@@ -59,6 +61,7 @@ export function draftFromCard(card: VehicleCard, tpl: VehicleCardTemplate): Draf
       year: str(s.year), url: str(s.url), kind: (s.kind || "") as CardSourceKind | "" })),
     figures,
     real_world: (card.real_world ?? []).map((r) => draftFigure(r, tpl.real_world_units[pt]?.[0] ?? "")),
+    maker: str(card.maker), selection: card.selection ? { ...card.selection } : null,
   };
 }
 
@@ -90,6 +93,8 @@ export function cardFromDraft(d: Draft, tpl: VehicleCardTemplate): VehicleCard {
   };
   if (USES_CHEMISTRY.includes(pt)) card.chemistry = d.chemistry;
   if (USES_DRIVETRAIN.includes(pt)) card.drivetrain = d.drivetrain;
+  if (d.maker.trim()) card.maker = d.maker.trim();
+  if (d.selection) card.selection = d.selection;
   return card;
 }
 
@@ -123,11 +128,13 @@ export function addSource(d: Draft, existing = ""): Draft {
   return { ...d, sources: [...d.sources, src] };
 }
 
-/** Remove a source; figures that cited it lose their source so the form asks for a new one. */
+/** Remove a source; figures that cited it lose their source so the form asks for a new one. A sales figure from a dropped
+ * card has no field in the form, so it keeps only its label. */
 export function removeSource(d: Draft, ref: string): Draft {
   const clear = (f: DraftFigure) => (f.source === ref ? { ...f, source: "" } : f);
+  const selection = d.selection?.source === ref ? { label: d.selection.label } : d.selection;
   return { ...d, sources: d.sources.filter((s) => s.ref !== ref),
-    figures: Object.fromEntries(Object.entries(d.figures).map(([k, f]) => [k, clear(f)])), real_world: d.real_world.map(clear) };
+    figures: Object.fromEntries(Object.entries(d.figures).map(([k, f]) => [k, clear(f)])), real_world: d.real_world.map(clear), selection };
 }
 
 export function addRealWorld(d: Draft, tpl: VehicleCardTemplate): Draft {

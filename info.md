@@ -243,7 +243,7 @@ The 17 checks are listed in [Part 2, step 7](#step-7-validate).
 | **Design tokens, themes** | Named colours, sizes and spacing used everywhere | Paper and Night themes; provenance shown as colour + texture + code |
 | **Container (OCI image), Docker, Podman** | A packaged application that runs the same everywhere | Image `haritvahan:1.3.0`; data in the `/data` volume |
 | **CI** | Continuous integration: tests run automatically on every push | GitHub Actions: Python tests and data-drift check, web checks, browser journeys, container build and smoke test |
-| **Unit, integration, contract, regression, end-to-end tests** | Tests of a single function, of the API, of data formats, against known-good results, and of whole user journeys in a browser | 201 Python, 31 front-end and 19 browser tests |
+| **Unit, integration, contract, regression, end-to-end tests** | Tests of a single function, of the API, of data formats, against known-good results, and of whole user journeys in a browser | 212 Python, 32 front-end and 20 browser tests |
 | **ADR** | Architecture decision record: a short note of a hard-to-reverse choice and why | 15 records in `docs/decisions/` |
 | **Template narrative** | A written summary filled from templates with citations | No language model runs inside the application (ADR-0011) |
 | **reproduce.py** | A dependency-free script inside every ZIP export | Rebuilds the total from the exported inputs and prints MATCH |
