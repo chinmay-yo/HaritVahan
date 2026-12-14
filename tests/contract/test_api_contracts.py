@@ -67,3 +67,20 @@ def test_supply_chain_and_inventory_validation_contracts(api):
     tpl = api.get("/api/v1/reference/import-schema").json()["template_csv"].encode()
     v = api.post("/api/v1/ingest/validate", files={"file": ("tpl.csv", tpl, "text/csv")}).json()
     jsonschema.validate(v, schema("InventoryValidation"))
+
+
+def test_vehicle_contracts(api):
+    cat = api.get("/api/v1/vehicles")
+    assert cat.status_code == 200
+    jsonschema.validate(cat.json(), schema("VehicleCatalog"))
+    cmp_ = api.get("/api/v1/vehicles/compare", params={"grid": "decarbonising", "lifetime_km": 180000, "runs": 2000, "seed": 5})
+    assert cmp_.status_code == 200
+    jsonschema.validate(cmp_.json(), schema("VehicleComparison"))
+    vid = cat.json()["vehicles"][0]["id"]
+    det = api.get(f"/api/v1/vehicles/{vid}", params={"grid": "solar"})
+    jsonschema.validate(det.json(), schema("VehicleDetail"))
+    net = api.get(f"/api/v1/vehicles/{vid}/network")
+    jsonschema.validate(net.json(), schema("VehicleNetwork"))
+    assert net.json()["reconciles"]
+    spec = api.get("/api/v1/openapi.json").json()
+    assert spec["paths"]["/api/v1/vehicles/compare"]["get"]["responses"]["200"]["content"]["application/json"]["schema"]["$ref"].endswith("VehicleComparison")

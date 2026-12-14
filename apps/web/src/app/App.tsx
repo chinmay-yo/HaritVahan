@@ -1,6 +1,7 @@
 // Application root: providers, shell, page routing, drill-down host and global keyboard shortcuts.
 import { useCallback, useEffect, useState } from "react";
 import { AppShell, Button, DetailDrawer, Icon, ToastProvider } from "../components";
+import { CarsPage } from "../modules/cars/CarsPage";
 import { ComponentGallery } from "../modules/gallery/ComponentGallery";
 import { ExchangeDrawer } from "../modules/inventory/ExchangeDrawer";
 import { InventoryPage } from "../modules/inventory/InventoryPage";
@@ -47,6 +48,7 @@ function Page() {
     case "scenarios": return <ScenariosPage />;
     case "results": return <ResultsPage />;
     case "validation": return <ValidationPage />;
+    case "cars": return <CarsPage />;
     case "methodology": return <MethodologyPage />;
     case "components": return <ComponentGallery />;
     default: return <OverviewPage />;

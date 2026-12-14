@@ -1,0 +1,370 @@
+{
+  "dataset_version": "1.0.0",
+  "compiled_at": "2026-12-14",
+  "title": "Popular cars in India: screening life-cycle inputs",
+  "statement": "Screening estimates built from public specifications, independent road tests and generic component templates. They are not manufacturer LCAs and are not verified results for these models.",
+  "functional_unit": {
+    "description": "1 km driven, averaged over the car's lifetime distance",
+    "unit": "g CO2e/km",
+    "also_reported": "t CO2e per car over its lifetime"
+  },
+  "boundary": {
+    "included": [
+      "Vehicle production: materials of every component, the traction battery and vehicle assembly",
+      "Use: fuel from well to wheel, or electricity at the plug including charging and grid losses",
+      "Maintenance: replacement tyres, 12 V batteries, engine oil and fluids"
+    ],
+    "separate": [
+      "End of life: recyclability index out of 10 and a recovery credit, both reported separately and never netted off"
+    ],
+    "excluded": [
+      "Roads, fuel stations and chargers",
+      "Battery replacement (none assumed within the lifetime)",
+      "Inbound logistics of parts and dealer energy",
+      "Tyre and brake wear particles and impact categories other than GWP100",
+      "Fuel carried in the tank at the kerb weight (absorbed into the body estimate)"
+    ]
+  },
+  "selection": {
+    "rule": "At most five electric cars, each from a different brand, chosen by FY2026 and 2026 sales; compared with the best-selling petrol, diesel and CNG cars and the two best-selling strong hybrids of FY2026.",
+    "note": "Sales figures are used only to choose the cars. No result depends on them."
+  },
+  "real_world_rule": "Central value: the mean of an independent instrumented road test and the owner-reported average where both exist; otherwise the single available measurement; otherwise the claimed figure divided by the average claimed-to-real ratio of the other electric cars here. Ranges run from the lowest to the highest published figure, or plus and minus 10% when only one figure exists.",
+  "grid_scenarios": [
+    {"id": "today", "label": "Today's grid", "description": "CEA FY2025-26 weighted average, grossed up for transmission and distribution losses, with non-CO2 gases and the upstream fuel chain (the workbench's electricity model).", "source_ids": ["SRC-CEA-V22"]},
+    {"id": "decarbonising", "label": "Decarbonising grid", "description": "Today's factor falling 3.4% a year (IEA forecast for 2025-2030), averaged over the car's life. Extending the rate beyond 2030 is an assumption.", "source_ids": ["SRC-IEA-ELEC-2026", "SRC-HV-VEHICLE-ASSUMPTIONS"]},
+    {"id": "solar", "label": "Rooftop solar charging", "description": "Charged from rooftop solar: IPCC AR5 median life-cycle emissions of rooftop PV, no grid losses.", "source_ids": ["SRC-IPCC-AR5-WG3-AIII"]}
+  ],
+  "materials": {
+    "steel": {
+      "label": "Steel",
+      "factor": {"source": "SRC-MOS-STEEL-2024", "key": "india_steel_tco2_per_tcs_2023_24", "low": {"value": 2.2, "literal": true}, "high": {"value": 2.7, "literal": true}, "provenance_class": "INDIAN_ADAPTED", "data_status": "SOURCED", "note": "Indian crude-steel average (CO2, all routes) applied to vehicle steel; range from Indian mill estimates."},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_steel"},
+      "credit": {"primary": {"eol_ref": "steel:primary_value"}, "secondary": {"eol_ref": "steel:secondary_value"}, "recycled_content": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "steel_recycled_content"}, "source_ids": ["SRC-WORLDSTEEL-2025"]}
+    },
+    "aluminium": {
+      "label": "Aluminium",
+      "factor": {"mix": {"primary": {"factor_ref": "EF-AL-IAI:primary"}, "secondary": {"factor_ref": "EF-AL-IAI:secondary"}, "share_secondary": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "aluminium_recycled_share"}}, "provenance_class": "GLOBAL_PROXY", "data_status": "SOURCED", "note": "IAI global primary and recycled aluminium, mixed at the assumed recycled share."},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_aluminium"},
+      "credit": {"primary": {"factor_ref": "EF-AL-IAI:primary"}, "secondary": {"factor_ref": "EF-AL-IAI:secondary"}, "recycled_content": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "aluminium_recycled_share"}, "source_ids": ["SRC-IAI-2023", "SRC-IVL-C243-2017"]}
+    },
+    "copper": {
+      "label": "Copper",
+      "factor": {"factor_ref": "EF-COPPER-CATHODE:main", "low": {"value": 3.0, "literal": true}, "high": {"value": 5.0, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "SOURCED"},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_copper"},
+      "credit": null
+    },
+    "stainless": {
+      "label": "Stainless steel",
+      "factor": {"factor_ref": "EF-STAINLESS:main", "low": {"value": 5.0, "literal": true}, "high": {"value": 8.0, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "SOURCED"},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_stainless"},
+      "credit": null
+    },
+    "plastics": {
+      "label": "Plastics",
+      "factor": {"source": "SRC-GEMIS-PP", "key": "pp_kgco2e_per_kg", "low": {"value": 2.0, "literal": true}, "high": {"value": 5.0, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "SOURCED", "note": "Polypropylene used as a proxy for the mix of vehicle plastics."},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_plastics"},
+      "credit": null
+    },
+    "rubber": {
+      "label": "Rubber",
+      "factor": {"factor_ref": "EF-SBR:main", "low": {"value": 2.0, "literal": true}, "high": {"value": 3.5, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "SOURCED", "note": "Styrene-butadiene rubber used for all rubber."},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_rubber"},
+      "credit": null
+    },
+    "glass": {
+      "label": "Glass",
+      "factor": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "glass_kgco2e_per_kg", "low": {"value": 0.8, "literal": true}, "high": {"value": 1.8, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "ASSUMPTION", "note": "EPA direct-emission median for float glass (0.542 kg/kg) plus electricity, soda ash and lamination.", "source_ids": ["SRC-EPA-FLATGLASS-2019"]},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_glass"},
+      "credit": null
+    },
+    "electronics": {
+      "label": "Electronics",
+      "factor": {"factor_ref": "EF-BMS:main", "low": {"value": 15, "literal": true}, "high": {"value": 45, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "SOURCED", "note": "Battery-management electronics factor used for all circuit boards."},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_electronics"},
+      "credit": null
+    },
+    "lead": {
+      "label": "Lead",
+      "factor": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "lead_kgco2e_per_kg", "low": {"value": 0.6, "literal": true}, "high": {"value": 3.0, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "ASSUMPTION"},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_lead"},
+      "credit": null
+    },
+    "ndfeb": {
+      "label": "Rare-earth magnets",
+      "factor": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "ndfeb_kgco2e_per_kg", "low": {"value": 15, "literal": true}, "high": {"value": 80, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "ASSUMPTION"},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_ndfeb"},
+      "credit": null
+    },
+    "pgm": {
+      "label": "Platinum-group metals",
+      "factor": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "pgm_kgco2e_per_kg", "low": {"value": 5000, "literal": true}, "high": {"value": 35000, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "ASSUMPTION"},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_pgm"},
+      "credit": null
+    },
+    "other": {
+      "label": "Other (textiles, foam, paint, ceramics)",
+      "factor": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "other_kgco2e_per_kg", "low": {"value": 1.5, "literal": true}, "high": {"value": 6.0, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "ASSUMPTION"},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_other"},
+      "credit": null
+    },
+    "fluids": {
+      "label": "Fluids",
+      "factor": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "fluids_kgco2e_per_kg", "low": {"value": 0.5, "literal": true}, "high": {"value": 2.0, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "ASSUMPTION"},
+      "recovery": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "rec_fluids"},
+      "credit": null
+    },
+    "traction_battery": {
+      "label": "Traction battery",
+      "factor": null,
+      "recovery": {"source": "SRC-BWMR-2022", "key": "ev_recovery_2026_27", "scale": 0.01, "note": "Regulatory minimum recovery from 2026-27, not observed recovery."},
+      "credit": null
+    }
+  },
+  "parameter_ranges": {
+    "note": "Monte Carlo ranges (triangular, mode at the central value). Each matches the range written in the source register's locator for that value.",
+    "aluminium_recycled_share": {"low": 0.3, "mode": 0.5, "high": 0.7},
+    "aluminium_primary": {"low": 12.0, "mode": 14.8, "high": 18.0, "note": "IAI global average 14.8 kg/kg; coal-powered Asian smelting is higher."},
+    "car_pack_overhead": {"low": 0.95, "high": 1.25},
+    "hev_li_overhead": {"low": 1.2, "high": 2.0},
+    "nimh_kgco2e_per_kg": {"low": 5, "high": 12},
+    "assembly_scale": {"low": 0.7, "high": 1.3},
+    "charging_efficiency": {"low": 0.85, "high": 0.92},
+    "grid_scale": {"low": 0.9, "high": 1.1},
+    "decarb_rate": {"low": 0.02, "high": 0.045},
+    "solar_kg_per_kwh": {"low": 0.026, "high": 0.060},
+    "annual_km": {"low": 9000, "high": 15000},
+    "fuel_wtt_scale": {"low": 0.8, "high": 1.25},
+    "cng_wtt_gco2e_per_mj": {"low": 10, "high": 22},
+    "ethanol_lc_gco2e_per_mj": {"low": 25, "high": 60}
+  },
+  "glider_split": {"body": 0.42, "chassis": 0.24, "wheels": 0.09, "glazing": 0.035, "interior": 0.12, "electrical": 0.055, "hvac": 0.04},
+  "component_templates": {
+    "traction_battery": {"label": "Traction battery", "group": "powertrain", "materials": {"traction_battery": 1.0}},
+    "edu": {"label": "Electric drive unit (motor, inverter, gearbox)", "group": "powertrain", "materials": {"steel": 0.42, "aluminium": 0.30, "copper": 0.14, "ndfeb": 0.025, "electronics": 0.07, "plastics": 0.02, "other": 0.025}},
+    "hv_kit": {"label": "Charger, DC-DC converter and HV wiring", "group": "powertrain", "materials": {"copper": 0.35, "aluminium": 0.25, "electronics": 0.15, "plastics": 0.20, "steel": 0.05}},
+    "engine_petrol": {"label": "Petrol engine", "group": "powertrain", "materials": {"steel": 0.45, "aluminium": 0.45, "plastics": 0.04, "copper": 0.01, "rubber": 0.01, "other": 0.04}},
+    "engine_diesel": {"label": "Diesel engine", "group": "powertrain", "materials": {"steel": 0.62, "aluminium": 0.28, "plastics": 0.03, "copper": 0.01, "rubber": 0.01, "other": 0.05}},
+    "gearbox": {"label": "Gearbox and driveline", "group": "powertrain", "materials": {"steel": 0.70, "aluminium": 0.25, "other": 0.05}},
+    "etransaxle": {"label": "Hybrid transaxle with motor-generators", "group": "powertrain", "materials": {"steel": 0.55, "aluminium": 0.25, "copper": 0.10, "ndfeb": 0.015, "plastics": 0.02, "other": 0.065}},
+    "pcu": {"label": "Hybrid power control unit", "group": "powertrain", "materials": {"aluminium": 0.35, "electronics": 0.30, "copper": 0.20, "plastics": 0.10, "steel": 0.05}},
+    "fuel_exhaust_petrol": {"label": "Fuel tank and exhaust", "group": "powertrain", "materials": {"steel": 0.35, "stainless": 0.40, "plastics": 0.20, "other": 0.05}},
+    "fuel_exhaust_diesel": {"label": "Fuel system and exhaust after-treatment", "group": "powertrain", "materials": {"steel": 0.35, "stainless": 0.45, "plastics": 0.12, "other": 0.08}},
+    "fuel_exhaust_cng": {"label": "CNG cylinder, fuel tank and exhaust", "group": "powertrain", "materials": {"steel": 0.77, "stainless": 0.13, "plastics": 0.07, "other": 0.03}},
+    "body": {"label": "Body-in-white, closures and bumpers", "group": "body", "materials": {"steel": 0.88, "aluminium": 0.02, "plastics": 0.07, "rubber": 0.02, "other": 0.01}},
+    "chassis": {"label": "Chassis, suspension, brakes and steering", "group": "body", "materials": {"steel": 0.82, "aluminium": 0.10, "rubber": 0.03, "plastics": 0.02, "other": 0.03}},
+    "wheels": {"label": "Wheels and tyres", "group": "body", "materials": {"steel": 0.38, "aluminium": 0.20, "rubber": 0.38, "other": 0.04}},
+    "glazing": {"label": "Glazing", "group": "body", "materials": {"glass": 0.95, "plastics": 0.05}},
+    "interior": {"label": "Interior and seats", "group": "interior", "materials": {"plastics": 0.45, "steel": 0.30, "other": 0.20, "aluminium": 0.02, "rubber": 0.03}},
+    "electrical": {"label": "Electrical system and 12 V battery", "group": "interior", "materials": {"copper": 0.18, "plastics": 0.27, "lead": 0.15, "steel": 0.15, "aluminium": 0.05, "electronics": 0.10, "other": 0.10}},
+    "hvac": {"label": "Climate control and thermal", "group": "interior", "materials": {"aluminium": 0.35, "steel": 0.25, "plastics": 0.25, "copper": 0.08, "other": 0.07}},
+    "fluids": {"label": "Fluids at first fill", "group": "assembly", "materials": {"fluids": 1.0}},
+    "tyre": {"label": "Tyre", "group": "maintenance", "materials": {"rubber": 0.60, "steel": 0.15, "other": 0.25}},
+    "battery_12v": {"label": "12 V battery", "group": "maintenance", "materials": {"lead": 0.62, "plastics": 0.08, "fluids": 0.30}}
+  },
+  "vehicles": [
+    {
+      "vehicle_id": "mg-windsor-ev",
+      "brand": "MG", "maker": "JSW MG Motor India", "model": "Windsor EV", "variant": "38 kWh", "powertrain": "BEV",
+      "segment": "Compact crossover, 5 seats",
+      "selection": {"label": "Best-selling EV in FY2026", "source": "SRC-AUTOPUNDITZ-FY26-EV", "key": "windsor_fy26_units"},
+      "kerb_kg": {"source": "SRC-CARNEWSCHINA-YUNDUO", "key": "yunduo_379_curb_kg", "low": {"value": 1450, "literal": true}, "high": {"value": 1650, "literal": true}, "provenance_class": "GLOBAL_PROXY", "data_status": "ASSUMPTION", "note": "MG does not publish a kerb weight. The 37.9 kWh Baojun Yunduo, the Windsor's Chinese sister model, is used."},
+      "battery": {"chemistry": "LFP", "kwh": {"source": "SRC-MG-WINDSOR", "key": "windsor_battery_kwh", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"}, "chemistry_source": "SRC-AUTOCAR-RW-WINDSOR"},
+      "motor_kw": {"source": "SRC-MG-WINDSOR", "key": "windsor_power_ps", "scale": 0.7355, "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED", "note": "136 PS converted to kW."},
+      "claimed": {"source": "SRC-MG-WINDSOR", "key": "windsor_claimed_range_km", "cycle": "MIDC (ARAI)", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "real_world": {
+        "central": {"mean": [
+          {"source": "SRC-AUTOCAR-RW-WINDSOR", "key": "windsor_eff_avg", "label": "Autocar India instrumented test (Eco mode)"},
+          {"source": "SRC-AUTOCAR-RW-WINDSOR", "key": "windsor_owner_range_km", "per": "battery_kwh", "label": "Owner-reported average"}]},
+        "low": {"source": "SRC-AUTOCAR-RW-WINDSOR", "key": "windsor_eff_normal_mode", "label": "Normal drive mode, mixed driving"},
+        "high": {"source": "SRC-AUTOCAR-RW-WINDSOR", "key": "windsor_eff_city", "label": "City loop"},
+        "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"
+      },
+      "tyre": {"size": "215/60 R17", "kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "tyre_kg_17in"}},
+      "fluids": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "fluids_ev_kg"}
+    },
+    {
+      "vehicle_id": "tata-nexon-ev-45",
+      "brand": "Tata", "maker": "Tata Passenger Electric Mobility", "model": "Nexon EV", "variant": "45 kWh", "powertrain": "BEV",
+      "segment": "Compact SUV, 5 seats",
+      "selection": {"label": "No. 2 EV in FY2026", "source": "SRC-AUTOPUNDITZ-FY26-EV", "key": "nexon_ev_fy26_units"},
+      "kerb_kg": {"source": "SRC-91WHEELS-NEXONEV", "key": "nexon45_kerb_kg", "low": {"value": 1350, "literal": true}, "high": {"value": 1450, "literal": true}, "provenance_class": "INDIAN_ADAPTED", "data_status": "ASSUMPTION", "note": "Tata does not publish a kerb weight; secondary listing."},
+      "battery": {"chemistry": "LFP", "kwh": {"source": "SRC-TATA-NEXONEV", "key": "nexon45_battery_kwh", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"}, "chemistry_note": "Tata's packs use LFP cells; not stated on the specification page (assumption)."},
+      "motor_kw": {"source": "SRC-TATA-NEXONEV", "key": "nexon45_motor_kw", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "claimed": {"source": "SRC-TATA-NEXONEV", "key": "nexon45_claimed_range_km", "cycle": "MIDC (ARAI)", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "real_world": {
+        "central": {"mean": [
+          {"source": "SRC-AUTOCAR-RW-NEXON45", "key": "nexon45_eff_avg", "label": "Autocar India instrumented test"},
+          {"source": "SRC-AUTOCAR-RW-NEXON45", "key": "nexon45_owner_range_km", "per": "battery_kwh", "label": "Owner-reported average"}]},
+        "low": {"source": "SRC-AUTOCAR-RW-NEXON45", "key": "nexon45_owner_range_km", "per": "battery_kwh", "label": "Owner-reported average"},
+        "high": {"source": "SRC-AUTOCAR-RW-NEXON45", "key": "nexon45_rw_city_km", "per": "battery_kwh", "label": "City loop"},
+        "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"
+      },
+      "tyre": {"size": "215/60 R16", "kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "tyre_kg_16in"}},
+      "fluids": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "fluids_ev_kg"}
+    },
+    {
+      "vehicle_id": "mahindra-xev-9e-59",
+      "brand": "Mahindra", "maker": "Mahindra & Mahindra", "model": "XEV 9e", "variant": "Pack Two 59 kWh", "powertrain": "BEV",
+      "segment": "Midsize SUV coupe, 5 seats",
+      "selection": {"label": "No. 3 EV in FY2026", "source": "SRC-AUTOPUNDITZ-FY26-EV", "key": "xev9e_fy26_units"},
+      "kerb_kg": {"pack_delta_kwh": -20, "base": {"source": "SRC-AUTOCAR-RW-XEV9E", "key": "xev9e_79_kerb_kg"}, "low": {"value": 1950, "literal": true}, "high": {"source": "SRC-AUTOCAR-RW-XEV9E", "key": "xev9e_79_kerb_kg"}, "provenance_class": "INDIAN_ADAPTED", "data_status": "ASSUMPTION", "note": "Autocar India weighed the 79 kWh version at 2,201 kg; 20 kWh less battery at the assumed pack energy density is subtracted."},
+      "battery": {"chemistry": "LFP", "kwh": {"source": "SRC-MAHINDRA-XEV9E", "key": "xev9e_battery_kwh", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"}, "chemistry_source": "SRC-MAHINDRA-XEV9E"},
+      "motor_kw": {"source": "SRC-MAHINDRA-XEV9E", "key": "xev9e_59_motor_kw", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "claimed": {"source": "SRC-MAHINDRA-XEV9E", "key": "xev9e_59_claimed_km", "cycle": "MIDC (ARAI)", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "real_world": {
+        "central": {"source": "SRC-AUTOCAR-RW-XEV9E", "key": "xev9e_79_eff_avg", "label": "Autocar India instrumented test of the 79 kWh version"},
+        "low": {"source": "SRC-AUTOCAR-RW-XEV9E", "key": "xev9e_79_eff_city", "label": "City loop, 79 kWh, 40 degC"},
+        "high": {"source": "SRC-MAHINDRA-XEV9E", "key": "xev9e_59_city_range_km", "per": "battery_kwh", "label": "Mahindra's stated city range for the 59 kWh pack"},
+        "provenance_class": "INDIAN_ADAPTED", "data_status": "SOURCED",
+        "note": "Only the 79 kWh version has an independent test; the lighter 59 kWh version is likely a little more efficient."
+      },
+      "tyre": {"size": "245/55 R19", "kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "tyre_kg_19in"}},
+      "fluids": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "fluids_ev_kg"}
+    },
+    {
+      "vehicle_id": "vinfast-vf6-earth",
+      "brand": "VinFast", "maker": "VinFast India", "model": "VF 6", "variant": "Earth 59.6 kWh", "powertrain": "BEV",
+      "segment": "Compact SUV, 5 seats",
+      "selection": {"label": "VinFast: No. 4 EV brand by registrations in September 2026", "source": "SRC-EVFY-VINFAST-2026", "key": "vinfast_jan_sep_2026_registrations"},
+      "kerb_kg": {"source": "SRC-VINFAST-VF6", "key": "vf6_earth_curb_kg", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "battery": {"chemistry": "LFP", "kwh": {"source": "SRC-AUTOCAR-VF6", "key": "vf6_battery_kwh", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"}, "chemistry_note": "Chemistry not stated in the cited sources; LFP assumed."},
+      "motor_kw": {"source": "SRC-VINFAST-VF6", "key": "vf6_earth_power_kw", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "claimed": {"source": "SRC-VINFAST-VF6", "key": "vf6_earth_range_km", "cycle": "MIDC (ARAI)", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "real_world": {
+        "central": {"peer_ratio": {"source": "SRC-VINFAST-VF6", "key": "vf6_earth_range_km"}, "label": "Claimed range divided by the other EVs' average claimed-to-real ratio"},
+        "provenance_class": "INDIAN_ADAPTED", "data_status": "ASSUMPTION",
+        "note": "No independent real-world test is published yet."
+      },
+      "tyre": {"size": "225/60 R17", "kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "tyre_kg_17in"}},
+      "fluids": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "fluids_ev_kg"}
+    },
+    {
+      "vehicle_id": "maruti-e-vitara-61",
+      "brand": "Maruti Suzuki", "maker": "Maruti Suzuki India", "model": "e Vitara", "variant": "Alpha 61 kWh", "powertrain": "BEV",
+      "segment": "Midsize SUV, 5 seats",
+      "selection": {"label": "Maruti's only EV; No. 7 EV in H1 2026", "source": "SRC-AUTOPUNDITZ-H1-2026-EV", "key": "e_vitara_h1_2026_units"},
+      "kerb_kg": {"source": "SRC-AUTOCAR-RW-EBELLA", "key": "ebella61_kerb_kg", "provenance_class": "INDIAN_ADAPTED", "data_status": "SOURCED", "note": "Weight of the badge-engineered Toyota Urban Cruiser Ebella 61 kWh."},
+      "battery": {"chemistry": "LFP", "kwh": {"source": "SRC-AUTOCAR-EVITARA", "key": "evitara61_battery_kwh", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"}, "chemistry_source": "SRC-AUTOCAR-EVITARA"},
+      "motor_kw": {"source": "SRC-AUTOCAR-EVITARA", "key": "evitara61_power_hp", "scale": 0.7457, "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED", "note": "173 hp converted to kW."},
+      "claimed": {"source": "SRC-AUTOCAR-EVITARA", "key": "evitara61_claimed_km", "cycle": "MIDC (ARAI)", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "real_world": {
+        "central": {"source": "SRC-AUTOCAR-RW-EBELLA", "key": "ebella61_eff_avg", "label": "Autocar India instrumented test of the Toyota Ebella (same car)"},
+        "provenance_class": "INDIAN_ADAPTED", "data_status": "SOURCED"
+      },
+      "tyre": {"size": "225/55 R18", "kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "tyre_kg_18in"}},
+      "fluids": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "fluids_ev_kg"}
+    },
+    {
+      "vehicle_id": "maruti-swift-petrol",
+      "brand": "Maruti Suzuki", "maker": "Maruti Suzuki India", "model": "Swift", "variant": "1.2 petrol MT", "powertrain": "PETROL",
+      "segment": "Hatchback, 5 seats",
+      "selection": {"label": "Best-selling petrol car in FY2026", "source": "SRC-AUTOCAR-FY26-POWERTRAIN", "key": "swift_fy26_units"},
+      "kerb_kg": {"source": "SRC-MARUTI-SWIFT", "key": "swift_kerb_kg_mt", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "engine_l": {"source": "SRC-MARUTI-SWIFT", "key": "swift_displacement_cc", "scale": 0.001, "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "engine_kw": {"source": "SRC-MARUTI-SWIFT", "key": "swift_power_kw", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "claimed": {"source": "SRC-MARUTI-SWIFT", "key": "swift_arai_kpl_mt", "cycle": "ARAI", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "real_world": {
+        "central": {"mean": [
+          {"mean": [{"source": "SRC-AUTOCAR-MILEAGE-SWIFT", "key": "swift_tested_city_kpl"}, {"source": "SRC-AUTOCAR-MILEAGE-SWIFT", "key": "swift_tested_highway_kpl"}], "label": "Autocar India test (city and highway average)"},
+          {"source": "SRC-AUTOCAR-MILEAGE-SWIFT", "key": "swift_owner_kpl", "label": "Owner-reported average"}]},
+        "low": {"source": "SRC-AUTOCAR-MILEAGE-SWIFT", "key": "swift_tested_city_kpl", "label": "City loop"},
+        "high": {"source": "SRC-AUTOCAR-MILEAGE-SWIFT", "key": "swift_owner_kpl", "label": "Owner-reported average"},
+        "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"
+      },
+      "gearbox_kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "gearbox_5mt_kg"},
+      "fuel_system": "petrol",
+      "tyre": {"size": "165/80 R14", "kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "tyre_kg_14in"}},
+      "fluids": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "fluids_ice_kg"}
+    },
+    {
+      "vehicle_id": "mahindra-scorpio-n-diesel",
+      "brand": "Mahindra", "maker": "Mahindra & Mahindra", "model": "Scorpio-N", "variant": "2.2 diesel AT 2WD", "powertrain": "DIESEL",
+      "segment": "Body-on-frame SUV, 7 seats",
+      "selection": {"label": "Best-selling diesel nameplate in FY2026 (Scorpio and Scorpio-N)", "source": "SRC-AUTOCAR-FY26-POWERTRAIN", "key": "scorpio_fy26_units"},
+      "kerb_kg": {"source": "SRC-CARS24-SCORPION", "key": "scorpion_kerb_kg", "provenance_class": "INDIAN_ADAPTED", "data_status": "SOURCED", "note": "Mahindra does not publish a kerb weight; three listings agree at 1,880 to 1,885 kg."},
+      "engine_l": {"source": "SRC-CARS24-SCORPION", "key": "scorpion_displacement_cc", "scale": 0.001, "provenance_class": "INDIAN_ADAPTED", "data_status": "SOURCED"},
+      "engine_kw": {"source": "SRC-CARDEKHO-SCORPION", "key": "scorpion_power_bhp", "scale": 0.7457, "provenance_class": "INDIAN_ADAPTED", "data_status": "SOURCED"},
+      "claimed": {"source": "SRC-CARDEKHO-SCORPION", "key": "scorpion_arai_kpl", "cycle": "ARAI (reported by listings)", "provenance_class": "INDIAN_ADAPTED", "data_status": "SOURCED"},
+      "real_world": {
+        "central": {"mean": [
+          {"source": "SRC-AUTOCAR-MILEAGE-SCORPION", "key": "scorpion_at_tested_avg", "label": "Autocar India instrumented test"},
+          {"source": "SRC-CARWALE-RW-SCORPION", "key": "scorpion_cw_avg", "label": "CarWale instrumented test"}]},
+        "low": {"source": "SRC-AUTOCAR-MILEAGE-SCORPION", "key": "scorpion_at_tested_city", "label": "Autocar city loop"},
+        "high": {"source": "SRC-CARWALE-RW-SCORPION", "key": "scorpion_cw_highway", "label": "CarWale highway run"},
+        "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED",
+        "note": "No owner-reported average is published, so the two independent tests are averaged."
+      },
+      "gearbox_kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "driveline_rwd_suv_kg"},
+      "fuel_system": "diesel",
+      "tyre": {"size": "245/65 R17", "kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "tyre_kg_17in"}},
+      "fluids": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "fluids_diesel_kg"}
+    },
+    {
+      "vehicle_id": "maruti-ertiga-cng",
+      "brand": "Maruti Suzuki", "maker": "Maruti Suzuki India", "model": "Ertiga", "variant": "1.5 S-CNG MT", "powertrain": "CNG",
+      "segment": "Compact MPV, 7 seats",
+      "selection": {"label": "Best-selling CNG car in FY2026", "source": "SRC-AUTOCAR-FY26-POWERTRAIN", "key": "ertiga_fy26_cng_units"},
+      "kerb_kg": {"source": "SRC-MARUTI-ERTIGA-CNG", "key": "ertiga_cng_kerb_kg", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "engine_l": {"source": "SRC-AUTOCAR-MILEAGE-ERTIGA", "key": "ertiga_displacement_cc", "scale": 0.001, "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "claimed": {"source": "SRC-AUTOCAR-MILEAGE-ERTIGA", "key": "ertiga_cng_claimed_kmkg", "cycle": "ARAI", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "real_world": {
+        "central": {"mean": [
+          {"source": "SRC-AUTOCAR-MILEAGE-ERTIGA", "key": "ertiga_cng_tested_kmkg", "label": "Autocar India instrumented test"},
+          {"source": "SRC-AUTOCAR-MILEAGE-ERTIGA", "key": "ertiga_cng_owner_kmkg", "label": "Owner-reported average"}]},
+        "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED",
+        "note": "Running on petrol for cold starts is ignored."
+      },
+      "gearbox_kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "gearbox_5mt_kg"},
+      "fuel_system": "cng",
+      "tyre": {"size": "185/65 R15", "kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "tyre_kg_15in"}},
+      "fluids": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "fluids_ice_kg"}
+    },
+    {
+      "vehicle_id": "toyota-innova-hycross-hybrid",
+      "brand": "Toyota", "maker": "Toyota Kirloskar Motor", "model": "Innova Hycross", "variant": "2.0 strong hybrid", "powertrain": "HEV",
+      "segment": "MPV, 7 to 8 seats",
+      "selection": {"label": "Best-selling strong hybrid in FY2026", "source": "SRC-AUTOCAR-FY26-POWERTRAIN", "key": "hycross_fy26_units"},
+      "kerb_kg": {"source": "SRC-CARDEKHO-HYCROSS", "key": "hycross_kerb_kg", "provenance_class": "INDIAN_ADAPTED", "data_status": "SOURCED", "note": "Secondary listing; the top ZX variant is listed at 1,955 kg."},
+      "engine_l": {"source": "SRC-TOYOTA-HYCROSS", "key": "hycross_displacement_cc", "scale": 0.001, "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "engine_kw": {"source": "SRC-AUTOCAR-HYCROSS", "key": "hycross_system_kw", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED", "note": "Combined system output."},
+      "motor_kw": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "hycross_motor_kw", "provenance_class": "GLOBAL_PROXY", "data_status": "ASSUMPTION"},
+      "battery": {"chemistry": "NiMH", "kwh": {"source": "SRC-AUTOCAR-HYCROSS", "key": "hycross_nimh_kwh", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"}, "mass_kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "nimh_pack_kg"}, "chemistry_source": "SRC-TOYOTA-HYCROSS"},
+      "claimed": {"source": "SRC-AUTOCAR-HYCROSS", "key": "hycross_claimed_kpl", "cycle": "ARAI", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "real_world": {
+        "central": {"mean": [
+          {"source": "SRC-AUTOCAR-HYBRID-TESTS", "key": "hycross_tested_avg", "label": "Autocar India instrumented test (Eco mode)"},
+          {"source": "SRC-AUTOCAR-HYCROSS", "key": "hycross_owner_kpl", "label": "Owner-reported average"}]},
+        "low": {"source": "SRC-AUTOCAR-HYBRID-TESTS", "key": "hycross_tested_city", "label": "Autocar city loop"},
+        "high": {"source": "SRC-AUTOCAR-HYCROSS", "key": "hycross_owner_kpl", "label": "Owner-reported average"},
+        "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"
+      },
+      "pcu_kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "pcu_kg_large"},
+      "fuel_system": "petrol",
+      "pgm_key": "pgm_g_hybrid",
+      "tyre": {"size": "205/65 R17", "kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "tyre_kg_17in"}},
+      "fluids": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "fluids_ice_kg"}
+    },
+    {
+      "vehicle_id": "toyota-hyryder-hybrid",
+      "brand": "Toyota", "maker": "Toyota Kirloskar Motor", "model": "Urban Cruiser Hyryder", "variant": "1.5 strong hybrid", "powertrain": "HEV",
+      "segment": "Midsize SUV, 5 seats",
+      "selection": {"label": "No. 2 strong hybrid in FY2026", "source": "SRC-AUTOCAR-FY26-POWERTRAIN", "key": "hyryder_fy26_units"},
+      "kerb_kg": {"mean": [{"source": "SRC-TOYOTA-HYRYDER", "key": "hyryder_kerb_kg_min"}, {"source": "SRC-TOYOTA-HYRYDER", "key": "hyryder_kerb_kg_max"}], "low": {"source": "SRC-TOYOTA-HYRYDER", "key": "hyryder_kerb_kg_min"}, "high": {"source": "SRC-TOYOTA-HYRYDER", "key": "hyryder_kerb_kg_max"}, "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED", "note": "Midpoint of Toyota's 1,265 to 1,295 kg range."},
+      "engine_l": {"source": "SRC-AUTOCAR-HYRYDER-BATTERY", "key": "hyryder_engine_l", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "motor_kw": {"source": "SRC-AUTOCARPRO-HYRYDER", "key": "hyryder_motor_hp", "scale": 0.7457, "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED", "note": "80 hp converted to kW."},
+      "battery": {"chemistry": "Li-ion (hybrid)", "kwh": {"source": "SRC-AUTOCAR-HYRYDER-BATTERY", "key": "hyryder_battery_kwh", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"}, "mass_kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "hev_li_pack_kg"}, "chemistry_source": "SRC-AUTOCARPRO-HYRYDER"},
+      "claimed": {"source": "SRC-TOYOTA-HYRYDER", "key": "hyryder_arai_kpl", "cycle": "ARAI", "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED"},
+      "real_world": {
+        "central": {"source": "SRC-AUTOCAR-HYBRID-TESTS", "key": "hyryder_tested_avg", "label": "Autocar India instrumented test"},
+        "provenance_class": "INDIAN_PRIMARY", "data_status": "SOURCED",
+        "note": "No owner-reported average is published for the hybrid yet."
+      },
+      "pcu_kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "pcu_kg_small"},
+      "fuel_system": "petrol",
+      "pgm_key": "pgm_g_hybrid",
+      "tyre": {"size": "215/60 R17", "kg": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "tyre_kg_17in"}},
+      "fluids": {"source": "SRC-HV-VEHICLE-ASSUMPTIONS", "key": "fluids_ice_kg"}
+    }
+  ]
+}

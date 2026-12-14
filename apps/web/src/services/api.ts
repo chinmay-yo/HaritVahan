@@ -4,6 +4,7 @@ import type {
   IngestionRecord, IngestionResponse, InventoryResponse, Job, Meta, MonteCarloResult, NarrativeResponse, PedigreeReference,
   ProvenanceClassDef, ReproduceResult, ResolvedScenario, RunEnvelope, RunSummary, ScenarioTemplate, ScenariosResponse, SearchResult,
   SourceRecord, SpreadResponse, StudyDetail, StudySummary, SupplyChainResponse, InventoryValidation, ValidationReport, VersionDiff,
+  GridScenario, VehicleCatalog, VehicleComparison, VehicleDetail, VehicleNetwork,
 } from "./types";
 
 export const API_BASE = "/api/v1";
@@ -134,6 +135,14 @@ export const api = {
     if (base_product_system_id) form.append("base_product_system_id", base_product_system_id);
     return request<InventoryValidation>("POST", "/ingest/validate", { form });
   },
+
+  // cars module (ADR-0014): independent of the study in context
+  vehicles: (s?: AbortSignal) => get<VehicleCatalog>("/vehicles", undefined, s),
+  vehiclesCompare: (grid: GridScenario, lifetime_km: number, s?: AbortSignal) => get<VehicleComparison>("/vehicles/compare", { grid, lifetime_km }, s),
+  vehicleDetail: (id: string, grid: GridScenario, lifetime_km: number, s?: AbortSignal) =>
+    get<VehicleDetail>(`/vehicles/${encodeURIComponent(id)}`, { grid, lifetime_km }, s),
+  vehicleNetwork: (id: string, grid: GridScenario, lifetime_km: number, s?: AbortSignal) =>
+    get<VehicleNetwork>(`/vehicles/${encodeURIComponent(id)}/network`, { grid, lifetime_km }, s),
 
   annotations: (id: string, s?: AbortSignal) => get<{ annotations: Annotation[] }>(`/studies/${id}/annotations`, undefined, s),
   addAnnotation: (id: string, body: { body: string; author?: string; target_type?: string; target_id?: string | null }) => post<Annotation>(`/studies/${id}/annotations`, body),

@@ -37,6 +37,12 @@ const P: Record<string, ReactNode> = {
   sun: <><circle cx="8" cy="8" r="3" fill="currentColor" stroke="none" /><path d="M8 1.4v1.5M8 13.1v1.5M1.4 8h1.5M13.1 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M3.3 12.7l1.1-1.1M11.6 4.4l1.1-1.1" /></>,
   file: <><path d="M4 1.8h5.2L12.2 5v9.2H4z" /><path d="M9 1.8V5h3.2" /></>,
   layers: <><path d="M8 2l6 3-6 3-6-3z" /><path d="M2 8.4l6 3 6-3" /></>,
+  // cars module: section icon and powertrain glyphs
+  car: <><path d="M2.4 10.8V8.6l1.4-3.2a1.6 1.6 0 0 1 1.5-1h5.4a1.6 1.6 0 0 1 1.5 1l1.4 3.2v2.2" /><path d="M1.8 10.8h12.4M3.4 8.4h9.2" /><circle cx="4.9" cy="11.8" r="1.3" fill="var(--sheet, #fff)" /><circle cx="11.1" cy="11.8" r="1.3" fill="var(--sheet, #fff)" /></>,
+  plug: <><path d="M5.8 1.8v3M10.2 1.8v3" /><path d="M3.8 4.8h8.4v2.4a4.2 4.2 0 0 1-8.4 0z" /><path d="M8 11.4v2.8" /></>,
+  pump: <><path d="M3 14.2V3.2A1.4 1.4 0 0 1 4.4 1.8h4.2A1.4 1.4 0 0 1 10 3.2v11" /><path d="M2 14.2h9M3 6.6h7" /><path d="M10 5.2l2.4 1.6v5a1 1 0 0 0 2 0V5.6L12.8 4" /></>,
+  hybrid: <><path d="M8.6 1.8L4.4 8h3.2l-.8 6.2L11.6 7.6H8.2z" /><path d="M13.6 3.2c-1.2.4-2 1.4-2 2.6" /></>,
+  cylinder: <><rect x="4.6" y="3.6" width="6.8" height="10.6" rx="3" /><path d="M6.6 3.6V1.8h2.8v1.8M4.6 8h6.8" /></>,
 };
 
 export type IconName = keyof typeof P;

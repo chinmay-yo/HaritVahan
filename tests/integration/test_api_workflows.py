@@ -181,3 +181,34 @@ def test_inventory_validation_checks_without_side_effects(api):
     assert bad.json()["status"] == "FAILED" and bad.json()["report"]["errors"]
     assert api.post("/api/v1/ingest/validate?mode=sideways", files={"file": ("g.csv", TEMPLATE, "text/csv")}).status_code == 400
     assert api.get("/api/v1/studies/ST-LFP-CASE/ingestions").json()["ingestions"] == before
+
+
+def test_cars_module_compares_explains_and_rejects_bad_settings(api):
+    cat = api.get("/api/v1/vehicles").json()
+    ids = [v["id"] for v in cat["vehicles"]]
+    evs = [v for v in cat["vehicles"] if v["powertrain"] == "BEV"]
+    assert len(evs) <= 5 and len({v["brand"] for v in evs}) == len(evs)
+    a = api.get("/api/v1/vehicles/compare", params={"runs": 2000, "seed": 1}).json()
+    b = api.get("/api/v1/vehicles/compare", params={"runs": 2000, "seed": 1}).json()
+    assert a == b  # same settings, same answer
+    assert a["settings"]["grid"] == "today" and a["settings"]["lifetime_km"] == 150000
+    solar = api.get("/api/v1/vehicles/compare", params={"grid": "solar", "runs": 2000, "seed": 1}).json()
+    by = lambda r: {v["id"]: v["per_km"]["total"] for v in r["vehicles"]}  # noqa: E731
+    for v in evs:
+        assert by(solar)[v["id"]] < by(a)[v["id"]]
+    # every number shown for a car resolves to a register entry
+    srcs = {s["source_id"] for s in api.get("/api/v1/reference/sources").json()["sources"]}
+    det = api.get(f"/api/v1/vehicles/{ids[0]}").json()
+    for s in det["specs"]:
+        assert set(s["source_ids"]) <= srcs
+    for m in det["material_factors"]:
+        assert set(m["source_ids"]) <= srcs
+    assert api.get("/api/v1/vehicles/no-such-car").status_code == 404
+    assert api.get("/api/v1/vehicles/no-such-car/network").status_code == 404
+    assert api.get("/api/v1/vehicles/compare", params={"grid": "moon"}).status_code == 400
+    assert api.get("/api/v1/vehicles/compare", params={"lifetime_km": 5}).status_code == 400
+    assert api.get("/api/v1/vehicles/compare", params={"runs": "lots"}).status_code == 400
+    # the studies are untouched by the cars module
+    before = api.get("/api/v1/studies").json()
+    api.get(f"/api/v1/vehicles/{ids[-1]}/network", params={"grid": "decarbonising", "lifetime_km": 250000})
+    assert api.get("/api/v1/studies").json() == before

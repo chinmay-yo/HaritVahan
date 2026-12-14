@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import concurrent.futures as cf
+import functools
 import json
 import math
 import os
@@ -22,6 +23,8 @@ from lca_core.scenarios.electricity import list_options
 from lca_core.study import PatchError, apply_patch, content_hash, validate_payload
 from lca_core.uncertainty import DEFAULT_RUNS, DEFAULT_SEED, run_monte_carlo
 from lca_core.validation import comparability, reproduce_benchmark, run_validation
+from lca_core import vehicles as cars
+from lca_core.vehicles.network import indian_grouping
 
 from .db import ConflictError, Database
 
@@ -703,6 +706,51 @@ class Workbench:
         self.db.add_user_template(tid, rec)
         return rec | {"origin": "USER"}
 
+    # ------------------------------------------------------------------ cars module (ADR-0014)
+    @staticmethod
+    def _car_settings(grid: str | None, lifetime_km: str | None) -> tuple[str, float]:
+        g = grid or "today"
+        try:
+            return g, cars.check_lifetime(lifetime_km if lifetime_km not in (None, "") else 150_000)
+        except cars.VehicleModelError as exc:
+            raise BadRequest(str(exc)) from exc
+
+    def vehicles(self) -> dict:
+        return cars.list_vehicles()
+
+    def vehicles_compare(self, grid: str | None, lifetime_km: str | None, runs: str | None, seed: str | None) -> dict:
+        g, L = self._car_settings(grid, lifetime_km)
+        try:
+            n = int(runs) if runs not in (None, "") else DEFAULT_RUNS
+            s = int(seed) if seed not in (None, "") else DEFAULT_SEED
+        except ValueError as exc:
+            raise BadRequest("runs and seed must be whole numbers") from exc
+        return _cached_compare(g, L, n, s)
+
+    def vehicle_detail(self, vehicle_id: str, grid: str | None, lifetime_km: str | None) -> dict:
+        g, L = self._car_settings(grid, lifetime_km)
+        try:
+            return cars.vehicle_detail(vehicle_id, g, L)
+        except KeyError as exc:
+            raise NotFound(f"Vehicle '{vehicle_id}' not found") from exc
+        except cars.VehicleModelError as exc:
+            raise BadRequest(str(exc)) from exc
+
+    def vehicle_network(self, vehicle_id: str, grid: str | None, lifetime_km: str | None) -> dict:
+        g, L = self._car_settings(grid, lifetime_km)
+        try:
+            net = cars.network(vehicle_id, g, L)
+            v = cars.vehicle(vehicle_id)
+        except KeyError as exc:
+            raise NotFound(f"Vehicle '{vehicle_id}' not found") from exc
+        except cars.VehicleModelError as exc:
+            raise BadRequest(str(exc)) from exc
+        label = next(s["label"] for s in reference.vehicles()["grid_scenarios"] if s["id"] == g)
+        return {"study_id": "CARS", "version_id": reference.vehicles()["dataset_version"], "scenario_id": g,
+                "scenario_name": f"{v.brand} {v.model}, {label}, {indian_grouping(L)} km", "unit": f"kg CO2e per car over {indian_grouping(L)} km",
+                "functional_unit": {"description": f"one {v.brand} {v.model} over {indian_grouping(L)} km", "unit": "car-lifetime"},
+                "synthetic": False, "settings": {"grid": g, "lifetime_km": L}, **net}
+
     # ------------------------------------------------------------------ search
     def search(self, q: str) -> dict:
         ql = (q or "").strip().lower()
@@ -731,3 +779,11 @@ class Workbench:
             if ql in b["label"].lower() or ql in b["benchmark_id"].lower():
                 res.append({"type": "benchmark", "id": b["benchmark_id"], "label": b["label"], "detail": b["kind"]})
         return {"query": q, "results": res[:60]}
+
+
+@functools.lru_cache(maxsize=48)
+def _cached_compare(grid: str, lifetime_km: float, runs: int, seed: int) -> dict:
+    try:
+        return cars.compare(grid, lifetime_km, runs, seed)
+    except cars.VehicleModelError as exc:
+        raise BadRequest(str(exc)) from exc

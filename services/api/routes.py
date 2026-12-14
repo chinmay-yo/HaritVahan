@@ -335,6 +335,27 @@ def build_routes(wb: Workbench) -> list[Route]:
     async def ingestions(r):
         return ok({"ingestions": wb.ingestions(r.path_params["study_id"])})
 
+    # ---------------------------------------------------------------- cars module (ADR-0014)
+    car_q = (("grid", "today|decarbonising|solar"), ("lifetime_km", "50000-400000, default 150000"))
+
+    @reg("GET", "/api/v1/vehicles", "Popular cars: selection, specifications and the provenance of every input", "vehicles")
+    async def vehicles(r):
+        return ok(wb.vehicles())
+
+    @reg("GET", "/api/v1/vehicles/compare", "Lifetime g CO2e/km for every car by phase, with Monte Carlo ranges, break-even and recyclability",
+         "vehicles", query=car_q + (("runs", "1000-20000, default 10000"), ("seed", "integer")))
+    async def vehicles_compare(r):
+        return ok(wb.vehicles_compare(qp(r, "grid"), qp(r, "lifetime_km"), qp(r, "runs"), qp(r, "seed")))
+
+    @reg("GET", "/api/v1/vehicles/{vehicle_id}", "One car: components, materials, use phase, end of life and sources", "vehicles", query=car_q)
+    async def vehicle_detail(r):
+        return ok(wb.vehicle_detail(r.path_params["vehicle_id"], qp(r, "grid"), qp(r, "lifetime_km")))
+
+    @reg("GET", "/api/v1/vehicles/{vehicle_id}/network", "One car's component network: what each part adds to the lifetime total",
+         "vehicles", query=car_q)
+    async def vehicle_network(r):
+        return ok(wb.vehicle_network(r.path_params["vehicle_id"], qp(r, "grid"), qp(r, "lifetime_km")))
+
     # ---------------------------------------------------------------- annotations & audit
     @reg("GET", "/api/v1/studies/{study_id}/annotations", "Reviewer annotations", "review")
     async def annotations(r):

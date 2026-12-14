@@ -327,7 +327,8 @@ A11Y_SCRIPT = """
 
 def test_accessibility_basics_on_every_section(page):
     for hash_ in ("#/overview", "#/studies", "#/inventory", "#/provenance", "#/provenance?tab=pedigree", "#/scenarios", "#/results",
-                  "#/results?tab=uncertainty", "#/results?tab=sensitivity", "#/validation", "#/methodology"):
+                  "#/results?tab=uncertainty", "#/results?tab=sensitivity", "#/validation", "#/methodology",
+                  "#/cars", "#/cars?tab=inside", "#/cars?tab=eol", "#/cars?tab=sources"):
         go(page, hash_ + ("&" if "?" in hash_ else "?") + "study=ST-NMC811-VARIANT")
         page.wait_for_timeout(600)
         problems = page.evaluate(A11Y_SCRIPT)
@@ -341,3 +342,59 @@ def test_keyboard_reaches_skip_link_and_main(page):
     assert "Skip to content" in focused
     page.keyboard.press("Enter")
     assert page.evaluate("document.activeElement.id") == "main-content"
+
+
+def test_cars_section_compares_explains_and_scores_recyclability(page):
+    """ADR-0014: ten cars, graphical comparison, component network, recyclability index, every value sourced."""
+    go(page, "#/cars")
+    expect(page.locator("main h1")).to_have_text("Cars")
+    expect(page.get_by_test_id("cars-statement")).to_contain_text("not verified")
+    strip = page.get_by_test_id("car-strip")
+    expect(strip.locator("[data-car]")).to_have_count(10)
+    expect(strip.locator("[data-car][aria-pressed=true]")).to_have_attribute("data-car", "mg-windsor-ev")
+
+    # Compare: stacked phases with Monte Carlo ranges, computed findings, payback against the chosen car.
+    expect(page.get_by_test_id("car-phase-bars").locator("[data-car]")).to_have_count(10)
+    expect(page.get_by_test_id("car-findings")).to_contain_text("Lowest over 1,50,000 km")
+    expect(page.get_by_test_id("car-grid-shift")).to_contain_text("all 5 on rooftop solar")
+    page.get_by_test_id("race-other").select_option("mahindra-scorpio-n-diesel")
+    expect(page).to_have_url(re.compile(r"vs=mahindra-scorpio-n-diesel"))
+    expect(page.get_by_test_id("race-breakeven")).to_contain_text("Break-even")
+    expect(page.get_by_test_id("race-sentence")).to_contain_text("pays back its larger production footprint against the Mahindra Scorpio-N")
+    expect(page.get_by_test_id("car-probability")).to_contain_text("100%")
+
+    # The grid setting moves the electric cars only.
+    swift = strip.locator("[data-car=maruti-swift-petrol]")
+    windsor = strip.locator("[data-car=mg-windsor-ev]")
+    swift_before, windsor_before = swift.get_attribute("aria-label"), windsor.get_attribute("aria-label")
+    page.get_by_role("group", name="Charging electricity").get_by_role("button", name="Rooftop solar").click()
+    expect(page).to_have_url(re.compile(r"grid=solar"))
+    expect(page.get_by_test_id("car-grid-factor")).to_contain_text("0.041 kg CO₂e")
+    expect(swift).to_have_attribute("aria-label", swift_before)
+    expect(windsor).not_to_have_attribute("aria-label", windsor_before)
+
+    # Inside a car: the component network reconciles and a node shows its materials and recovery.
+    page.get_by_role("tab", name="Inside a car").click()
+    expect(page.get_by_test_id("car-web-svg")).to_be_visible()
+    detail = page.get_by_test_id("car-node-detail")
+    expect(detail).to_contain_text("Traction battery")
+    expect(detail).to_contain_text("out of 10")
+    strip.locator("[data-car=maruti-swift-petrol]").click()
+    expect(page.get_by_test_id("car-web")).to_contain_text("Inside the Maruti Suzuki Swift")
+    expect(page.get_by_test_id("car-heatmap-table")).to_contain_text("Production total")
+
+    # End of life: an index out of 10 for every car; the credit is separate.
+    page.get_by_role("tab", name="End of life").click()
+    expect(page.get_by_test_id("car-hri").locator("[data-car]")).to_have_count(10)
+    expect(page.get_by_test_id("car-eol-components")).to_contain_text("/10")
+    expect(page.get_by_test_id("car-eol-credit")).to_contain_text("never subtracted")
+
+    # Sources and method: inputs carry provenance and open the source register.
+    page.get_by_role("tab", name="Sources and method").click()
+    expect(page.get_by_test_id("car-checks")).to_contain_text("CAR-COMPOSITION")
+    expect(page.get_by_test_id("car-checks")).not_to_contain_text("FAIL")
+    specs = page.get_by_test_id("car-specs")
+    expect(specs).to_contain_text("Kerb weight")
+    expect(specs).not_to_contain_text("UNR")
+    specs.locator("[data-source]").first.click()
+    expect(page.get_by_test_id("source-drawer")).to_be_visible()

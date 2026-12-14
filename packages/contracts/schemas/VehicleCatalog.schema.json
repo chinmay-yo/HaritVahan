@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/VehicleCatalog.schema.json",
+  "title": "VehicleCatalog",
+  "description": "Cars module (ADR-0014): the cars studied, why they were chosen, and every specification with its provenance.",
+  "x-contract-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "dataset_version",
+    "statement",
+    "selection",
+    "functional_unit",
+    "boundary",
+    "grid_scenarios",
+    "vehicles",
+    "limits"
+  ],
+  "properties": {
+    "dataset_version": {
+      "type": "string"
+    },
+    "statement": {
+      "type": "string",
+      "pattern": "not verified"
+    },
+    "selection": {
+      "type": "object"
+    },
+    "functional_unit": {
+      "type": "object"
+    },
+    "boundary": {
+      "type": "object",
+      "required": [
+        "included",
+        "separate",
+        "excluded"
+      ]
+    },
+    "grid_scenarios": {
+      "type": "array",
+      "minItems": 3
+    },
+    "real_world_rule": {
+      "type": "string"
+    },
+    "vehicles": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "model",
+          "variant",
+          "powertrain",
+          "group",
+          "segment",
+          "selection",
+          "specs"
+        ],
+        "properties": {
+          "powertrain": {
+            "enum": [
+              "BEV",
+              "HEV",
+              "PETROL",
+              "DIESEL",
+              "CNG"
+            ]
+          },
+          "group": {
+            "enum": [
+              "electric",
+              "hybrid",
+              "combustion"
+            ]
+          },
+          "specs": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "data_status",
+                "source_ids",
+                "label"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "low": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "high": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "provenance_class": {
+                  "enum": [
+                    "INDIAN_PRIMARY",
+                    "INDIAN_ADAPTED",
+                    "GLOBAL_PROXY",
+                    null
+                  ]
+                },
+                "data_status": {
+                  "enum": [
+                    "SOURCED",
+                    "ASSUMPTION"
+                  ]
+                },
+                "source_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "derivation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "inputs": {
+                  "type": "array"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "limits": {
+      "type": "object"
+    }
+  }
+}

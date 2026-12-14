@@ -753,6 +753,9 @@ export interface SupplyChainNode {
   source_ids: string[];
   target: string | null;
   n_inputs: number;
+  /** Optional short card title (cars module); overrides the title derived from kind and label. */
+  title?: string | null;
+  subtitle?: string | null;
 }
 
 export interface SupplyChainEdge { source: string; target: string; value: number; kind: "material" | "energy" | "freight" | "product"; ghost: boolean }
@@ -765,7 +768,7 @@ export interface SupplyChainResponse {
   unit: string;
   functional_unit: { description: string; [k: string]: unknown };
   synthetic: boolean;
-  product_system_type: "BATTERY_PACK" | "ELECTRIC_POWERTRAIN";
+  product_system_type: "BATTERY_PACK" | "ELECTRIC_POWERTRAIN" | "VEHICLE";
   cell_origin: string | null;
   total: number;
   gate_throughput: number;
@@ -774,6 +777,10 @@ export interface SupplyChainResponse {
   nodes: SupplyChainNode[];
   edges: SupplyChainEdge[];
   inactive: { exchange_id: string; label: string; reason: string | null }[];
+  /** Cars module: name of the root node (default "Factory gate"), unit used on cards, and what the network shows. */
+  gate_label?: string;
+  display_unit?: "kg" | "t";
+  network_kind?: string;
 }
 
 export interface InventoryValidation {
@@ -783,4 +790,112 @@ export interface InventoryValidation {
   stored: false;
   report: IngestionResponse["report"];
   preview: { exchange_id: string; flow_name: string; stage: string | null; flow_category: string | null; provenance_class: string | null; data_status: string | null }[];
+}
+
+// ---------------------------------------------------------------------------------------------- cars module (ADR-0014)
+export type Powertrain = "BEV" | "HEV" | "PETROL" | "DIESEL" | "CNG";
+export type CarGroup = "electric" | "hybrid" | "combustion";
+export type GridScenario = "today" | "decarbonising" | "solar";
+
+export interface CarInput { label: string; value: number; source_id?: string | null; key?: string; raw?: number; raw_unit?: string; locator?: string; factor_ref?: string; parts?: CarInput[] }
+
+/** A resolved input with its range and provenance. */
+export interface CarValue {
+  value: number;
+  unit: string | null;
+  low: number | null;
+  high: number | null;
+  provenance_class: string | null;
+  data_status: "SOURCED" | "ASSUMPTION";
+  source_ids: string[];
+  note: string | null;
+  derivation: string | null;
+  inputs: CarInput[];
+}
+export interface CarSpec extends CarValue { label: string }
+export interface CarSelection { label: string; value: number; unit: string | null; source_id: string }
+
+export interface CarCatalogEntry {
+  id: string; name: string; brand: string; maker: string; model: string; variant: string;
+  powertrain: Powertrain; powertrain_label: string; group: CarGroup; segment: string;
+  selection: CarSelection; chemistry: string | null; tyre_size: string; specs: CarSpec[];
+}
+
+export interface VehicleCatalog {
+  dataset_version: string;
+  statement: string;
+  selection: { rule: string; note: string };
+  functional_unit: { description: string; unit: string; also_reported: string };
+  boundary: { included: string[]; separate: string[]; excluded: string[] };
+  grid_scenarios: { id: GridScenario; label: string; description: string; source_ids: string[] }[];
+  real_world_rule: string;
+  vehicles: CarCatalogEntry[];
+  limits: { lifetime_km: [number, number]; runs: [number, number]; grids: GridScenario[] };
+}
+
+export interface CarPerKm { battery: number; vehicle: number; use: number; maintenance: number; total: number }
+export interface CarMaterialUse { material: string; label: string; mass_kg: number; kg_co2e: number | null; factor: number | null }
+export interface CarComponent { component: string; label: string; group: "powertrain" | "body" | "interior" | "assembly"; mass_kg: number; kg_co2e: number; materials?: CarMaterialUse[] }
+export interface CarEolMaterial { material: string; label: string; mass_kg: number; recovery_rate: number; recovered_kg: number; lost_kg: number; share_of_kerb: number }
+export interface CarEol {
+  index: number; recovered_kg: number; lost_kg: number; kerb_kg: number; credit_kg: number; credit_g_per_km: number;
+  by_material: CarEolMaterial[];
+  by_component?: { component: string; label: string; mass_kg: number; recovered_kg: number; index: number }[];
+  credit?: { material: string; label: string; net_scrap_kg: number; credit_kg: number; primary: number; secondary: number; recycled_content: number; source_ids: string[] }[];
+  not_credited?: string[];
+  method?: string;
+}
+export interface CarConsumption {
+  unit: "km/kWh" | "km/l" | "km/kg"; real_world: number; low: number; high: number; claimed: number; claimed_raw: number; claimed_unit: string;
+  cycle: string; claimed_to_real: number; method: string | null; inputs: CarInput[]; provenance_class: string | null;
+  data_status: "SOURCED" | "ASSUMPTION"; note: string | null; source_ids: string[];
+}
+export interface CarRow {
+  id: string; name: string; brand: string; model: string; variant: string; maker: string;
+  powertrain: Powertrain; powertrain_label: string; group: CarGroup; segment: string; kerb_kg: number;
+  battery_kwh: number | null; chemistry: string | null; selection: CarSelection;
+  per_km: CarPerKm;
+  lifetime_kg: { battery: number; vehicle: number; assembly: number; production: number; use: number; maintenance: number; total: number };
+  components: CarComponent[];
+  use_detail: { parts_g_per_km: Record<string, number>; consumption: CarConsumption; energy_per_km: number; energy_unit: string };
+  maintenance_kg: { tyres: number; battery_12v: number; oil_fluids: number };
+  end_of_life: CarEol;
+  uncertainty?: { p5: number; p50: number; p95: number; mean: number; std: number };
+}
+export interface CarGrid {
+  id: GridScenario; label: string; description: string; factor_kg_per_kwh: number; today_factor_kg_per_kwh: number; td_loss: number;
+  edition: string; decline_per_year: number; years: number; charging_efficiency: number; source_ids: string[];
+}
+export interface CarCheck { id: string; label: string; status: "PASS" | "WARN" | "FAIL"; rows: Record<string, unknown>[]; source_ids: string[]; note?: string }
+export interface CarPair { ev: string; other: string; p_ev_lower: number; breakeven_km: number | null }
+export interface VehicleComparison {
+  dataset_version: string;
+  statement: string;
+  functional_unit: VehicleCatalog["functional_unit"];
+  boundary: VehicleCatalog["boundary"];
+  settings: { grid: GridScenario; lifetime_km: number; runs: number; seed: number; annual_km: number };
+  grid: CarGrid;
+  vehicles: (CarRow & { uncertainty: NonNullable<CarRow["uncertainty"]> })[];
+  curves: { unit: string; km: number[]; series: Record<string, [number, number][]> };
+  pairs: CarPair[];
+  monte_carlo: { runs: number; seed: number; sampler: string };
+  checks: CarCheck[];
+  packs: Record<"LFP" | "NMC811", { value: number; low: number; high: number; product_system_id: string; unit: string; scenario: string; provenance_class?: string; provenance_shares?: Record<string, number> }>;
+  assembly: CarValue;
+  real_world_rule: string;
+  peer_ratio: { mean: number; min: number; max: number };
+}
+export interface VehicleDetail extends CarRow {
+  material_factors: (CarValue & { material: string; label: string; recovery: number; recovery_source_ids: string[] })[];
+  specs: CarSpec[];
+  assembly: CarValue;
+  grid: CarGrid;
+  settings: { grid: GridScenario; lifetime_km: number };
+  battery_factor?: { basis: string; value: number; unit?: string; low?: number; high?: number; overhead?: number; source_ids: string[]; note: string; product_system_id?: string;
+    provenance_class?: string; provenance_shares?: Record<string, number> } | null;
+  fuel?: { e20_share: number; wtt_oil_g_mj: number; cng_wtt_g_mj: number; ethanol_g_mj: number; source_ids: string[] } | null;
+}
+export interface VehicleNetwork extends SupplyChainResponse {
+  subject: { id: string; name: string; powertrain: Powertrain; powertrain_label: string };
+  settings: { grid: GridScenario; lifetime_km: number };
 }

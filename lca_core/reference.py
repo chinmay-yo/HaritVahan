@@ -78,6 +78,12 @@ def eol() -> dict:
     return _load("reference/eol.json")
 
 
+@lru_cache(maxsize=1)
+def vehicles() -> dict:
+    """Cars module inputs: recipes that point into the source register (never copies of its numbers)."""
+    return _load("reference/vehicles.json")
+
+
 CASE_STUDY_FILES = {
     "PS-LFP-E2W3W-PACK": "reference/case_studies/lfp_e2w3w_pack.json",
     "PS-NMC811-E2W3W-PACK": "reference/case_studies/nmc811_e2w3w_pack.json",
@@ -95,5 +101,5 @@ def case_study_raw(product_system_id: str) -> dict:
 
 def clear_caches() -> None:
     for fn in (sources, source_register_meta, factors, factor_library_version, electricity, electricity_parameters,
-               gwp, benchmarks, scenario_templates, eol):
+               gwp, benchmarks, scenario_templates, eol, vehicles):
         fn.cache_clear()

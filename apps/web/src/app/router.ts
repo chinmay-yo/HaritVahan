@@ -1,9 +1,9 @@
 // Hash router. The URL is the single source of truth for page, study context, shared filters and the open drill-down.
 import { useEffect, useState } from "react";
 
-export type PageKey = "overview" | "studies" | "inventory" | "provenance" | "scenarios" | "results" | "validation" | "methodology" | "components";
+export type PageKey = "overview" | "studies" | "inventory" | "provenance" | "scenarios" | "results" | "validation" | "cars" | "methodology" | "components";
 
-export const PAGES: PageKey[] = ["overview", "studies", "inventory", "provenance", "scenarios", "results", "validation", "methodology", "components"];
+export const PAGES: PageKey[] = ["overview", "studies", "inventory", "provenance", "scenarios", "results", "validation", "cars", "methodology", "components"];
 
 /** Query keys that travel with every navigation (study context and shared filters). */
 export const STICKY_KEYS = ["study", "scenario", "stage", "prov", "status", "scope", "q"] as const;

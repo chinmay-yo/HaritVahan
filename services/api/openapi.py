@@ -32,6 +32,10 @@ RESPONSE_REFS = {
     ("POST", "/api/v1/studies/{study_id}/ingest"): "IngestionResult",
     ("GET", "/api/v1/studies/{study_id}/supply-chain"): "SupplyChain",
     ("POST", "/api/v1/ingest/validate"): "InventoryValidation",
+    ("GET", "/api/v1/vehicles"): "VehicleCatalog",
+    ("GET", "/api/v1/vehicles/compare"): "VehicleComparison",
+    ("GET", "/api/v1/vehicles/{vehicle_id}"): "VehicleDetail",
+    ("GET", "/api/v1/vehicles/{vehicle_id}/network"): "VehicleNetwork",
 }
 
 

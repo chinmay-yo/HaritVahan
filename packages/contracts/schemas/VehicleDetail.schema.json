@@ -1,0 +1,600 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/VehicleDetail.schema.json",
+  "title": "VehicleDetail",
+  "description": "Cars module: one car with component and material breakdowns, use-phase detail, end of life and the sources behind every input.",
+  "x-contract-version": "1.0.0",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "variant": {
+      "type": "string"
+    },
+    "maker": {
+      "type": "string"
+    },
+    "powertrain": {
+      "enum": [
+        "BEV",
+        "HEV",
+        "PETROL",
+        "DIESEL",
+        "CNG"
+      ]
+    },
+    "powertrain_label": {
+      "type": "string"
+    },
+    "group": {
+      "enum": [
+        "electric",
+        "hybrid",
+        "combustion"
+      ]
+    },
+    "segment": {
+      "type": "string"
+    },
+    "kerb_kg": {
+      "type": "number"
+    },
+    "battery_kwh": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "chemistry": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "selection": {
+      "type": "object",
+      "required": [
+        "label",
+        "value",
+        "source_id"
+      ]
+    },
+    "per_km": {
+      "type": "object",
+      "required": [
+        "battery",
+        "vehicle",
+        "use",
+        "maintenance",
+        "total"
+      ],
+      "properties": {
+        "battery": {
+          "type": "number",
+          "minimum": 0
+        },
+        "vehicle": {
+          "type": "number",
+          "minimum": 0
+        },
+        "use": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maintenance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "lifetime_kg": {
+      "type": "object",
+      "required": [
+        "battery",
+        "vehicle",
+        "assembly",
+        "production",
+        "use",
+        "maintenance",
+        "total"
+      ],
+      "properties": {
+        "battery": {
+          "type": "number",
+          "minimum": 0
+        },
+        "vehicle": {
+          "type": "number",
+          "minimum": 0
+        },
+        "assembly": {
+          "type": "number",
+          "minimum": 0
+        },
+        "production": {
+          "type": "number",
+          "minimum": 0
+        },
+        "use": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maintenance": {
+          "type": "number",
+          "minimum": 0
+        },
+        "total": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "component",
+          "label",
+          "group",
+          "mass_kg",
+          "kg_co2e"
+        ],
+        "properties": {
+          "component": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "group": {
+            "enum": [
+              "powertrain",
+              "body",
+              "interior",
+              "assembly"
+            ]
+          },
+          "mass_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "kg_co2e": {
+            "type": "number",
+            "minimum": 0
+          },
+          "materials": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "use_detail": {
+      "type": "object",
+      "required": [
+        "parts_g_per_km",
+        "consumption",
+        "energy_per_km",
+        "energy_unit"
+      ],
+      "properties": {
+        "parts_g_per_km": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "consumption": {
+          "type": "object",
+          "required": [
+            "unit",
+            "real_world",
+            "low",
+            "high",
+            "claimed",
+            "claimed_to_real",
+            "inputs",
+            "source_ids"
+          ],
+          "properties": {
+            "unit": {
+              "enum": [
+                "km/kWh",
+                "km/l",
+                "km/kg"
+              ]
+            },
+            "real_world": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "low": {
+              "type": "number"
+            },
+            "high": {
+              "type": "number"
+            },
+            "claimed": {
+              "type": "number"
+            },
+            "claimed_to_real": {
+              "type": "number"
+            },
+            "cycle": {
+              "type": "string"
+            },
+            "method": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "inputs": {
+              "type": "array"
+            },
+            "data_status": {
+              "enum": [
+                "SOURCED",
+                "ASSUMPTION"
+              ]
+            },
+            "source_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "maintenance_kg": {
+      "type": "object",
+      "required": [
+        "tyres",
+        "battery_12v",
+        "oil_fluids"
+      ]
+    },
+    "end_of_life": {
+      "type": "object",
+      "required": [
+        "index",
+        "recovered_kg",
+        "lost_kg",
+        "kerb_kg",
+        "credit_kg",
+        "by_material"
+      ],
+      "properties": {
+        "index": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "recovered_kg": {
+          "type": "number"
+        },
+        "lost_kg": {
+          "type": "number"
+        },
+        "kerb_kg": {
+          "type": "number"
+        },
+        "credit_kg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "credit_g_per_km": {
+          "type": "number"
+        },
+        "by_material": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "material",
+              "label",
+              "mass_kg",
+              "recovery_rate",
+              "recovered_kg",
+              "lost_kg"
+            ],
+            "properties": {
+              "material": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "mass_kg": {
+                "type": "number"
+              },
+              "recovery_rate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "recovered_kg": {
+                "type": "number"
+              },
+              "lost_kg": {
+                "type": "number"
+              },
+              "share_of_kerb": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "by_component": {
+          "type": "array"
+        },
+        "credit": {
+          "type": "array"
+        },
+        "method": {
+          "type": "string"
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "required": [
+        "p5",
+        "p50",
+        "p95",
+        "mean",
+        "std"
+      ]
+    },
+    "material_factors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "material",
+          "label",
+          "value",
+          "recovery",
+          "source_ids"
+        ]
+      }
+    },
+    "specs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "value",
+          "data_status",
+          "source_ids"
+        ],
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "low": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "high": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "provenance_class": {
+            "enum": [
+              "INDIAN_PRIMARY",
+              "INDIAN_ADAPTED",
+              "GLOBAL_PROXY",
+              null
+            ]
+          },
+          "data_status": {
+            "enum": [
+              "SOURCED",
+              "ASSUMPTION"
+            ]
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "derivation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inputs": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "assembly": {
+      "type": "object",
+      "required": [
+        "value",
+        "data_status",
+        "source_ids"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "low": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "high": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "provenance_class": {
+          "enum": [
+            "INDIAN_PRIMARY",
+            "INDIAN_ADAPTED",
+            "GLOBAL_PROXY",
+            null
+          ]
+        },
+        "data_status": {
+          "enum": [
+            "SOURCED",
+            "ASSUMPTION"
+          ]
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "derivation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inputs": {
+          "type": "array"
+        }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "factor_kg_per_kwh",
+        "today_factor_kg_per_kwh",
+        "charging_efficiency",
+        "source_ids"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "today",
+            "decarbonising",
+            "solar"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "factor_kg_per_kwh": {
+          "type": "number"
+        },
+        "today_factor_kg_per_kwh": {
+          "type": "number"
+        },
+        "td_loss": {
+          "type": "number"
+        },
+        "decline_per_year": {
+          "type": "number"
+        },
+        "years": {
+          "type": "number"
+        },
+        "charging_efficiency": {
+          "type": "number"
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "settings": {
+      "type": "object"
+    },
+    "battery_factor": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "fuel": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "brand",
+    "model",
+    "variant",
+    "powertrain",
+    "group",
+    "segment",
+    "kerb_kg",
+    "selection",
+    "per_km",
+    "lifetime_kg",
+    "components",
+    "use_detail",
+    "maintenance_kg",
+    "end_of_life",
+    "material_factors",
+    "specs",
+    "assembly",
+    "grid",
+    "settings"
+  ]
+}

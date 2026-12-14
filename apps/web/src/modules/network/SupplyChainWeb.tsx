@@ -30,7 +30,7 @@ export function useReducedMotion(): boolean {
   return r;
 }
 
-function useWidth<T extends HTMLElement>(): [(el: T | null) => void, number] {
+export function useWidth<T extends HTMLElement>(): [(el: T | null) => void, number] {
   const [w, setW] = useState(0);
   const ro = useRef<ResizeObserver | null>(null);
   const ref = useCallback((el: T | null) => {
@@ -47,17 +47,31 @@ function useWidth<T extends HTMLElement>(): [(el: T | null) => void, number] {
 
 const SHORT_REGION: Record<string, string> = { CN: "China", IN: "India", "IN-TN": "India", INTL: "At sea", GLO: "Global" };
 
+export type DisplayUnit = "kg" | "t";
+
+/** A kg CO2e quantity in the network's display unit (tonnes for whole-car networks). */
+export function fmtMass(kg: number, unit: DisplayUnit = "kg", digits?: number): string {
+  if (unit === "t") {
+    const t = kg / 1000;
+    return `${fmtNum(t, digits ?? (Math.abs(t) >= 10 ? 1 : 2))} t`;
+  }
+  return `${fmtNum(kg, digits ?? 1)} kg`;
+}
+
 /** Title and second line of a node card. */
-export function nodeTitle(n: SupplyChainNode, synthetic: LaidNode["synthetic"], total: number): { title: string; line2: string } {
+export function nodeTitle(n: SupplyChainNode, synthetic: LaidNode["synthetic"], total: number,
+  opts: { gateLabel?: string; unit?: DisplayUnit } = {}): { title: string; line2: string } {
+  const unit = opts.unit ?? "kg";
   const where = SHORT_REGION[n.region ?? ""] ?? n.region_label;
-  if (synthetic === "group") return { title: n.label, line2: valueLine(n, total) };
+  if (synthetic === "group") return { title: n.label, line2: valueLine(n, total, unit) };
   if (synthetic === "ghosts") return { title: n.label, line2: "excluded, never zero" };
-  if (n.kind === "gate") return { title: "Factory gate", line2: n.region_label };
-  if (n.kind === "hub") return { title: n.label, line2: `${where}, ${fmtNum(n.throughput, 1)} kg` };
+  if (n.kind === "gate") return { title: opts.gateLabel ?? "Factory gate", line2: n.region_label };
+  if (n.title) return { title: n.title, line2: n.subtitle ?? valueLine(n, total, unit) };
+  if (n.kind === "hub") return { title: n.label, line2: unit === "t" ? `${fmtMass(n.throughput, unit)} carried` : `${where}, ${fmtNum(n.throughput, 1)} kg` };
   // A no-break space after the arrow keeps "→ destination" together when a route wraps.
-  if (n.kind === "freight") return { title: MODE_NAME[n.mode ?? "road"] ?? "Freight", line2: n.route ? n.route.replace(/ → /g, " →\u00a0") : valueLine(n, total) };
-  if (n.kind === "energy") return { title: `${where} grid power`, line2: valueLine(n, total) };
-  return { title: n.label.split(" (")[0].split(" — ")[0], line2: valueLine(n, total) };
+  if (n.kind === "freight") return { title: MODE_NAME[n.mode ?? "road"] ?? "Freight", line2: n.route ? n.route.replace(/ → /g, " →\u00a0") : valueLine(n, total, unit) };
+  if (n.kind === "energy") return { title: `${where} grid power`, line2: valueLine(n, total, unit) };
+  return { title: n.label.split(" (")[0].split(" — ")[0], line2: valueLine(n, total, unit) };
 }
 
 /** Rough height of the hover card (title plus one line per fact), used to keep it clear of other nodes. */
@@ -68,9 +82,14 @@ function tipHeight(n: SupplyChainNode): number {
   return 48 + rows * 21 + (n.label.length > 34 ? 18 : 0);
 }
 
-function valueLine(n: SupplyChainNode, total: number): string {
+function valueLine(n: SupplyChainNode, total: number, unit: DisplayUnit = "kg"): string {
   if (n.status === "EXCLUDED") return "excluded";
   if (n.status === "UNRESOLVED") return "unresolved";
+  if (unit === "t") {
+    if (n.kind === "gate") return `${fmtMass(n.throughput, unit)} CO₂e`;
+    if (n.kind === "hub") return `${fmtMass(n.throughput, unit)} carried`;
+    return `${fmtMass(n.value ?? n.throughput, unit)}, ${fmtPct(total ? n.throughput / total : 0, 0)}`;
+  }
   if (n.kind === "gate") return `${fmtNum(n.throughput, 1)} kg CO₂e`;
   if (n.kind === "hub") return `${fmtNum(n.throughput, 1)} kg carried`;
   if (n.kind === "freight") return `+${fmtNum(n.value ?? 0, 2)} kg`;
@@ -105,6 +124,8 @@ export function NetworkSvg({ data, layout, playing, onActivate, match, testId }:
   const lit = useMemo(() => (hover ? connected(layout, hover) : null), [layout, hover]);
   const hovered = hover ? layout.byId[hover] : null;
   const total = data.total;
+  const unit: DisplayUnit = data.display_unit ?? "kg";
+  const gateName = data.gate_label ?? "Factory gate";
   const out = (ln: LaidNode) => !!match && ln.node.kind !== "hub" && ln.node.kind !== "gate" && !ln.members.some((m) => match.has(m));
   const pat = (cls: string | null, synthetic: boolean) => {
     if (synthetic) return `url(#${uid}-SYN)`;
@@ -116,7 +137,7 @@ export function NetworkSvg({ data, layout, playing, onActivate, match, testId }:
   return (
     <div className={s.canvas} style={{ width: layout.width, height: layout.height }} data-testid={testId}>
       <svg width={layout.width} height={layout.height} viewBox={`0 0 ${layout.width} ${layout.height}`} className={s.svg}
-        role="group" aria-label={`Supply-chain network for ${data.scenario_name}. ${layout.nodes.length} steps; link width is the CO2e carried.`}>
+        role="group" aria-label={`${data.network_kind ?? "Supply-chain network"} for ${data.scenario_name}. ${layout.nodes.length} steps; link width is the CO2e carried.`}>
         <defs>
           <pattern id={`${uid}-IA`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(135)">
             <rect width="6" height="6" fill="var(--dye-ia-tint)" /><rect width="3" height="6" fill="var(--dye-ia)" />
@@ -157,7 +178,7 @@ export function NetworkSvg({ data, layout, playing, onActivate, match, testId }:
             const n = ln.node;
             const ghost = n.status === "EXCLUDED" || n.status === "UNRESOLVED" || ln.synthetic === "ghosts";
             const on = (!lit || lit.has(ln.id)) && !out(ln);
-            const { title, line2 } = nodeTitle(n, ln.synthetic, total);
+            const { title, line2 } = nodeTitle(n, ln.synthetic, total, { gateLabel: gateName, unit });
             const isHub = n.kind === "hub" || n.kind === "gate";
             const code = !isHub && !ghost ? provCode(n.provenance_class) : "";
             // Narrow nodes drop the kind icon (the title already says "Sea freight" or names the material) to keep text room.
@@ -177,8 +198,8 @@ export function NetworkSvg({ data, layout, playing, onActivate, match, testId }:
             const top = (ln.h - (tLines.length * lineT + sLines.length * lineS)) / 2;
             const yT = (i: number) => top + i * lineT + fs.title * 0.86;
             const yS = (i: number) => top + tLines.length * lineT + i * lineS + fs.sub * 0.9;
-            const v = valueLine(n, total);
-            const label = `${n.kind === "gate" ? "Factory gate" : n.label}: ${v}${n.provenance_class ? `, ${PROVENANCE[n.provenance_class as "GLOBAL_PROXY"]?.label ?? n.provenance_class}` : ""}${n.region_label ? `, ${n.region_label}` : ""}. ${ln.synthetic === "group" ? "Press Enter to show these inputs." : "Press Enter for the evidence."}`;
+            const v = valueLine(n, total, unit);
+            const label = `${n.kind === "gate" ? gateName : n.label}: ${v}${n.provenance_class ? `, ${PROVENANCE[n.provenance_class as "GLOBAL_PROXY"]?.label ?? n.provenance_class}` : ""}${n.region_label ? `, ${n.region_label}` : ""}. ${ln.synthetic === "group" ? "Press Enter to show these inputs." : "Press Enter for the evidence."}`;
             const icon = n.kind === "freight" ? (n.mode ?? "road") : n.kind === "gate" ? "gate" : n.kind === "hub" ? "hub" : n.kind === "energy" ? "energy" : n.kind === "component" ? "component" : "material";
             return (
               <g key={ln.id} transform={`translate(${(ln.x - ln.w / 2).toFixed(1)},${(ln.y - ln.h / 2).toFixed(1)})`}
@@ -201,8 +222,8 @@ export function NetworkSvg({ data, layout, playing, onActivate, match, testId }:
                 )}
                 {n.kind === "gate" ? (
                   <>
-                    <text x={34} y={25} className={s.title}>{title}</text>
-                    <text x={12} y={ln.h - 13} className={s.gateValue}>{fmtNum(n.throughput, 1)}<tspan className={s.gateUnit} dx={4}>kg CO₂e</tspan></text>
+                    <text x={34} y={25} className={s.title}>{fitText(title, ln.w - 44, fontTitle)}</text>
+                    <text x={12} y={ln.h - 13} className={s.gateValue}>{unit === "t" ? fmtNum(n.throughput / 1000, n.throughput >= 10000 ? 1 : 2) : fmtNum(n.throughput, 1)}<tspan className={s.gateUnit} dx={4}>{unit === "t" ? "t CO₂e" : "kg CO₂e"}</tspan></text>
                   </>
                 ) : (
                   <>
@@ -219,10 +240,10 @@ export function NetworkSvg({ data, layout, playing, onActivate, match, testId }:
       </svg>
       {hovered && (
         <div className={s.tip} role="presentation" style={placeTip(layout, hovered.id, 280, tipHeight(hovered.node))}>
-          <b>{hovered.node.kind === "gate" ? "Factory gate" : hovered.node.label}</b>
+          <b>{hovered.node.kind === "gate" ? gateName : hovered.node.label}</b>
           <dl>
-            {hovered.node.value !== null && hovered.node.kind !== "hub" && hovered.node.kind !== "gate" && <><dt>Own contribution</dt><dd>{fmtNum(hovered.node.value, 3)} kg CO₂e</dd></>}
-            {hovered.node.status !== "EXCLUDED" && hovered.node.status !== "UNRESOLVED" && <><dt>{hovered.node.kind === "gate" ? "Core total" : "Carried onward"}</dt><dd>{fmtNum(hovered.node.throughput, 2)} kg ({fmtPct(total ? hovered.node.throughput / total : 0)})</dd></>}
+            {hovered.node.value !== null && hovered.node.kind !== "hub" && hovered.node.kind !== "gate" && <><dt>Own contribution</dt><dd>{unit === "t" ? `${fmtMass(hovered.node.value, unit)} CO₂e` : `${fmtNum(hovered.node.value, 3)} kg CO₂e`}</dd></>}
+            {hovered.node.status !== "EXCLUDED" && hovered.node.status !== "UNRESOLVED" && <><dt>{hovered.node.kind === "gate" ? (data.gate_label ? "Total" : "Core total") : "Carried onward"}</dt><dd>{unit === "t" ? fmtMass(hovered.node.throughput, unit) : `${fmtNum(hovered.node.throughput, 2)} kg`} ({fmtPct(total ? hovered.node.throughput / total : 0)})</dd></>}
             {hovered.node.provenance_class && <><dt>Provenance</dt><dd>{PROVENANCE[hovered.node.provenance_class as "GLOBAL_PROXY"]?.label ?? hovered.node.provenance_class}</dd></>}
             <dt>Where</dt><dd>{hovered.node.region_label}</dd>
             {hovered.node.data_status && <><dt>Data</dt><dd>{humanise(hovered.node.data_status)}</dd></>}
@@ -235,7 +256,7 @@ export function NetworkSvg({ data, layout, playing, onActivate, match, testId }:
 }
 
 /** Hidden icon symbols referenced by the network nodes (one copy per page). */
-function IconSymbols() {
+export function IconSymbols() {
   return (
     <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
       <defs>

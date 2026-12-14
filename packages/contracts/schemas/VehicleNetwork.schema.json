@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haritvahan.local/contracts/1.0.0/VehicleNetwork.schema.json",
+  "title": "VehicleNetwork",
+  "description": "Cars module: one car's component network in the supply-chain network shape (ADR-0013). An in-tree rooted at the 'Lifetime total' gate; gate_throughput reconciles to the car's lifetime total.",
+  "x-contract-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "study_id",
+    "version_id",
+    "scenario_id",
+    "unit",
+    "nodes",
+    "edges",
+    "inactive",
+    "total",
+    "gate_throughput",
+    "reconciles",
+    "gate_label",
+    "display_unit",
+    "subject",
+    "product_system_type"
+  ],
+  "properties": {
+    "study_id": {
+      "type": "string"
+    },
+    "version_id": {
+      "type": "string"
+    },
+    "scenario_id": {
+      "type": "string"
+    },
+    "scenario_name": {
+      "type": "string"
+    },
+    "unit": {
+      "type": "string"
+    },
+    "functional_unit": {
+      "type": "object"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "product_system_type": {
+      "const": "VEHICLE"
+    },
+    "cell_origin": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "total": {
+      "type": "number"
+    },
+    "gate_throughput": {
+      "type": "number"
+    },
+    "reconciles": {
+      "type": "boolean"
+    },
+    "method_note": {
+      "type": "string"
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "label",
+          "exchange_id",
+          "stage",
+          "status",
+          "value",
+          "throughput",
+          "share",
+          "provenance_class",
+          "data_status",
+          "region",
+          "region_label",
+          "mode",
+          "route",
+          "reason",
+          "source_ids",
+          "target",
+          "n_inputs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "material",
+              "component",
+              "energy",
+              "freight",
+              "hub",
+              "gate"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "exchange_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "INCLUDED",
+              "EXCLUDED",
+              "UNRESOLVED",
+              "HUB"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Own characterised contribution; null for ghost (excluded or unresolved) nodes, never zero"
+          },
+          "throughput": {
+            "type": "number",
+            "description": "Own contribution plus everything flowing in"
+          },
+          "share": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "provenance_class": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "region_label": {
+            "type": "string"
+          },
+          "mode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "sea",
+              "rail",
+              "road",
+              "air",
+              null
+            ]
+          },
+          "route": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "n_inputs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "target",
+          "value",
+          "kind",
+          "ghost"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "material",
+              "energy",
+              "freight",
+              "product"
+            ]
+          },
+          "ghost": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "inactive": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "exchange_id",
+          "label",
+          "reason"
+        ]
+      }
+    },
+    "gate_label": {
+      "type": "string"
+    },
+    "network_kind": {
+      "type": "string"
+    },
+    "display_unit": {
+      "enum": [
+        "kg",
+        "t"
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "powertrain"
+      ]
+    },
+    "settings": {
+      "type": "object",
+      "required": [
+        "grid",
+        "lifetime_km"
+      ]
+    }
+  }
+}

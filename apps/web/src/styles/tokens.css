@@ -67,6 +67,12 @@
 
   --chart-bar: #3A4743; --chart-bar-2: #8E9C96; --chart-grid: #E4E9E5; --chart-mark: #16201C;
   --flow-link: #87938D;      /* network links (neutral; dyes stay on the nodes); ≥3:1 on sheet */
+  /* Cars module (ADR-0014): life-cycle phases. Hues sit clear of the provenance dyes and status colours;
+     validated with the dataviz palette checks (adjacent CVD ΔE 18.8, normal 27.7). Lavender and sky are below 3:1
+     on white, so every phase chart carries a legend, value labels and a table view. */
+  --phase-battery: #13917D; --phase-vehicle: #C79EF7; --phase-use: #1364B0; --phase-maint: #51C6E0;
+  /* sequential teal for magnitudes (heat map, probabilities), light to dark */
+  --seq-1: #E6F4F1; --seq-2: #B9E1D9; --seq-3: #7CC4B6; --seq-4: #34998A; --seq-5: #0F6B5E;
   --flow-dot: #FFFFFF;       /* particles travelling along links */
   --shadow-drawer: -16px 0 40px rgba(22, 32, 28, 0.12);
   --shadow-float: 0 16px 40px rgba(22, 32, 28, 0.16), 0 2px 6px rgba(22, 32, 28, 0.06);
@@ -99,6 +105,8 @@
 
   --chart-bar: #C5CAD9; --chart-bar-2: #6C7590; --chart-grid: #232A3C; --chart-mark: #E6E9F2;
   --flow-link: #5F6A88;
+  --phase-battery: #0A8E7A; --phase-vehicle: #B188DF; --phase-use: #1B6AB6; --phase-maint: #35AFC9;
+  --seq-1: #18302E; --seq-2: #1E4B45; --seq-3: #2A7568; --seq-4: #3FA390; --seq-5: #86D6C5;
   --flow-dot: #E6E9F2;
   --shadow-drawer: -16px 0 40px rgba(0, 0, 0, 0.5);
   --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
