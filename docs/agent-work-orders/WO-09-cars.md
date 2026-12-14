@@ -50,18 +50,21 @@ A reviewer can compare ten popular cars sold in India over their lifetime and tr
 
 ## Commands to run
 ```bash
-HV_NO_AUTOAPP=1 python3 -m pytest -q tests/unit/test_vehicles.py tests/contract tests/integration
+HV_NO_AUTOAPP=1 python3 -m pytest -q tests/unit/test_vehicles.py tests/unit/test_vehicle_cards.py tests/contract tests/integration
 cd apps/web && npm run typecheck && npm test && npm run build && cd ../..
-HV_E2E=1 python3 -m pytest -q tests/e2e -k "cars or accessibility"
+HV_E2E=1 python3 -m pytest -q tests/e2e -k "cars or accessibility or adding_a_car"
 ```
 
 ## Handover
 Done.
 
-**Adding a car** takes source records plus one entry in `vehicles.json`, with no code change.
+**Adding a car** to the curated list takes source records plus one entry in `vehicles.json`, with no code change.
+
+**Adding a car in the workbench** (ADR-0015, follow-up to this order) needs no files at all: "Add a car" in the Cars header, a JSON car card, or `POST /api/v1/vehicles`. Added cars are stored in the database, marked "Added", and never change a curated car's result. Their export (`GET /api/v1/vehicles/{id}/card`) holds what to copy into the reference data to make one permanent. If you change `lca_core/vehicles/drafts.template()`, regenerate `apps/web/src/modules/cars/cardTemplate.fixture.json`; a unit test fails until you do.
 
 **Next safe tasks:**
 - Teardown or manufacturer mass data in place of the templates.
 - Maker-specific assembly energy.
 - Battery replacement and degradation.
 - A state-level grid choice for charging.
+- A review step that approves an added car's pending sources and promotes it into the curated list.

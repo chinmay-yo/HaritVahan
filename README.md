@@ -36,6 +36,10 @@ On today's grid the strong hybrid and the petrol hatchback come out lowest. Ever
 
 ![One car as a component network, with materials and end-of-life recovery for the selected part](docs/screenshots/23-cars-inside.png)
 
+**Adding a car.** "Add a car" walks through the car, the documents its figures come from, and the figures themselves, each with its unit and where in the source it appears. It then shows where the car lands among the others before anything is saved. The added car joins every view, marked "Added". Its sources wait for review, and the ten curated cars do not change. A car can also be added from a JSON car card, or through `POST /api/v1/vehicles` (ADR-0015, [methodology §10](docs/methodology.md#added-cars)).
+
+![Adding a car: the check shows where it lands among the other cars, its phase split and recyclability, before it is saved](docs/screenshots/28-cars-add-check.png)
+
 ## Case study result (LFP e-2W/3W pack, assembled in India)
 
 | Scenario | kg CO₂e per kWh pack |

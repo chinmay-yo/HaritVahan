@@ -2180,6 +2180,53 @@
             "description": "Not found"
           }
         }
+      },
+      "post": {
+        "summary": "Add a car to the comparison from a car card; its new sources start PENDING_APPROVAL",
+        "tags": [
+          "vehicles"
+        ],
+        "operationId": "POST_api_v1_vehicles",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleCardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
       }
     },
     "/api/v1/vehicles/compare": {
@@ -2247,6 +2294,90 @@
         }
       }
     },
+    "/api/v1/vehicles/card-template": {
+      "get": {
+        "summary": "What a car card asks for, per powertrain, with a blank card to fill in",
+        "tags": [
+          "vehicles"
+        ],
+        "operationId": "GET_api_v1_vehicles_card_template",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleCardTemplate"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/check": {
+      "post": {
+        "summary": "Check a car card and preview its result without storing anything",
+        "tags": [
+          "vehicles"
+        ],
+        "operationId": "POST_api_v1_vehicles_check",
+        "parameters": [
+          {
+            "name": "grid",
+            "in": "query",
+            "required": false,
+            "description": "today|decarbonising|solar",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lifetime_km",
+            "in": "query",
+            "required": false,
+            "description": "50000-400000, default 150000",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleCardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleCardCheck"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
     "/api/v1/vehicles/{vehicle_id}": {
       "get": {
         "summary": "One car: components, materials, use phase, end of life and sources",
@@ -2300,6 +2431,92 @@
             "description": "Not found"
           }
         }
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/card": {
+      "get": {
+        "summary": "An added car's card, entry, values and new sources, to reuse or to move into the curated list",
+        "tags": [
+          "vehicles"
+        ],
+        "operationId": "GET_api_v1_vehicles_vehicle_id_card",
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleCardExport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicle_id}/archive": {
+      "post": {
+        "summary": "Remove a car that was added in the workbench (the audit log keeps it)",
+        "tags": [
+          "vehicles"
+        ],
+        "operationId": "POST_api_v1_vehicles_vehicle_id_archive",
+        "parameters": [
+          {
+            "name": "vehicle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "401": {
+            "description": "Bearer token required (when HV_AUTH_TOKEN is set)"
+          },
+          "403": {
+            "description": "Read-only deployment"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {}
+        ]
       }
     },
     "/api/v1/vehicles/{vehicle_id}/network": {
@@ -6816,6 +7033,353 @@
           }
         }
       },
+      "VehicleCardCheck": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/VehicleCardCheck.schema.json",
+        "title": "VehicleCardCheck",
+        "description": "Result of checking a car card: problems in plain words, or a preview of the car's result. Nothing is stored.",
+        "type": "object",
+        "required": [
+          "ok",
+          "errors",
+          "warnings"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "step",
+                "field",
+                "message"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "step": {
+                  "type": "string",
+                  "enum": [
+                    "car",
+                    "sources",
+                    "figures"
+                  ]
+                },
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vehicle_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "new_sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^SRC-USER-"
+            }
+          },
+          "preview": {
+            "type": "object",
+            "required": [
+              "vehicle",
+              "specs",
+              "consumption",
+              "glider_share",
+              "glider_ok",
+              "rank",
+              "of",
+              "grid",
+              "settings"
+            ],
+            "properties": {
+              "glider_share": {
+                "type": "number"
+              },
+              "glider_ok": {
+                "type": "boolean"
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "of": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "lowest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "vehicle": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "per_km",
+                  "origin"
+                ]
+              }
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "ok": {
+              "const": true
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "preview",
+            "vehicle_id"
+          ]
+        }
+      },
+      "VehicleCardExport": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/VehicleCardExport.schema.json",
+        "title": "VehicleCardExport",
+        "description": "An added car's card (to re-import), its model entry, value records and new sources (to move into the curated list).",
+        "type": "object",
+        "required": [
+          "vehicle_id",
+          "name",
+          "status",
+          "added_at",
+          "card",
+          "entry",
+          "values",
+          "sources",
+          "promotion"
+        ],
+        "properties": {
+          "vehicle_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "ARCHIVED"
+            ]
+          },
+          "added_at": {
+            "type": "string"
+          },
+          "card": {
+            "type": "object",
+            "required": [
+              "powertrain",
+              "brand",
+              "model",
+              "sources",
+              "figures"
+            ]
+          },
+          "entry": {
+            "type": "object",
+            "required": [
+              "vehicle_id",
+              "powertrain",
+              "kerb_kg",
+              "claimed",
+              "real_world",
+              "tyre",
+              "fluids",
+              "selection",
+              "added"
+            ]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_id",
+                "key",
+                "value",
+                "unit",
+                "locator"
+              ],
+              "properties": {
+                "value": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "source_id",
+                "title",
+                "publisher",
+                "source_type",
+                "status"
+              ]
+            }
+          },
+          "promotion": {
+            "type": "string"
+          }
+        }
+      },
+      "VehicleCardTemplate": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://haritvahan.local/contracts/1.0.0/VehicleCardTemplate.schema.json",
+        "title": "VehicleCardTemplate",
+        "description": "What a car card asks for, per powertrain, with a blank card for each (ADR-0015).",
+        "type": "object",
+        "required": [
+          "card_version",
+          "powertrains",
+          "source_kinds",
+          "figures",
+          "real_world_units",
+          "max_real_world",
+          "max_sources",
+          "chemistries",
+          "drivetrains",
+          "tyre_rims",
+          "default_cycle",
+          "defaults",
+          "blank_cards"
+        ],
+        "properties": {
+          "card_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "powertrains": {
+            "type": "array",
+            "minItems": 5,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label"
+              ],
+              "properties": {
+                "id": {
+                  "enum": [
+                    "BEV",
+                    "HEV",
+                    "PETROL",
+                    "DIESEL",
+                    "CNG"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "source_kinds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label",
+                "provenance_class"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "provenance_class": {
+                  "enum": [
+                    "INDIAN_PRIMARY",
+                    "INDIAN_ADAPTED",
+                    "GLOBAL_PROXY"
+                  ]
+                }
+              }
+            }
+          },
+          "figures": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "label",
+                "for",
+                "units",
+                "range"
+              ]
+            }
+          },
+          "real_world_units": {
+            "type": "object"
+          },
+          "max_real_world": {
+            "type": "integer"
+          },
+          "max_sources": {
+            "type": "integer"
+          },
+          "chemistries": {
+            "type": "object"
+          },
+          "drivetrains": {
+            "type": "array"
+          },
+          "tyre_rims": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "default_cycle": {
+            "type": "object"
+          },
+          "defaults": {
+            "type": "string"
+          },
+          "blank_cards": {
+            "type": "object",
+            "required": [
+              "BEV",
+              "HEV",
+              "PETROL",
+              "DIESEL",
+              "CNG"
+            ]
+          }
+        }
+      },
       "VehicleCatalog": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": "https://haritvahan.local/contracts/1.0.0/VehicleCatalog.schema.json",
@@ -6877,7 +7441,8 @@
                 "group",
                 "segment",
                 "selection",
-                "specs"
+                "specs",
+                "origin"
               ],
               "properties": {
                 "powertrain": {
@@ -6964,6 +7529,31 @@
                       "inputs": {
                         "type": "array"
                       }
+                    }
+                  }
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "REGISTER",
+                    "USER"
+                  ],
+                  "description": "REGISTER = the team's curated list; USER = added in the workbench (ADR-0015)."
+                },
+                "added": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "via": {
+                      "type": "string"
+                    },
+                    "card_version": {
+                      "type": "integer"
                     }
                   }
                 }
@@ -7104,7 +7694,8 @@
                 "use_detail",
                 "maintenance_kg",
                 "end_of_life",
-                "uncertainty"
+                "uncertainty",
+                "origin"
               ],
               "properties": {
                 "id": {
@@ -7168,7 +7759,31 @@
                     "label",
                     "value",
                     "source_id"
-                  ]
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "unit": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "source_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "description": "Why the car is in the comparison. Added cars may have no sales figure (value and source_id null)."
                 },
                 "per_km": {
                   "type": "object",
@@ -7463,6 +8078,31 @@
                     "mean",
                     "std"
                   ]
+                },
+                "origin": {
+                  "type": "string",
+                  "enum": [
+                    "REGISTER",
+                    "USER"
+                  ],
+                  "description": "REGISTER = the team's curated list; USER = added in the workbench (ADR-0015)."
+                },
+                "added": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "at": {
+                      "type": "string"
+                    },
+                    "via": {
+                      "type": "string"
+                    },
+                    "card_version": {
+                      "type": "integer"
+                    }
+                  }
                 }
               }
             }
@@ -7707,7 +8347,31 @@
               "label",
               "value",
               "source_id"
-            ]
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "unit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "description": "Why the car is in the comparison. Added cars may have no sales figure (value and source_id null)."
           },
           "per_km": {
             "type": "object",
@@ -8212,6 +8876,31 @@
               "object",
               "null"
             ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "REGISTER",
+              "USER"
+            ],
+            "description": "REGISTER = the team's curated list; USER = added in the workbench (ADR-0015)."
+          },
+          "added": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "at": {
+                "type": "string"
+              },
+              "via": {
+                "type": "string"
+              },
+              "card_version": {
+                "type": "integer"
+              }
+            }
           }
         },
         "required": [
@@ -8235,7 +8924,8 @@
           "specs",
           "assembly",
           "grid",
-          "settings"
+          "settings",
+          "origin"
         ]
       },
       "VehicleNetwork": {
@@ -8914,6 +9604,329 @@
           }
         },
         "title": "ReproduceRequest",
+        "type": "object"
+      },
+      "VehicleCardRequest": {
+        "$defs": {
+          "CardFigure": {
+            "additionalProperties": false,
+            "description": "A figure as the source gives it, with the source label and where in the source it appears.",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Value"
+              },
+              "unit": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Unit"
+              },
+              "source": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Source"
+              },
+              "where": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Where"
+              },
+              "low": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Low"
+              },
+              "high": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "High"
+              },
+              "cycle": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Cycle"
+              },
+              "label": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Label"
+              }
+            },
+            "title": "CardFigure",
+            "type": "object"
+          },
+          "CardSource": {
+            "additionalProperties": false,
+            "description": "One document the car's figures come from: a new one, or an existing register source by id.",
+            "properties": {
+              "ref": {
+                "description": "Short label the figures cite, for example S1",
+                "title": "Ref",
+                "type": "string"
+              },
+              "existing": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Id of a source already in the register",
+                "title": "Existing"
+              },
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Title"
+              },
+              "publisher": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Publisher"
+              },
+              "year": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Year"
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Url"
+              },
+              "kind": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "manufacturer",
+                      "road_test",
+                      "listing",
+                      "overseas"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Kind"
+              }
+            },
+            "required": [
+              "ref"
+            ],
+            "title": "CardSource",
+            "type": "object"
+          }
+        },
+        "additionalProperties": true,
+        "description": "A car card (ADR-0015): the car, its sources and its figures. Checked in plain words by POST /vehicles/check.",
+        "properties": {
+          "card_version": {
+            "default": 1,
+            "title": "Card Version",
+            "type": "integer"
+          },
+          "powertrain": {
+            "enum": [
+              "BEV",
+              "HEV",
+              "PETROL",
+              "DIESEL",
+              "CNG"
+            ],
+            "title": "Powertrain",
+            "type": "string"
+          },
+          "brand": {
+            "title": "Brand",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "variant": {
+            "default": "",
+            "title": "Variant",
+            "type": "string"
+          },
+          "maker": {
+            "default": "",
+            "title": "Maker",
+            "type": "string"
+          },
+          "segment": {
+            "default": "",
+            "title": "Segment",
+            "type": "string"
+          },
+          "chemistry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Chemistry"
+          },
+          "drivetrain": {
+            "anyOf": [
+              {
+                "enum": [
+                  "standard",
+                  "suv"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Drivetrain"
+          },
+          "tyre_size": {
+            "title": "Tyre Size",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/CardSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "figures": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CardFigure"
+            },
+            "title": "Figures",
+            "type": "object"
+          },
+          "real_world": {
+            "items": {
+              "$ref": "#/components/schemas/CardFigure"
+            },
+            "title": "Real World",
+            "type": "array"
+          },
+          "selection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CardFigure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "powertrain",
+          "brand",
+          "model",
+          "tyre_size",
+          "sources",
+          "figures"
+        ],
+        "title": "VehicleCardRequest",
         "type": "object"
       },
       "AnnotationRequest": {

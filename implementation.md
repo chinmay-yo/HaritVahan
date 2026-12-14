@@ -5,7 +5,7 @@ What each HaritVahan feature does, how it is built, and which tests prove it. Fe
 - [1. System at a glance](#1-system-at-a-glance)
 - [2. P0 features](#2-p0-features)
 - [3. P1 features](#3-p1-features)
-- [4. Cars section (P2, ADR-0014)](#4-cars-section-p2-adr-0014)
+- [4. Cars section (P2, ADR-0014; adding a car, ADR-0015)](#4-cars-section-p2-adr-0014)
 - [5. Workbench interface](#5-workbench-interface)
 - [6. Non-functional requirements](#6-non-functional-requirements)
 - [7. Bloomberg patterns adopted and dropped](#7-bloomberg-patterns-adopted-and-dropped)
@@ -259,6 +259,38 @@ The phase palette and the sequential teal ramp were validated for colour-vision 
 - Web tests in `modules/cars/carsData.test.ts`.
 - Browser test `test_cars_section_compares_explains_and_scores_recyclability`; the accessibility sweep now includes the four Cars tabs.
 
+### Adding a car (ADR-0015)
+
+**What.** "Add a car" in the Cars header opens a four-step dialog: The car, Sources, Figures, Check and add. The car then joins every view of the comparison, marked "Added". The ten curated cars and their results do not change. The same thing works through the API, or by dropping in a car card, a small JSON file that can be downloaded blank, saved from a draft or exported from an added car.
+
+**How.**
+
+- **Card to recipe.** `lca_core/vehicles/drafts.py` turns a card into a recipe entry like a curated car's, plus value records and new source records:
+  - The kind of each document sets its provenance class. New sources start as PENDING_APPROVAL.
+  - Units are converted with a recorded scale (PS, hp, cc).
+  - Tyres, fluids, gearbox or driveline, a hybrid's power electronics and its battery mass come from the assumptions register.
+  - Without a real-world figure, the claimed figure is divided by the curated cars' claimed-to-real ratio and flagged ASSUMPTION.
+  - Problems come back as `{step, field, message}` in plain words.
+- **Storage.** Added cars are stored in the `user_vehicles` table, with ADD_VEHICLE, ADD_SOURCE and ARCHIVE_VEHICLE in the audit log.
+- **The model.** `lca_core/vehicles` takes added cars as an `extra` layer: canonical JSON, which doubles as the cache key. `fleet(extra)` is the curated cars followed by the added ones. Values are looked up first in the register, then in an overlay of the added cars' values. Each added car draws its Monte Carlo inputs from its own random stream, seeded by the run seed and its id, so the curated cars' draws, results and caches are untouched. `preview()` computes a car's result as if it were added, without storing it.
+- **API.**
+  - `GET /api/v1/vehicles/card-template` returns what a card asks for.
+  - `POST /api/v1/vehicles/check` checks a card and previews it, storing nothing.
+  - `POST /api/v1/vehicles` adds a car and `POST /api/v1/vehicles/{id}/archive` removes one. Both are edits, protected like the other edits.
+  - `GET /api/v1/vehicles/{id}/card` exports a card.
+  - Contracts: `VehicleCardTemplate`, `VehicleCardCheck`, `VehicleCardExport`. Car payloads gain `origin` and `added`.
+- **UI.**
+  - `modules/cars/AddCarDialog.tsx` and `carCard.ts` hold the form state and the client checks. `carCard.ts` uses the field names the API uses, so both sets of problems show beside the same field.
+  - The check step draws where the car lands among the others on a dot strip, then its phase split, recyclability and body share.
+  - `AddedCar.tsx` shows an added car's pending sources, downloads its card and removes it, after a confirmation.
+
+**Tests.**
+
+- `tests/unit/test_vehicle_cards.py` (15 tests): a card for every powertrain builds a car the model accepts; generic parts and unit conversions; mean and range of real-world figures; the peer-ratio rule; problems by step and field; name, id and range guards; citing a register source; that adding a car never changes a curated car's result, including its Monte Carlo statistics; and that the web fixture matches the template.
+- `tests/integration/test_added_cars.py` (3 tests): checking stores nothing; an added car joins the catalogue, comparison, detail and network and can be exported, removed and added again; read-only mode and the bearer token apply.
+- `modules/cars/carCard.test.ts` (9 web tests).
+- Browser test `test_adding_a_car_checks_it_shows_where_it_lands_and_can_be_removed`. The accessibility sweep includes the dialog.
+
 ## 5. Workbench interface
 
 **Design system (agents.md §7.3, ADR-0012 and ADR-0013).** One token layer (`apps/web/src/styles/tokens.css`) defines type (Fira Sans for every word, Bitter for figures, a Devanagari subset for the wordmark), spacing, radii by hierarchy, motion and colour roles for the Paper and Night themes: a calm green-grey page, white cards with a hairline and 14 px radius, shadows only on floating layers, and harit green (`#1D6A4A`) for actions. Provenance colours are "dyes" paired with textures (solid, hatched, dotted, cross-hatched) and codes; statuses are inspection stamps (glyph, border style, word). Contrast, including the network link colour, is unit-tested.
@@ -271,7 +303,7 @@ The phase palette and the sequential teal ramp were validated for colour-vision 
 
 **Feature modules** (`apps/web/src/modules/`): overview, study (list, tabbed study panel, wizard), inventory (network and table tabs, import and manual-entry dialogs), network, provenance, scenarios, results, validation, cars, methodology, plus `common/` for domain vocabulary shared by modules (import check, distribution strip, interval strip). Modules import primitives; primitives never import modules.
 
-**Global state.** `app/router.ts` makes the hash URL the single source of truth for page, study, scenario, shared filters, tabs, open dialogs (`new=1`, `panel=import|add`) and the open drawer. `app/workbench.tsx` derives the study context and shares the deterministic run, Monte Carlo run and validation across pages; `services/query.ts` deduplicates requests and invalidates after edits.
+**Global state.** `app/router.ts` makes the hash URL the single source of truth for page, study, scenario, shared filters, tabs, open dialogs (`new=1`, `panel=import|add`, and `add=1` on Cars) and the open drawer. `app/workbench.tsx` derives the study context and shares the deterministic run, Monte Carlo run and validation across pages; `services/query.ts` deduplicates requests and invalidates after edits.
 
 **States and motion.** Every query-backed panel handles loading, empty, error and (for Monte Carlo) stale states. The network's particle flow is the only continuous animation: it has a pause button (WCAG 2.2.2) and stops under `prefers-reduced-motion`, as do the short draw-in and bar-grow transitions.
 
@@ -308,9 +340,9 @@ Dropped (agents.md §3.2): market data, trading, portfolios, news feeds, charger
 
 | Command | Covers |
 |---|---|
-| `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | unit, contract, integration, regression, security/licence, performance (183 tests: 29 for the supply-chain network, 35 for the cars module) |
-| `HV_E2E=1 python3 -m pytest -q tests/e2e` | 18 browser tests: overview priorities, journeys A–E (journey A through the wizard), blocked comparison, drill-down, shared filters, Monte Carlo, export, command palette, supply-chain network (flow, pause, drill-down, keyboard, table view, domestic cells, filter dimming), wizard file check, failed import, synthetic labels, themes, accessibility basics (Cars tabs included), keyboard, layouts at 1920/1280/390 px, and the Cars section (compare, grid switch, payback, component network, recyclability, sources) |
-| `cd apps/web && npm run typecheck && npm test` | strict TypeScript; 22 tests: formatting, scales, provenance vocabulary, routing, CSV, network layout (columns, grouping, link widths, shrink floor, highlight paths, hover-card placement), label fitting, and the cars helpers (settings, grouping, default comparison car, payback wording, heat-map steps, computed findings) |
+| `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | unit, contract, integration, regression, security/licence, performance (201 tests: 29 for the supply-chain network, 35 for the cars module, 18 for adding cars) |
+| `HV_E2E=1 python3 -m pytest -q tests/e2e` | 19 browser tests: overview priorities, journeys A–E (journey A through the wizard), blocked comparison, drill-down, shared filters, Monte Carlo, export, command palette, supply-chain network (flow, pause, drill-down, keyboard, table view, domestic cells, filter dimming), wizard file check, failed import, synthetic labels, themes, accessibility basics (Cars tabs included), keyboard, layouts at 1920/1280/390 px, the Cars section (compare, grid switch, payback, component network, recyclability, sources), and adding a car (missing fields, provenance by kind of source, the check, a dropped card, a duplicate, removal) |
+| `cd apps/web && npm run typecheck && npm test` | strict TypeScript; 31 tests: formatting, scales, provenance vocabulary, routing, CSV, network layout (columns, grouping, link widths, shrink floor, highlight paths, hover-card placement), label fitting, the cars helpers (settings, grouping, default comparison car, payback wording, heat-map steps, computed findings) and car cards (reading typed numbers, figures per powertrain, card round trip, switching powertrain, source labels, missing fields by step, card files) |
 
 The mandatory scientific tests in agents.md §8.2 map to: units (`test_units.py`), functional-unit block (`test_validation.py`, e2e), boundary and EOL (`test_engine.py`), provenance completeness and originals (`test_models.py`, `test_importer_and_versioning.py`), Monte Carlo reproducibility (`test_montecarlo.py`), grid direction both ways (`test_engine.py`, `GRID_DIRECTION`), mass balance (`test_validation.py`), benchmark matching (`test_validation.py`), share reconciliation (`test_engine.py`), missing values not zero (`test_engine.py`), ingestion safety (integration), exports match (`test_export_reconciliation.py`).
 
@@ -322,3 +354,4 @@ The mandatory scientific tests in agents.md §8.2 map to: units (`test_units.py`
 4. Rail freight needs a traceable Indian factor.
 5. Brightway/openLCA adapter and licensed background data, more impact categories, document full-text search and citation-grounded summaries, user roles.
 6. Cars: teardown or manufacturer mass data in place of templates, maker-specific assembly energy, battery replacement and degradation, and a state-level grid choice for charging.
+7. Added cars: a review step that approves an added car's pending sources and promotes it into the curated list from the interface (today the export is copied into the reference data by hand).

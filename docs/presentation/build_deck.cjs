@@ -111,7 +111,7 @@ const base = D.baseline.total;
 const prov = Object.fromEntries(D.baseline.prov.map(([k, sh]) => [k, sh]));
 const provDom = Object.fromEntries(D.domestic_prov.map(([k, sh]) => [k, sh]));
 // Test counts at the release commit (docs/verification.md).
-const TESTS = { python: 183, browser: 18, web: 22 };
+const TESTS = { python: 201, browser: 19, web: 31 };
 TESTS.total = TESTS.python + TESTS.browser + TESTS.web;
 
 // ===================================================================== 1. Title
@@ -427,9 +427,9 @@ s.addText("Ten popular cars, cradle to grave: on today's\ngrid, the electricity 
     text(s, n, { x: 8.2, y, w: 4.53, h: 0.5, fontSize: 26, bold: true, fontFace: THEME.headFontFace, color: C.accent1, valign: "bottom" });
     text(s, l, { x: 8.2, y: y + 0.52, w: 4.53, h: 0.62, fontSize: SMALL, color: C.text2 });
   });
-  text(s, `Screening estimates from public specifications, road tests and generic component templates, not verified results for these models. ${K.runs.toLocaleString("en-IN")} Monte Carlo runs; every input traces to the source register; the model's three plausibility checks pass.`,
+  text(s, `Screening estimates from public specifications, road tests and generic component templates, not verified results for these models. ${K.runs.toLocaleString("en-IN")} Monte Carlo runs; every input traces to the source register. Any other car can be added in the workbench from its published figures, checked before it is saved.`,
     { x: X0, y: 6.45, w: CW, h: 0.5, fontSize: NOTE, color: C.text2 });
-  s.addNotes(`We ran the same life-cycle method on ten of India's most popular cars: five electric cars from five brands, the two best-selling strong hybrids, and the best-selling petrol, diesel and CNG cars, from making every component and the battery to driving 1.5 lakh kilometres and servicing. On today's grid, at ${K.grid.today.toFixed(2)} kilograms per kilowatt-hour at the plug, the ${lowOther.name} and the petrol Swift come out lowest; every electric car pays back its battery against the diesel SUV within ${km(worstPay)}. On rooftop solar every electric car is lowest by far. So the grid, not the car, decides the comparison. Each car also opens as a component network, and gets a recyclability index out of ten. These are screening estimates, and the workbench says so.`);
+  s.addNotes(`We ran the same life-cycle method on ten of India's most popular cars: five electric cars from five brands, the two best-selling strong hybrids, and the best-selling petrol, diesel and CNG cars, from making every component and the battery to driving 1.5 lakh kilometres and servicing. On today's grid, at ${K.grid.today.toFixed(2)} kilograms per kilowatt-hour at the plug, the ${lowOther.name} and the petrol Swift come out lowest; every electric car pays back its battery against the diesel SUV within ${km(worstPay)}. On rooftop solar every electric car is lowest by far. So the grid, not the car, decides the comparison. Each car also opens as a component network, and gets a recyclability index out of ten. Any other car can be added in a few minutes: you enter its published figures with their sources, the workbench checks them and shows where the car lands, and the ten curated results do not move. These are screening estimates, and the workbench says so.`);
 }
 
 // ===================================================================== 14. Drill-down and export
@@ -477,11 +477,11 @@ text(s, "Dependencies point inward: UI, typed client, API, domain. The engine im
 card(s, 9.0, TOP, 3.73, 4.61, HEX.white, HEX.rule);
 text(s, "Contracts and records", { x: 9.2, y: 1.75, w: 3.35, h: 0.4, fontSize: 16, bold: true, fontFace: THEME.headFontFace });
 text(s, [
-  { text: "22 JSON Schemas checked against live API responses", options: { bullet: true, breakLine: true } },
+  { text: "25 JSON Schemas checked against live API responses", options: { bullet: true, breakLine: true } },
   { text: "OpenAPI 3.1 at /api/v1/openapi.json", options: { bullet: true, breakLine: true } },
   { text: "Runs keyed by input hash: same inputs, same snapshot", options: { bullet: true, breakLine: true } },
   { text: "Append-only audit log and version diff for every study", options: { bullet: true, breakLine: true } },
-  { text: "14 architecture decision records", options: { bullet: true, breakLine: true } },
+  { text: "15 architecture decision records", options: { bullet: true, breakLine: true } },
   { text: "Work orders that let another team or AI agent continue a module", options: { bullet: true, breakLine: true } },
   { text: "Generated data dictionary and source register", options: { bullet: true } },
 ], { x: 9.2, y: 2.25, w: 3.38, h: 3.85, color: C.text2, paraSpaceAfter: 9 });
@@ -578,7 +578,7 @@ const crit = [["Criterion", "Weight", "Where it shows in the build"],
   ["Relevance and usability", "20%", "India-specific electricity correction, cell origin and BWMR end of life; a nine-section workbench with an animated supply-chain network, a guided study wizard, ten popular cars compared cradle to grave with a recyclability index, drill-down to sources and six export formats"],
   ["Innovation", "15%", "Contribution-weighted provenance shares at factor-component level; pedigree-driven Monte Carlo; data uncertainty kept apart from scenario spread"],
   ["Scalability", "10%", "New data is a register entry, not code; versioned contracts; a calculation adapter for Brightway; container and serverless deployment"],
-  ["Presentation", "10%", "This deck, methodology and implementation documents, 14 decision records, a generated data dictionary and source register, 26 screenshots"]];
+  ["Presentation", "10%", "This deck, methodology and implementation documents, 15 decision records, a generated data dictionary and source register, 28 screenshots"]];
 s.addTable(crit.map((r, i) => r.map((c, j) => ({ text: c, options: { bold: i === 0 || j === 0, align: j === 1 ? "center" : "left", color: i === 0 ? HEX.white : (j === 1 ? HEX.harit : HEX.ink), fill: { color: i === 0 ? HEX.ink2 : i % 2 ? HEX.white : HEX.paper } } }))), {
   x: X0, y: TOP, w: CW, colW: [2.9, 1.0, 8.23], fontSize: BODY, fontFace: THEME.bodyFontFace, border: { type: "solid", pt: 0.5, color: HEX.rule }, rowH: [0.42, 0.62, 0.62, 0.62, 0.62, 0.62, 0.62], valign: "middle", margin: [0.03, 0.1, 0.03, 0.1], objectName: "criteria-table" });
 text(s, "Changes from the Round 1 plan, each recorded as a decision: a React workbench instead of Streamlit or Dash (ADR-0006), and an in-house engine behind an adapter instead of openLCA or Brightway, because no licensed database was used (ADR-0004, ADR-0005).",

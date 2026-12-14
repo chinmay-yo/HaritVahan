@@ -231,3 +231,13 @@ Scenario-level assumptions (for example the illustrative 0.2 kgCO₂e/kWh low-ca
 - The decarbonising rate after 2030 is an assumption.
 - Every value is traceable through `data/reference/vehicles.json` to the [source register](source-register.md). Values from the team's assumptions register are flagged ASSUMPTION.
 
+<a id="added-cars"></a>
+**Adding a car (ADR-0015).** Anyone can add a car to the comparison from the Cars section ("Add a car") or the API (`POST /api/v1/vehicles`). A car card gives the car, the documents its figures come from, and each figure with its unit and where in the source it appears. The card is turned into the same kind of recipe as a curated car:
+
+- **Provenance.** The kind of document sets the class. The maker's Indian page and an independent Indian road test are Indian Primary, an Indian listing or owner reports Indian Adapted, and an overseas source or sister model Global Proxy. New sources are stored as PENDING_APPROVAL.
+- **Generic parts.** Tyres, fluids, the gearbox or driveline, a hybrid's power electronics and its battery mass come from the assumptions register.
+- **Real-world use.** The mean of up to two measurements is used. With none, the claimed figure is divided by the curated cars' claimed-to-real ratio, 1.39 for electric cars and 1.27 for hybrids and combustion cars, and flagged ASSUMPTION.
+- **Checks.** Plausible ranges, a unique name and the CAR-GLIDER body share (50–90%) are checked before saving. `POST /api/v1/vehicles/check` previews the result without storing anything.
+
+Added cars are kept in the workbench database, outside the reference data, and are marked "Added" on the page. Each draws its Monte Carlo inputs from its own random stream, so adding or removing a car never changes a curated car's result. To make an added car permanent, export its card (`GET /api/v1/vehicles/{id}/card`) and move its sources and entry into `sources.json` and `vehicles.json`.
+

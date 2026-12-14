@@ -18,3 +18,4 @@ Short records of choices that are hard to reverse or surprising without context.
 | [0012](ADR-0012-design-language.md) | "Dyed data" design language: provenance as colour + texture + code |
 | [0013](ADR-0013-calmer-layout-network-and-wizard.md) | Calmer layout, an animated supply-chain network and a five-step study wizard |
 | [0014](ADR-0014-cars-module.md) | A Cars section: screening cradle-to-grave comparison of ten popular cars, by component, with a recyclability index |
+| [0015](ADR-0015-adding-cars.md) | Adding a car in the workbench from a checked car card, without changing the curated cars |

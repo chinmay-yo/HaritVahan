@@ -1,14 +1,14 @@
 # Verification record
 
-Manual verification against the running application (agents.md §8.4), with the automated evidence for each P0 feature. Recorded on 14 Dec 2026 against commit `main` (re-run after the interface redesign of ADR-0013 and again after adding the Cars section of ADR-0014) with a fresh database (seeded studies `ST-LFP-CASE`, `ST-NMC811-VARIANT`, `ST-PT-SYNTHETIC`). Screenshots are in [`docs/screenshots/`](screenshots).
+Manual verification against the running application (agents.md §8.4), with the automated evidence for each P0 feature. Recorded on 14 Dec 2026 against commit `main` (re-run after the interface redesign of ADR-0013, after adding the Cars section of ADR-0014, and after adding cars in the workbench, ADR-0015) with a fresh database (seeded studies `ST-LFP-CASE`, `ST-NMC811-VARIANT`, `ST-PT-SYNTHETIC`). Screenshots are in [`docs/screenshots/`](screenshots).
 
 ## Automated evidence
 
 | Suite | Command | Result |
 |---|---|---|
-| Python: unit, contract, integration, regression, security, performance | `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | 183 passed (e2e module skipped unless enabled) |
-| Browser journeys (Playwright + Chrome) | `HV_E2E=1 python3 -m pytest -q tests/e2e` | 18 passed |
-| Front-end unit tests | `cd apps/web && npm test` | 22 passed |
+| Python: unit, contract, integration, regression, security, performance | `HV_NO_AUTOAPP=1 python3 -m pytest -q tests` | 201 passed (e2e module skipped unless enabled) |
+| Browser journeys (Playwright + Chrome) | `HV_E2E=1 python3 -m pytest -q tests/e2e` | 19 passed |
+| Front-end unit tests | `cd apps/web && npm test` | 31 passed |
 | Type check | `cd apps/web && npm run typecheck` | 0 errors |
 | Reference data reproducible | `python3 scripts/build_reference_data.py && git diff --exit-code data/reference` | no drift |
 
@@ -43,6 +43,16 @@ Manual verification against the running application (agents.md §8.4), with the 
 | End of life: indices from 7.7 to 7.9 out of 10. Recovered and lost mass is shown by material (Windsor: 1,169 of 1,495 kg recovered). The −1.60 t credit is shown beside the totals and never subtracted from them. | `test_recyclability_index_is_a_mass_ratio_out_of_ten`, browser test | 25-cars-end-of-life |
 | Sources and method: every input carries a provenance class, a status and its source, and none shows as unresolved. The claimed-to-real-world step is shown. CAR-COMPOSITION, CAR-GLIDER and CAR-RECONCILE pass. | `test_every_vehicle_number_points_into_the_source_register`, `test_every_resolved_value_carries_a_provenance_class` | 26-cars-sources |
 
+### Adding a car (ADR-0015)
+
+| What was checked by hand | Automated tests | Screenshot |
+|---|---|---|
+| "Add a car" opens four steps. Next on an empty step names what is missing and moves focus to it. Choosing what kind of document a source is changes its provenance badge (maker's page Indian Primary, listing Indian Adapted). | browser test `test_adding_a_car_checks_it_shows_where_it_lands_and_can_be_removed`, `carCard.test.ts` | 27-cars-add-figures |
+| Figures are typed in the source's units (82 PS, 1,250 kg, 1197 cc), with the plausible range shown. Out-of-range values, missing sources and missing locators come back in plain words beside their fields. | `test_problems_are_reported_in_plain_words_by_step`, `test_units_are_converted_and_the_conversion_is_shown` | 27-cars-add-figures |
+| The check previews the example car at 194 g CO₂e/km, 5th lowest of 11, with its phase split, recyclability 7.8/10 and body share 76%, before anything is stored. The catalogue and the source register are unchanged by the check. | `test_checking_a_card_previews_the_result_and_stores_nothing` | 28-cars-add-check |
+| After adding, the car is marked Added in the strip and appears in every tab. The ten curated cars keep the same totals and Monte Carlo ranges. Its new sources are in the register as Pending approval. | `test_an_added_car_joins_every_view_and_can_be_removed`, `test_adding_a_car_never_changes_a_curated_cars_result` | — |
+| A downloaded card dropped back in goes straight to the check, which refuses a duplicate name and links back to the step to fix. Removing the car takes it out of every view; the audit log keeps the record. Read-only mode refuses adding and removing but still allows checking. | browser test, `test_adding_and_removing_cars_follow_the_edit_rules` | — |
+
 ## UI verification (features.md §12.2)
 
 - Loading, empty, error and stale states: Overview without a Monte Carlo run shows an empty state with a run action; a changed version marks the Monte Carlo result stale; API failures render an error with code and retry (component examples at `#/components`).
@@ -61,7 +71,7 @@ Manual verification against the running application (agents.md §8.4), with the 
 |---|---|
 | Describes itself as an India-adjusted LCA workbench, not an EV infrastructure terminal | Page title, Overview header and README; no charging or fleet features |
 | Product system, functional unit, boundary, method and scenario are obvious | Top bar and context chips on every page (screenshots 01, 15) |
-| One complete case study runs end to end | Browser journeys A–E (`tests/e2e`), 18 browser tests passed |
+| One complete case study runs end to end | Browser journeys A–E (`tests/e2e`), 19 browser tests passed |
 | Every exchange has source and provenance status or a documented gap | Importer rules (`MISSING_CLASS`, `MISSING_SOURCE`, `PROXY_WITHOUT_REASON`, `UNRESOLVED_NO_REASON`); X20 listed as unresolved with a first data target |
 | CEA edition, FY, unit and delivery adjustment are visible | Context bar grid factor, electricity panel, Methodology page |
 | Cell origin and freight assumptions are explicit | Scenario builder settings; assumed distances and the unresolved rail factor labelled |
