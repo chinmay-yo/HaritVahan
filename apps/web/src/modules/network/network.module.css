@@ -10,7 +10,7 @@
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes fade { from { opacity: 0; } }
 
-.dotLight { fill: var(--flow-dot); opacity: .9; }
+.dotLight { fill: var(--flow-dot); opacity: .95; filter: drop-shadow(0 0 3px var(--energy)); }
 .dotDark { fill: var(--chart-mark); opacity: .55; }
 .particles .dim { opacity: .08; }
 
@@ -21,7 +21,9 @@
 .node:hover .box, .nodeHover .box { stroke: var(--ink-2); }
 .node:focus-visible .box { stroke: var(--focus); stroke-width: 2.5; }
 .k_hub .box { fill: var(--sheet-sunk); stroke: var(--ink-2); stroke-width: 1.4; }
-.k_gate .box { fill: var(--harit-tint); stroke: var(--harit); stroke-width: 1.6; }
+.k_gate .box { fill: var(--harit-tint); stroke: var(--harit); stroke-width: 1.8; filter: drop-shadow(0 0 7px var(--glow)); animation: gatePulse 2.8s ease-in-out infinite; }
+@keyframes gatePulse { 50% { filter: drop-shadow(0 0 2px var(--glow)); } }
+.k_hub .box { filter: drop-shadow(0 2px 6px color-mix(in srgb, var(--energy) 22%, transparent)); }
 .k_gate .icon, .k_gate .title { color: var(--harit); fill: var(--harit); }
 .ghost .box { fill: var(--sheet); stroke: var(--rule-strong); stroke-dasharray: 4 3; }
 .ghost .title, .ghost .sub { fill: var(--muted); }
@@ -66,4 +68,5 @@
 @media (prefers-reduced-motion: reduce) {
   .link { stroke-dashoffset: 0; animation: none; }
   .enter { animation: none; }
+  .k_gate .box { animation: none; }
 }

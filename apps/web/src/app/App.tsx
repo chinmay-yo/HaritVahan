@@ -1,6 +1,6 @@
 // Application root: providers, shell, page routing, drill-down host and global keyboard shortcuts.
 import { useCallback, useEffect, useState } from "react";
-import { AppShell, Button, DetailDrawer, Icon, ToastProvider } from "../components";
+import { AppShell, Button, ChargeSplash, DetailDrawer, Icon, ToastProvider } from "../components";
 import { CarsPage } from "../modules/cars/CarsPage";
 import { ComponentGallery } from "../modules/gallery/ComponentGallery";
 import { ExchangeDrawer } from "../modules/inventory/ExchangeDrawer";
@@ -101,6 +101,7 @@ export function App() {
     <WorkbenchProvider>
       <ToastProvider>
         <Shell />
+        <ChargeSplash />
       </ToastProvider>
     </WorkbenchProvider>
   );

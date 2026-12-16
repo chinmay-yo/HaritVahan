@@ -4,6 +4,9 @@
  * slate (Global Proxy, dotted), rani pink (Synthetic, cross-hatched). Dyes are the only saturated data colours;
  * harit green is reserved for actions, the active section and PASS.
  * Type: Fira Sans for words, Bitter for figures.
+ * EV theme: "Daylight" (paper) is leaf green and sky on white; "Cockpit" (night) is an EV instrument cluster, deep
+ * teal-black with charged green and cyan energy. --energy and --energy-2 are the charge colours for motion and glow only;
+ * they never carry data. The provenance dyes are unchanged.
  */
 @font-face { font-family: "Fira Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/fonts/fira-sans-regular.woff") format("woff"); }
 @font-face { font-family: "Fira Sans"; font-weight: 400; font-style: italic; font-display: swap; src: url("../assets/fonts/fira-sans-italic.woff") format("woff"); }
@@ -40,21 +43,25 @@
 
 /* ---------- Paper (light) ---------- */
 :root, [data-theme="paper"] {
-  --paper: #F3F5F2;          /* page */
+  --paper: #EEF6F2;          /* page: morning mint */
   --sheet: #FFFFFF;          /* cards */
-  --sheet-sunk: #F5F7F4;     /* inset areas, table headers */
-  --ink: #16201C;            /* text */
-  --ink-2: #3A4743;
-  --muted: #5B6A64;
-  --rule: #E1E6E2;           /* hairlines */
-  --rule-strong: #C2CBC5;
-  --harit: #1D6A4A;          /* actions, active section, PASS */
-  --harit-tint: #E2F0E7;
+  --sheet-sunk: #F2F8F5;     /* inset areas, table headers */
+  --ink: #0E1F19;            /* text */
+  --ink-2: #2E4540;
+  --muted: #4F645D;
+  --rule: #DAE8E0;           /* hairlines */
+  --rule-strong: #B5CBBF;
+  --harit: #08694A;          /* actions, active section, PASS */
+  --harit-tint: #DBF2E6;
   --on-harit: #FFFFFF;
-  --on-ink: #F4F7F4;
-  --focus: #1D6A4A;
-  --rail-bg: #F3F5F2;        /* sidebar sits on the page tint */
-  --rail-ink: #16201C;
+  --on-ink: #F2F8F5;
+  --focus: #08694A;
+  --rail-bg: #E6F2EB;        /* sidebar: a deeper leaf wash */
+  --rail-ink: #0E1F19;
+  --energy: #0C9F7B;         /* charge green: motion and glow only */
+  --energy-2: #0B8DB0;       /* charge cyan */
+  --energy-soft: #D3F1E8;
+  --asphalt: #33413C;         /* the Cars road */
 
   --dye-ip: #2E3F95;         /* Indian Primary — indigo */
   --dye-ia: #AD7A0B;         /* Indian Adapted — haldi (≥3:1 on sheet and tint) */
@@ -62,11 +69,11 @@
   --dye-syn: #B8215E;        /* Synthetic — rani pink */
   --dye-ip-tint: #E3E7F6; --dye-ia-tint: #F7EED8; --dye-gp-tint: #E7EAED; --dye-syn-tint: #F8E3EC;
 
-  --st-pass: #1D6A4A; --st-warn: #9A4A0B; --st-fail: #B42318; --st-info: #5B6A64;
-  --st-pass-tint: #E2F0E7; --st-warn-tint: #FBEEDD; --st-fail-tint: #FBE4E1; --st-info-tint: #ECEFED;
+  --st-pass: #08694A; --st-warn: #9A4A0B; --st-fail: #B42318; --st-info: #4F645D;
+  --st-pass-tint: #DBF2E6; --st-warn-tint: #FBEEDD; --st-fail-tint: #FBE4E1; --st-info-tint: #E8F0EC;
 
-  --chart-bar: #3A4743; --chart-bar-2: #8E9C96; --chart-grid: #E4E9E5; --chart-mark: #16201C;
-  --flow-link: #87938D;      /* network links (neutral; dyes stay on the nodes); ≥3:1 on sheet */
+  --chart-bar: #2E4540; --chart-bar-2: #86A096; --chart-grid: #E1ECE6; --chart-mark: #0E1F19;
+  --flow-link: #6F8F85;      /* network links (neutral teal-grey; dyes stay on the nodes); ≥3:1 on sheet */
   /* Cars module (ADR-0014): life-cycle phases. Hues sit clear of the provenance dyes and status colours;
      validated with the dataviz palette checks (adjacent CVD ΔE 18.8, normal 27.7). Lavender and sky are below 3:1
      on white, so every phase chart carries a legend, value labels and a table view. */
@@ -74,41 +81,57 @@
   /* sequential teal for magnitudes (heat map, probabilities), light to dark */
   --seq-1: #E6F4F1; --seq-2: #B9E1D9; --seq-3: #7CC4B6; --seq-4: #34998A; --seq-5: #0F6B5E;
   --flow-dot: #FFFFFF;       /* particles travelling along links */
-  --shadow-drawer: -16px 0 40px rgba(22, 32, 28, 0.12);
-  --shadow-float: 0 16px 40px rgba(22, 32, 28, 0.16), 0 2px 6px rgba(22, 32, 28, 0.06);
-  --backdrop: rgba(22, 32, 28, 0.36);
+  --shadow-drawer: -16px 0 40px rgba(14, 31, 25, 0.12);
+  --shadow-float: 0 16px 40px rgba(14, 31, 25, 0.16), 0 2px 6px rgba(14, 31, 25, 0.06);
+  --shadow-card: 0 1px 2px rgba(14, 31, 25, 0.04), 0 8px 24px -12px rgba(8, 105, 74, 0.18);
+  --glow: rgba(12, 159, 123, 0.35);
+  --page-art:
+    radial-gradient(1100px 520px at 88% -12%, rgba(11, 141, 176, 0.13), transparent 70%),
+    radial-gradient(900px 480px at -8% 108%, rgba(12, 159, 123, 0.14), transparent 70%);
+  --backdrop: rgba(14, 31, 25, 0.36);
 }
 
 /* ---------- Night (dark) ---------- */
 [data-theme="night"] {
-  --paper: #0D111B;
-  --sheet: #151A27;
-  --sheet-sunk: #111624;
-  --ink: #E6E9F2;
-  --ink-2: #C5CAD9;
-  --muted: #98A1B7;
-  --rule: #252C3E;
-  --rule-strong: #3F4862;
-  --harit: #5CC497;
-  --harit-tint: #15302A;
-  --on-harit: #0D111B;
-  --on-ink: #10131F;
-  --focus: #5CC497;
-  --rail-bg: #0D111B;
-  --rail-ink: #E6E9F2;
+  --paper: #061117;          /* cockpit black-teal */
+  --sheet: #0B1A21;
+  --sheet-sunk: #08151B;
+  --ink: #E2F3EE;
+  --ink-2: #BDD6CF;
+  --muted: #8DA8A1;
+  --rule: #173039;
+  --rule-strong: #2B4E58;
+  --harit: #3DDC97;          /* charged green */
+  --harit-tint: #0E3026;
+  --on-harit: #04110C;
+  --on-ink: #061117;
+  --focus: #3DDC97;
+  --rail-bg: #040D12;
+  --rail-ink: #E2F3EE;
+  --energy: #3DDC97;
+  --energy-2: #22D3EE;
+  --energy-soft: #0E3026;
+  --asphalt: #12242B;
 
   --dye-ip: #8B9BFF; --dye-ia: #E5B53D; --dye-gp: #A2ABB7; --dye-syn: #F0679E;
-  --dye-ip-tint: #232A4F; --dye-ia-tint: #3A3018; --dye-gp-tint: #262C38; --dye-syn-tint: #3D1E2D;
+  --dye-ip-tint: #232A4F; --dye-ia-tint: #3A3018; --dye-gp-tint: #24303A; --dye-syn-tint: #3D1E2D;
 
-  --st-pass: #5CC497; --st-warn: #F0A050; --st-fail: #FF7A6E; --st-info: #98A1B7;
-  --st-pass-tint: #15302A; --st-warn-tint: #3A2812; --st-fail-tint: #3B1A18; --st-info-tint: #1E2436;
+  --st-pass: #3DDC97; --st-warn: #F0A050; --st-fail: #FF7A6E; --st-info: #8DA8A1;
+  --st-pass-tint: #0E3026; --st-warn-tint: #3A2812; --st-fail-tint: #3B1A18; --st-info-tint: #13242B;
 
-  --chart-bar: #C5CAD9; --chart-bar-2: #6C7590; --chart-grid: #232A3C; --chart-mark: #E6E9F2;
-  --flow-link: #5F6A88;
+  --chart-bar: #BDD6CF; --chart-bar-2: #5D7F86; --chart-grid: #15303A; --chart-mark: #E2F3EE;
+  --flow-link: #3D8089;
   --phase-battery: #0A8E7A; --phase-vehicle: #B188DF; --phase-use: #1B6AB6; --phase-maint: #35AFC9;
   --seq-1: #18302E; --seq-2: #1E4B45; --seq-3: #2A7568; --seq-4: #3FA390; --seq-5: #86D6C5;
-  --flow-dot: #E6E9F2;
-  --shadow-drawer: -16px 0 40px rgba(0, 0, 0, 0.5);
-  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
-  --backdrop: rgba(4, 6, 12, 0.6);
+  --flow-dot: #9BFFE0;
+  --shadow-drawer: -16px 0 40px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(61, 220, 151, 0.10);
+  --shadow-card: 0 0 0 1px rgba(61, 220, 151, 0.04), 0 10px 30px -14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --glow: rgba(61, 220, 151, 0.55);
+  --page-art:
+    radial-gradient(1000px 520px at 90% -14%, rgba(34, 211, 238, 0.12), transparent 70%),
+    radial-gradient(900px 520px at -10% 110%, rgba(61, 220, 151, 0.12), transparent 70%),
+    linear-gradient(rgba(61, 220, 151, 0.035) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(90deg, rgba(61, 220, 151, 0.035) 1px, transparent 1px) 0 0 / 36px 36px;
+  --backdrop: rgba(2, 6, 9, 0.65);
 }

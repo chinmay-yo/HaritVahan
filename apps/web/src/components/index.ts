@@ -1,5 +1,7 @@
 // Public API of the shared, domain-neutral component layer. Feature modules import from here only.
 export { AppShell } from "./AppShell";
+export { ChargeSplash, BatteryPack3D, EvRoadScene } from "./ev";
+export type { PackMix, ChargeSource } from "./ev";
 export type { NavItem, NavGroup } from "./AppShell";
 export { PageHeader, Panel, KpiTile } from "./layout";
 export type { PanelProps, KpiTileProps } from "./layout";

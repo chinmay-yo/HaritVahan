@@ -2,7 +2,7 @@
 // India, by phase and by component, with a recyclability index at end of life. All numbers come from lca_core.vehicles
 // through /api/v1/vehicles; settings live in the URL (?grid=&life=&car=&vs=&tab=&add=) so every view can be linked.
 // Cars added in the workbench (ADR-0015) join every view and are marked Added.
-import { Button, ErrorState, Icon, Notice, PageHeader, Panel, Segmented, Skeleton, Tabs } from "../../components";
+import { Button, ErrorState, EvRoadScene, Icon, Notice, PageHeader, Panel, Segmented, Skeleton, Tabs } from "../../components";
 import { useWorkbench } from "../../app/workbench";
 import { setQuery } from "../../app/router";
 import { fmtNum } from "../../lib/format";
@@ -51,6 +51,9 @@ export function CarsPage() {
         actions={<Button onClick={() => setQuery({ add: "1" })} disabled={wb.readOnly} testId="add-car"
           title={wb.readOnly ? "This deployment is a read-only demo: adding cars is disabled" : "Add a car to the comparison from its published figures"}>
           <Icon name="plus" size={14} />Add a car</Button>} />
+      <EvRoadScene source={grid === "solar" || grid === "decarbonising" ? grid : "today"} testId="cars-road"
+        title={cmp.data?.grid.label ?? GRID_OPTIONS.find((o) => o.value === grid)?.label ?? "Today's grid"}
+        detail={cmp.data ? `${fmtNum(cmp.data.grid.factor_kg_per_kwh, 3)} kg CO₂e per kWh at the plug` : undefined} />
       {statement && <Notice tone="info" testId="cars-statement">{statement}</Notice>}
 
       <div className={s.settings} data-testid="car-settings">

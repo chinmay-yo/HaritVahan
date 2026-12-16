@@ -1,0 +1,116 @@
+/* EV moments: charging splash, 3D battery pack, Cars road scene. Colours come from tokens (--energy*, dyes, ink). */
+
+/* ---------- charging splash ---------- */
+.splash {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; pointer-events: none;
+  background: var(--page-art), var(--paper);
+  animation: splashOut 2.3s var(--ease-out) forwards;
+}
+@keyframes splashOut { 0%, 72% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.splashInner { display: grid; justify-items: center; gap: 6px; animation: splashRise 700ms var(--ease-out) both; }
+@keyframes splashRise { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+.splashBattery { filter: drop-shadow(0 0 18px var(--glow)); margin-bottom: 10px; }
+.splashFill { transform-origin: 14px 50%; animation: fill 1.5s cubic-bezier(.4, .1, .2, 1) both .15s; }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.splashBolt { transform-origin: 109px 53px; animation: bolt 900ms ease-in-out .3s 2 alternate; }
+@keyframes bolt { to { transform: scale(1.12); } }
+.splashWord { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+.splashDeva { font-family: var(--font-deva); font-size: 16px; color: var(--muted); }
+.splashSub { margin-top: 6px; font-size: var(--fs-13); color: var(--ink-2); }
+
+/* ---------- 3D battery pack ---------- */
+.packFigure { margin: 0; display: grid; justify-items: center; gap: var(--s-1); }
+.packScene { position: relative; width: 176px; height: 150px; perspective: 720px; display: grid; place-items: center; }
+.packShadow { position: absolute; left: 22px; right: 22px; bottom: 12px; height: 26px; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow), transparent); filter: blur(4px); }
+.pack {
+  --w: 132px; --d: 84px; --h: 30px;
+  position: relative; width: var(--w); height: var(--d); transform-style: preserve-3d;
+  transform: rotateX(58deg) rotateZ(-34deg); animation: packSway 9s ease-in-out infinite alternate;
+}
+@keyframes packSway { from { transform: rotateX(58deg) rotateZ(-44deg); } to { transform: rotateX(54deg) rotateZ(-22deg); } }
+.face { position: absolute; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--harit) 55%, transparent); border-radius: 6px; }
+.top { inset: 0; transform: translateZ(calc(var(--h) / 2)); background: color-mix(in srgb, var(--sheet) 70%, var(--ink)); overflow: hidden; padding: 7px; }
+.bottom { inset: 0; transform: rotateY(180deg) translateZ(calc(var(--h) / 2)); background: var(--ink); }
+.front, .back { left: 0; width: var(--w); height: var(--h); top: calc((var(--d) - var(--h)) / 2);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--harit) 70%, var(--ink)), color-mix(in srgb, var(--harit) 35%, var(--ink))); }
+.front { transform: rotateX(-90deg) translateZ(calc(var(--d) / 2)); }
+.back { transform: rotateX(90deg) translateZ(calc(var(--d) / 2)); }
+.left, .right { top: 0; height: var(--d); width: var(--h); left: calc((var(--w) - var(--h)) / 2);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--harit) 45%, var(--ink)), color-mix(in srgb, var(--harit) 25%, var(--ink))); }
+.left { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
+.right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
+.level { position: absolute; left: 10px; top: 50%; height: 6px; margin-top: -3px; width: calc(100% - 20px); border-radius: 3px;
+  background: linear-gradient(90deg, var(--energy), var(--energy-2)); box-shadow: 0 0 8px var(--glow);
+  transform-origin: left; animation: level 3.2s ease-in-out infinite; }
+@keyframes level { 0% { transform: scaleX(.15); } 70%, 100% { transform: scaleX(1); } }
+.cells { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(3, 1fr); gap: 3px; height: 100%; }
+.cell { border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
+.cIP { background: var(--dye-ip); }
+.cIA { background: repeating-linear-gradient(135deg, var(--dye-ia) 0 2px, var(--dye-ia-tint) 2px 4px); }
+.cGP { background: radial-gradient(circle, var(--dye-gp) 1.1px, var(--dye-gp-tint) 1.4px) 0 0 / 4px 4px; }
+.cSYN { background: repeating-linear-gradient(45deg, var(--dye-syn) 0 1.5px, var(--dye-syn-tint) 1.5px 4px); }
+.sweep { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--energy-2) 55%, transparent) 48%, transparent 62%) 0 0 / 260% 100% no-repeat;
+  animation: sweep 3.2s ease-in-out infinite; mix-blend-mode: screen; }
+@keyframes sweep { from { background-position: 120% 0; } to { background-position: -40% 0; } }
+.packCaption { font-size: var(--fs-11); color: var(--muted); }
+
+/* ---------- Cars road scene ---------- */
+.road {
+  position: relative; height: 176px; overflow: hidden; border-radius: var(--r-card); border: 1px solid var(--rule);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--energy-2) 14%, var(--sheet)) 0%, var(--sheet) 62%);
+  box-shadow: var(--shadow-card);
+}
+.src_solar { background: linear-gradient(180deg, color-mix(in srgb, var(--dye-ia) 18%, var(--sheet)) 0%, var(--sheet) 62%); }
+.sky { position: absolute; inset: 0 0 52px 0; }
+.sun { position: absolute; left: 40%; top: 6px; }
+.sunRays { transform-origin: 60px 60px; animation: spin 18s linear infinite; }
+.pylon { position: absolute; left: 40%; top: 4px; }
+.turbine { position: absolute; left: calc(40% - 78px); top: 2px; }
+.blades { transform-origin: 50px 52px; animation: spin 4s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.beam { position: absolute; left: calc(40% + 66px); right: calc(9% + 238px); top: 18px; height: 90px; width: auto; overflow: visible; }
+.beamPath { fill: none; stroke: color-mix(in srgb, var(--energy) 35%, transparent); stroke-width: 3; }
+.beamPulse { fill: none; stroke: var(--energy); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 14 46;
+  filter: drop-shadow(0 0 4px var(--glow)); animation: pulse 1.1s linear infinite; }
+.src_today .beamPulse { stroke: var(--energy-2); }
+@keyframes pulse { to { stroke-dashoffset: -60; } }
+.ground { position: absolute; left: -20%; right: -20%; bottom: -70px; height: 150px; perspective: 260px; }
+.lanes {
+  position: absolute; inset: 0; transform: rotateX(62deg); transform-origin: top;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--energy) 45%, var(--asphalt)) 0 3px, transparent 3px) 0 0 / 100% 100% no-repeat,
+    var(--asphalt);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+          mask: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+}
+.lanes::after { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 60px, color-mix(in srgb, var(--sheet) 70%, transparent) 60px 90px) 0 50% / 100% 6px no-repeat;
+  animation: lanes 900ms linear infinite; }
+@keyframes lanes { to { background-position: -90px 50%; } }
+.car { position: absolute; right: 9%; bottom: 14px; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .18)); }
+.carBody { animation: bob 1.1s ease-in-out infinite alternate; }
+@keyframes bob { to { transform: translateY(-1.5px); } }
+.wheel { animation: spin .7s linear infinite; }
+.underglow { filter: drop-shadow(0 0 6px var(--glow)); animation: glow 1.6s ease-in-out infinite alternate; }
+.headlight { filter: drop-shadow(0 0 8px var(--energy-2)); }
+.port { filter: drop-shadow(0 0 5px var(--glow)); animation: glow 1.1s ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: .55; } to { opacity: 1; } }
+.roadText { position: absolute; left: var(--s-6); top: 16px; display: grid; gap: 2px; max-width: calc(40% - 48px); }
+.roadLabel { font-size: var(--fs-12); color: var(--ink-2); }
+.roadTitle { font-size: var(--fs-19); font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+.roadDetail { font-size: var(--fs-12); color: var(--ink-2); }
+
+@media (max-width: 760px) {
+  .road { height: 150px; }
+  .car { right: 2%; width: 200px; height: 82px; }
+  .beam, .turbine, .sun, .pylon { display: none; }
+  .roadText { left: var(--s-4); max-width: 58%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pack, .sweep, .level, .sunRays, .blades, .beamPulse, .lanes::after, .carBody, .wheel, .underglow, .port, .splashFill, .splashBolt, .splashInner { animation: none; }
+  .sweep { display: none; }
+}
+@media print { .road, .packFigure { display: none; } }

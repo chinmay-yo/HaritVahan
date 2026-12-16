@@ -1,15 +1,21 @@
 // Overview (agents.md §7.4): result and functional unit, scope and scenario, uncertainty, provenance mix, where emissions
 // enter the supply chain, contributions, validation and source freshness. One focal block per row (ADR-0013).
 import { useState } from "react";
-import { BarList, Button, Dumbbell, EmptyState, ErrorState, Icon, KeyValue, Notice, PageHeader, Panel, Segmented, ShareBar, Skeleton, StatusLabel } from "../../components";
-import type { BarItem } from "../../components";
+import { BarList, BatteryPack3D, Button, Dumbbell, EmptyState, ErrorState, Icon, KeyValue, Notice, PageHeader, Panel, Segmented, ShareBar, Skeleton, StatusLabel } from "../../components";
+import type { BarItem, PackMix } from "../../components";
 import { useWorkbench } from "../../app/workbench";
 import { hrefFor, navigate } from "../../app/router";
 import { api } from "../../services/api";
 import { useQuery } from "../../services/query";
 import { fmtNum, fmtPct, humanise, plural, stageLabel } from "../../lib/format";
 import { PROVENANCE } from "../../lib/provenance";
-import type { CheckResult, DeterministicResult } from "../../services/types";
+import type { Bucket, CheckResult, DeterministicResult } from "../../services/types";
+
+/** Provenance shares of the result, for the battery pack's dyed cells. */
+function packMix(buckets: Bucket[]): PackMix {
+  const share = (k: string) => buckets.find((b) => b.key === k)?.share ?? 0;
+  return { ip: share("INDIAN_PRIMARY"), ia: share("INDIAN_ADAPTED"), gp: share("GLOBAL_PROXY"), syn: share("SYNTHETIC") };
+}
 import { DistributionStrip } from "../common/Distribution";
 import { Co2e, provTone, settingValue, stageZeroLabel } from "../common/domain";
 import { useMonteCarloRunner } from "../common/useMonteCarlo";
@@ -127,21 +133,24 @@ export function OverviewPage() {
 
       <section className={s.hero} data-testid="overview-result" aria-label="Headline result">
         <div className={s.result}>
-          <span className={s.eyebrow}>{r.total.label}, IPCC AR6</span>
-          <div className={s.reading}>
-            <span className={s.number} data-testid="headline-total">{fmtNum(r.total.value, 1)}</span>
-            <span className={s.unit}><b><Co2e /></b><span>per {unitPer}</span></span>
+          <div className={s.resultText}>
+            <span className={s.eyebrow}>{r.total.label}, IPCC AR6</span>
+            <div className={s.reading}>
+              <span className={s.number} data-testid="headline-total">{fmtNum(r.total.value, 1)}</span>
+              <span className={s.unit}><b><Co2e /></b><span>per {unitPer}</span></span>
+            </div>
+            <div className={s.tags}>
+              <span className={s.tag}><Icon name="scenarios" size={13} />{r.scenario.kind === "BASELINE" ? "Baseline scenario" : "Alternative scenario"}</span>
+              <span className={s.tag}><Icon name="network" size={13} />Cradle-to-gate, {r.boundary.included_stages.length} stages</span>
+              {r.per_kg && <span className={s.tag}>{fmtNum(r.per_kg.value, 2)} kg CO₂e per kg</span>}
+            </div>
+            <p className={s.small}>
+              {r.cell_level_subtotal !== null && <>Cell-level subtotal {fmtNum(r.cell_level_subtotal, 1)}. </>}
+              Contributions reconcile to the total {r.reconciliation.ok ? "within 1e-9" : "outside tolerance"}.
+            </p>
+            <Button variant="secondary" size="sm" onClick={() => wb.openDrill({ kind: "total", id: env.run_id })} testId="open-calculation">Show how this total is built</Button>
           </div>
-          <div className={s.tags}>
-            <span className={s.tag}><Icon name="scenarios" size={13} />{r.scenario.kind === "BASELINE" ? "Baseline scenario" : "Alternative scenario"}</span>
-            <span className={s.tag}><Icon name="network" size={13} />Cradle-to-gate, {r.boundary.included_stages.length} stages</span>
-            {r.per_kg && <span className={s.tag}>{fmtNum(r.per_kg.value, 2)} kg CO₂e per kg</span>}
-          </div>
-          <p className={s.small}>
-            {r.cell_level_subtotal !== null && <>Cell-level subtotal {fmtNum(r.cell_level_subtotal, 1)}. </>}
-            Contributions reconcile to the total {r.reconciliation.ok ? "within 1e-9" : "outside tolerance"}.
-          </p>
-          <Button variant="secondary" size="sm" onClick={() => wb.openDrill({ kind: "total", id: env.run_id })} testId="open-calculation">Show how this total is built</Button>
+          <BatteryPack3D mix={packMix(r.contributions.by_provenance)} testId="overview-pack" />
         </div>
 
         <div className={s.zone} data-testid="overview-uncertainty">

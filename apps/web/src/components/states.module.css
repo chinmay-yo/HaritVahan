@@ -11,7 +11,7 @@
 .skeleton { display: grid; gap: 8px; }
 .bar {
   height: 12px; border-radius: 2px;
-  background: linear-gradient(90deg, var(--sheet-sunk) 0%, var(--rule) 50%, var(--sheet-sunk) 100%) 0 0 / 200% 100%;
+  background: linear-gradient(90deg, var(--sheet-sunk) 0%, color-mix(in srgb, var(--energy) 22%, var(--rule)) 50%, var(--sheet-sunk) 100%) 0 0 / 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
 @keyframes shimmer { to { background-position: -200% 0; } }
