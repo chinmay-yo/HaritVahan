@@ -35,7 +35,8 @@ COPY README.md implementation.md agents.md features.md ./
 COPY --from=web /src/apps/web/dist apps/web/dist
 RUN useradd --create-home --uid 10001 haritvahan && mkdir -p /data && chown haritvahan:haritvahan /data
 USER haritvahan
-VOLUME ["/data"]
+# /data holds the SQLite database. Mount a volume there to keep it (docker run -v, compose, or the host's own
+# volumes such as Railway Volumes); there is no VOLUME instruction because some hosts, Railway among them, reject it.
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD python -c "import os,sys,urllib.request; sys.exit(0 if urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\",\"8000\")}/api/v1/health', timeout=4).status == 200 else 1)"
